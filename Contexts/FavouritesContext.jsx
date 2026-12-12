@@ -3,6 +3,7 @@ import React, { createContext, useContext, useMemo, useCallback, useEffect, useS
 import { useAuth } from "@/Contexts/AuthContext";
 import * as favouritesService from "@/services/favourites/favourites.service";
 import { normalizeProduct } from "@/services/normalizers/productNormalizer";
+import useRequireAuth from "@/hooks/client/useRequireAuth";
 
 const FavouritesContext = createContext(null);
 
@@ -10,6 +11,8 @@ export const FavouritesProvider = ({ children }) => {
   const { isAuthenticated } = useAuth();
   const [allFavourites, setAllFavourites] = useState([]);
   const [loading, setLoading] = useState(false);
+  // Guests are sent to login (and back) instead of firing a failing request
+  const requireAuth = useRequireAuth();
 
   const fetchFavourites = useCallback(async () => {
     if (!isAuthenticated) {
@@ -47,6 +50,7 @@ export const FavouritesProvider = ({ children }) => {
 
   const toggleItem = useCallback(
     async (type, targetId) => {
+      if (!requireAuth()) return false;
       try {
         await favouritesService.toggleFavourite(type, targetId);
         await fetchFavourites();
@@ -54,11 +58,12 @@ export const FavouritesProvider = ({ children }) => {
         console.error("Failed to toggle favourite:", err);
       }
     },
-    [fetchFavourites]
+    [fetchFavourites, requireAuth]
   );
 
   const removeItem = useCallback(
     async (type, id) => {
+      if (!requireAuth()) return false;
       try {
         await favouritesService.toggleFavourite(type, id);
         await fetchFavourites();
@@ -66,7 +71,7 @@ export const FavouritesProvider = ({ children }) => {
         console.error("Failed to remove favourite:", err);
       }
     },
-    [fetchFavourites]
+    [fetchFavourites, requireAuth]
   );
 
   const isFavorited = useCallback(

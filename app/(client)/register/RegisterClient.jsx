@@ -13,6 +13,7 @@ import OtpInputs from "@/components/Otp";
 import { MdMarkEmailUnread } from "react-icons/md";
 import { useAuth } from "@/Contexts/AuthContext";
 import { useNotification } from "@/Contexts/NotificationContext";
+import { safeRedirect } from "@/utils/loginRedirect";
 
 import {
   LockKeyhole,
@@ -47,7 +48,7 @@ function RegisterForm() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const { addNotification } = useNotification();
-  const redirectTo = searchParams.get("redirect") || "/";
+  const redirectTo = safeRedirect(searchParams.get("redirect"), "/");
   const [registeredUser, setRegisteredUser] = useState(null);
   const options = useMemo(() => countryList().getData(), []);
   const [step, setStep] = useState(STEPS.ACCOUNT);

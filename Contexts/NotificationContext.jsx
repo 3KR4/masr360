@@ -1,5 +1,5 @@
 "use client";
-import { createContext, useContext, useRef, useState, useEffect } from "react";
+import { createContext, useContext, useRef, useState, useEffect, useCallback } from "react";
 
 export const NotificationContext = createContext();
 
@@ -29,10 +29,15 @@ export const NotificationProvider = ({ children }) => {
     }
   }, [curentNotficationClosedCount]);
 
-  const addNotification = (notification) => {
+  const addNotification = useCallback((notification, legacyType) => {
     const id = Date.now().toString();
+    const normalized =
+      typeof notification === "string"
+        ? { message: notification, type: legacyType || "info" }
+        : notification || {};
+
     const newNotification = {
-      ...notification,
+      ...normalized,
       id,
       status: "entering",
     };
@@ -48,7 +53,7 @@ export const NotificationProvider = ({ children }) => {
         closeNotification(id);
       }, 7000);
     }, 10);
-  };
+  }, []);
 
   const closeNotification = (id) => {
     if (timeouts.current[id]) {

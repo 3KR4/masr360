@@ -1,4 +1,4 @@
-import React, { useState, useContext, useRef } from "react";
+import React, { useState, useContext, useRef, useMemo, useEffect } from "react";
 import { IoClose } from "react-icons/io5";
 import { CircleAlert } from "lucide-react";
 import { FaCloudUploadAlt } from "react-icons/fa";
@@ -6,15 +6,40 @@ import Image from "next/image";
 import { forms } from "@/Contexts/forms";
 import useTranslate from "@/Contexts/useTranslation";
 
-function Images({ limit = 5 }) {
+/**
+ * Image uploader used across dashboard forms.
+ * By default it reads/writes the shared `forms` context; pass `images` +
+ * `setImages` to control it locally (e.g. several uploaders in one form).
+ * `lockExisting` keeps already-uploaded (server) images from being removed,
+ * for entities whose API can't delete images yet.
+ */
+function Images({
+  limit = 5,
+  images: controlledImages,
+  setImages: controlledSetImages,
+  label,
+  error,
+  lockExisting = false,
+}) {
   const t = useTranslate();
-  const { images, setImages, isSubmited } = useContext(forms);
+  const formsCtx = useContext(forms);
+  const isControlled = Array.isArray(controlledImages) && typeof controlledSetImages === "function";
+  const images = isControlled ? controlledImages : formsCtx.images;
+  const setImages = isControlled ? controlledSetImages : formsCtx.setImages;
+  const isSubmited = isControlled ? Boolean(error) : formsCtx.isSubmited;
+  const errorMessage = isControlled ? error : t.dashboard.forms.errors.imagesRequired;
 
   const inputFileRef = useRef(null);
   const [isDrag, setIsDrag] = useState(false);
+  const isSingle = limit === 1;
 
   // ✅ Add images with limit control
   const addImages = (newFiles) => {
+    // Single-image mode: a new file replaces the current one
+    if (isSingle) {
+      if (newFiles.length) setImages([newFiles[0]]);
+      return;
+    }
     setImages((prevImages) => {
       const availableSlots = limit - prevImages.length;
 
@@ -49,14 +74,23 @@ function Images({ limit = 5 }) {
   const isLimitReached = images.length >= limit;
   const getImageSrc = (image) => {
     if (!image) return "";
+    if (typeof image === "string") return image;
     if (image.url) return image.url; // صورة قديمة من السيرفر
     if (image instanceof File) return URL.createObjectURL(image); // صورة جديدة
     return "";
   };
+
+  // Single-image mode: the image takes the upload area's place
+  const singleImage = isSingle ? images[0] : null;
+  const singleImageSrc = useMemo(() => getImageSrc(singleImage), [singleImage]);
+  useEffect(() => {
+    if (!(singleImage instanceof File)) return undefined;
+    return () => URL.revokeObjectURL(singleImageSrc);
+  }, [singleImage, singleImageSrc]);
   return (
     <div className="box forInput">
       <label>
-        {t.dashboard.forms.images}
+        {label || t.dashboard.forms.images}
         <span
           style={{
             marginLeft: "10px",
@@ -67,7 +101,39 @@ function Images({ limit = 5 }) {
         </span>
       </label>
 
-      <div className="productImages">
+      <div className={`productImages ${singleImage ? "single" : ""}`}>
+        {singleImage ? (
+          <div
+            className={`uploadlabel single-preview ${isDrag ? "active" : ""}`}
+            onClick={() => inputFileRef.current.click()}
+            onDrop={handleDrop}
+            onDragOver={(e) => {
+              e.preventDefault();
+              setIsDrag(true);
+            }}
+            onDragLeave={() => setIsDrag(false)}
+          >
+            <Image
+              src={singleImageSrc}
+              alt={label || "Image"}
+              fill
+              sizes="(max-width: 768px) 100vw, 50vw"
+              className="single-preview-img"
+            />
+            <span className="single-preview-overlay">
+              {isDrag
+                ? t.dashboard.forms.dropHere
+                : t.dashboard.forms.changeImage || t.dashboard.forms.clickHere}
+            </span>
+            <IoClose
+              className="single-preview-remove"
+              onClick={(e) => {
+                e.stopPropagation();
+                handleRemoveImage(0);
+              }}
+            />
+          </div>
+        ) : (
         <div
           className={`uploadlabel ${isDrag ? "active" : ""} ${
             isLimitReached ? "disabled" : ""
@@ -92,6 +158,7 @@ function Images({ limit = 5 }) {
               setIsDrag(true);
             }
           }}
+          onDragLeave={() => setIsDrag(false)}
         >
           <FaCloudUploadAlt
             style={{
@@ -121,23 +188,28 @@ function Images({ limit = 5 }) {
                 : t.dashboard.forms.clickHere}
           </h1>
         </div>
+        )}
 
         <input
           type="file"
           accept="image/*"
-          multiple
+          multiple={limit > 1}
           hidden
           ref={inputFileRef}
-          onChange={handleInputChange}
+          onChange={(e) => {
+            handleInputChange(e);
+            e.target.value = "";
+          }}
         />
 
         {images.length === 0 && isSubmited && (
           <span className="error">
             <CircleAlert />
-            {t.dashboard.forms.errors.imagesRequired}
+            {errorMessage}
           </span>
         )}
 
+        {!isSingle && (
         <div className="imgHolder">
           {images.map((image, index) => (
             <div className="uploaded" key={index}>
@@ -148,13 +220,16 @@ function Images({ limit = 5 }) {
                 height={150}
               />
               <p>{index + 1}</p>
-              <IoClose
-                onClick={() => handleRemoveImage(index)}
-                style={{ cursor: "pointer" }}
-              />
+              {lockExisting && !(image instanceof File) ? null : (
+                <IoClose
+                  onClick={() => handleRemoveImage(index)}
+                  style={{ cursor: "pointer" }}
+                />
+              )}
             </div>
           ))}
         </div>
+        )}
       </div>
     </div>
   );

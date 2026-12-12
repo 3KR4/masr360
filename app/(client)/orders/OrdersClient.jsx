@@ -11,8 +11,11 @@ import { mainContext } from "@/Contexts/mainContext";
 import { useAuth } from "@/Contexts/AuthContext";
 import { getAllOrders } from "@/services/orders/orders.service";
 import OrderDetailsModal from "@/components/OrderDetailsModal";
+import useRequireAuth from "@/hooks/client/useRequireAuth";
 
 export default function OrdersClient() {
+  // Account-only page: guests go to login and come back here afterwards
+  useRequireAuth({ page: true });
   const { locale } = useContext(mainContext);
   const { isAuthenticated, loading: authLoading } = useAuth();
   const t = useTranslate();

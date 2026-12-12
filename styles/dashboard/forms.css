@@ -102,7 +102,6 @@
 }
 .dashboard form .row-holder.one-column {
   grid-template-columns: repeat(1, 1fr);
-
 }
 .dashboard form .row-holder.two-column {
   grid-template-columns: repeat(2, 1fr);
@@ -136,9 +135,7 @@
   background: var(--main-color);
   border-color: var(--main-color);
 }
-.dashboard form .main-button[type="submit"]:hover span {
-  color: white !important;
-}
+
 .dashboard form .main-button[type="submit"] span {
   text-transform: uppercase;
   transition: 0.3s;
@@ -638,4 +635,242 @@
   color: var(--on-accent);
   font-weight: 700;
   box-shadow: 0 2px 10px var(--box-shadow-2);
+}
+
+/* Games: stages builder */
+.game-stages .game-stages-list {
+  border: 1px solid var(--second-color);
+  background: var(--section-color);
+  border-radius: 25px;
+  gap: 12px;
+  padding: 14px;
+  display: flex;
+  flex-wrap: wrap;
+}
+.game-stage {
+  border: 1px solid var(--second-color);
+  background: var(--body-color);
+  border-radius: 26px;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  display: flex;
+  flex: 1;
+  min-width: 33%;
+}
+.game-stage-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--second-color);
+}
+.game-stage-head .stage-number {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--title-color);
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+.game-stage-head .stage-number span {
+  background: var(--main-gradient);
+  color: var(--on-accent);
+  border-radius: 25px;
+  justify-content: center;
+  align-items: center;
+  font-size: 13px;
+  display: flex;
+  padding: 5px 10px;
+  text-transform: uppercase;
+}
+.game-stage-head .stage-remove {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 33px;
+  height: 33px;
+  border-radius: 7px;
+  border: 1px solid var(--second-color);
+  background: transparent;
+  color: var(--paragraph);
+  cursor: pointer;
+  font-size: 18px;
+  transition: 0.3s;
+}
+.game-stage-head .stage-remove:hover {
+  color: white;
+  border-color: transparent;
+  background: #ff3535f5;
+}
+.game-stage .ticket-type label {
+  margin-bottom: 0 !important;
+}
+.game-stage .stage-reference {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.game-stage .stage-reference .productImages {
+  height: auto;
+}
+.game-stage .stage-reference .uploadlabel {
+  min-height: 140px;
+}
+/* Saved / picked reference image: show it at a real size, fully visible */
+.game-stage .stage-reference .uploadlabel.single-preview {
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 16 / 9;
+  max-height: 340px;
+  background: var(--section-color);
+}
+.game-stage .stage-reference .uploadlabel.single-preview .single-preview-img {
+  object-fit: contain;
+}
+/* The generic ".uploadlabel:hover svg" rule hides icons on hover —
+   keep the remove button visible and clickable */
+.uploadlabel.single-preview:hover svg.single-preview-remove,
+.uploadlabel.single-preview.active svg.single-preview-remove {
+  opacity: 1;
+  font-size: unset;
+}
+.game-stage .stage-hint-text {
+  font-size: 12.5px;
+  color: var(--paragraph);
+  margin: 0 4px;
+}
+.game-stage .stage-hint-icon {
+  color: var(--main-color);
+}
+.game-stage .stage-hint-row {
+  display: grid;
+  grid-template-columns: 1fr 220px;
+  gap: 10px;
+  align-items: center;
+}
+.game-stage .stage-hint-row.paid {
+  grid-template-columns: 1fr 220px 120px;
+}
+.game-stages .main-button.add-stage {
+
+  width: 100%;
+
+}
+
+.dashboard form .row-holder.form-actions {
+  display: flex;
+  justify-content: flex-start;
+}
+
+@media (max-width: 768px) {
+  .game-stage .stage-hint-row,
+  .game-stage .stage-hint-row.paid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Images uploader: single-image mode (limit = 1) */
+.productImages.single {
+  padding: 10px;
+}
+.uploadlabel.single-preview {
+  position: relative;
+  overflow: hidden;
+  min-height: 180px;
+  height: 100%;
+  border-style: solid !important;
+  padding: 0;
+}
+.uploadlabel.single-preview .single-preview-img {
+  object-fit: contain;
+  border-radius: 14px;
+}
+.uploadlabel.single-preview .single-preview-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  text-align: center;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.uploadlabel.single-preview:hover .single-preview-overlay,
+.uploadlabel.single-preview.active .single-preview-overlay {
+  opacity: 1;
+}
+.uploadlabel.single-preview svg.single-preview-remove {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  z-index: 2;
+  width: 26px;
+  height: 26px;
+  padding: 4px;
+  font-size: unset;
+  border-radius: 50%;
+  background: #ff3535f5;
+  color: #fff;
+  cursor: pointer;
+}
+[lang="AR"] .uploadlabel.single-preview svg.single-preview-remove {
+  right: unset;
+  left: 9px;
+}
+
+/* ---------------- Game form: languages, duration, gallery ---------------- */
+.dashboard form .row-holder.four-column {
+  grid-template-columns: repeat(4, 1fr);
+}
+@media (max-width: 1100px) {
+  .dashboard form .row-holder.four-column {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 560px) {
+  .dashboard form .row-holder.four-column {
+    grid-template-columns: 1fr;
+  }
+}
+.dashboard form label.lang-tag {
+  color: var(--main-color);
+  font-weight: 700;
+}
+.dashboard form .field-note {
+  display: block;
+  margin: 4px 4px 0;
+  font-size: 12.5px;
+  color: var(--paragraph);
+}
+.dashboard form input.is-locked {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.dashboard form .game-gallery .stage-hint-text {
+  margin: -4px 4px 10px;
+  font-size: 12.5px;
+  color: var(--paragraph);
+}
+
+/* Form selects look exactly like the text inputs next to them
+   (same surface background and border as .inputHolder .holder) */
+.dashboard .box.forInput .filters.for-cats .btn {
+  background: var(--surface-color);
+  border-color: var(--border-color);
+}
+.dashboard .box.forInput .filters.for-cats .btn svg.main-ico {
+  border-color: var(--border-color);
+}
+.dashboard .box.forInput .filters.for-cats .btn:hover,
+.dashboard .box.forInput .filters.for-cats:has(.menu.active) .btn {
+  border-color: var(--main-color);
 }

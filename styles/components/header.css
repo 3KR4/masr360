@@ -2138,3 +2138,104 @@ header .actions-btns .btn.pref-theme > svg {
     height: 100dvh;
   }
 }
+
+/* ==========================================================================
+   CREDITS / COINS BADGE (Brand Gamification)
+   ========================================================================== */
+.credits-badge-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface-color);
+  border: 1.5px solid var(--brand-yellow);
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--title-color);
+  box-shadow: 0 3px 0 var(--brand-brown);
+  transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+[data-theme="dark"] .credits-badge-pill {
+  box-shadow: 0 3px 0 #000;
+  border-color: rgba(249, 172, 38, 0.4);
+}
+
+.credits-badge-pill:hover {
+  transform: translateY(-2px);
+  background: var(--second-color);
+  box-shadow: 0 5px 0 var(--brand-brown);
+}
+
+[data-theme="dark"] .credits-badge-pill:hover {
+  box-shadow: 0 5px 0 #000;
+}
+
+.credits-badge-pill .coin-icon {
+  font-size: 15px;
+  color: var(--brand-yellow);
+  filter: drop-shadow(0 1px 2px rgba(249, 172, 38, 0.5));
+}
+
+.credits-badge-pill .credits-num {
+  font-weight: 800;
+  color: var(--main-color);
+  font-size: 14px;
+}
+
+.credits-badge-pill .credits-lbl {
+  font-size: 11.5px;
+  color: var(--paragraph);
+  opacity: 0.85;
+}
+
+.userMenu .top {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.userMenu .top .user-name {
+  font-size: 14.5px;
+  font-weight: 700;
+}
+
+.userMenu .top .user-credits-sub {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--brand-yellow);
+  font-weight: 600;
+}
+
+
+/* Mobile drawer: logout row (a <button> styled like the other links) */
+.mobile-nav-drawer .drawer-single-link.drawer-logout {
+  display: flex;
+  justify-content: flex-start;
+  gap: 10px;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  text-align: start;
+  color: #e0566a;
+}
+.mobile-nav-drawer .drawer-single-link.drawer-logout svg {
+  font-size: 18px;
+}
+.mobile-nav-drawer .drawer-single-link.drawer-logout:hover {
+  color: #fff;
+  background: #e0566a;
+}
+/* Use the visible viewport height so the footer isn't hidden behind the
+   mobile browser bar */
+@supports (height: 100dvh) {
+  .mobile-nav-drawer {
+    height: 100dvh;
+  }
+}

@@ -14,6 +14,7 @@ import NotificationHolder from "@/components/settings/NotificationHolder";
 import GoldDust from "@/components/GoldDust";
 import AOSInit from "@/components/AOSInit";
 import ScrollToTop from "@/components/ScrollToTop";
+import CreditsWidget from "@/components/CreditsWidget";
 
 export const viewport = {
   themeColor: [
@@ -97,6 +98,7 @@ export default function RootLayout({ children }) {
                   {children}
                   <PreFooterCTA />
                   <Footer />
+                  <CreditsWidget />
                   <NotificationHolder />
                 </FavouritesProvider>
               </CartProvider>

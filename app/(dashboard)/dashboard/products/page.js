@@ -239,7 +239,7 @@ export default function Products() {
                     <h4>
                       {viewsCount} <FaEye />
                     </h4>
-                    <h4 className="green">
+                    <h4 className="">
                       {salesCount} <BiSolidPurchaseTagAlt />
                     </h4>
                   </div>

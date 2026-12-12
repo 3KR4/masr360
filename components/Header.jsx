@@ -11,7 +11,8 @@ import { IoMenu, IoClose, IoGameController } from "react-icons/io5";
 import { FaRegMoon, FaSearch, FaRegUser } from "react-icons/fa";
 import { IoIosClose } from "react-icons/io";
 import { MdLogout, MdDashboard } from "react-icons/md";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { goToLogin, loginHref } from "@/utils/loginRedirect";
 import {
   FaCartShopping,
   FaUser,
@@ -33,10 +34,16 @@ function Header() {
   const { toggleLocale, toggleTheme, screenSize, locale, theme } =
     useContext(mainContext);
   const t = useTranslate();
-  const { user, logout } = useAuth();
+  const { user, logout, loading: authLoading } = useAuth();
+  const router = useRouter();
   const { carts } = useCart();
 
   const pathname = usePathname();
+
+  // Game questions page (/games/[slug]) runs full-screen — no site header.
+  const isGamePlay = /^\/games\/(?!preview(?:\/|$))[^/]+\/?$/.test(
+    pathname || "",
+  );
 
   const [mounted, setMounted] = useState(false);
 
@@ -45,7 +52,9 @@ function Header() {
   }, []);
 
   useEffect(() => {
-    if (user && screenSize !== "large") {
+    // The bottom nav shows on every mobile page (guests included), except the
+    // full-screen game page.
+    if (screenSize !== "large" && !isGamePlay) {
       document.body.classList.add("has-bottom-header");
     } else {
       document.body.classList.remove("has-bottom-header");
@@ -53,7 +62,7 @@ function Header() {
     return () => {
       document.body.classList.remove("has-bottom-header");
     };
-  }, [user, screenSize]);
+  }, [screenSize, isGamePlay]);
 
   const [activeNav, setActiveNav] = useState(null);
   const [mobileMenu, setMobileMenu] = useState(false);
@@ -330,6 +339,23 @@ function Header() {
                 {t.header?.support || (locale === "AR" ? "الدعم" : "Support")}
               </Link>
             </li>
+
+            {/* Logout, for signed-in users */}
+            {user ? (
+              <li className="drawer-nav-item">
+                <button
+                  type="button"
+                  className="drawer-single-link drawer-logout"
+                  onClick={() => {
+                    setMobileMenu(false);
+                    logout();
+                  }}
+                >
+                  <MdLogout />
+                  {t.header.logout}
+                </button>
+              </li>
+            ) : null}
           </ul>
         </div>
 
@@ -437,8 +463,13 @@ function Header() {
               type="button"
               className="bottom-nav-btn"
               onClick={() => {
-                setMobileUserMenuOpen((prev) => !prev);
                 setMobileCartMenuOpen(false);
+                // Guests go straight to login and come back here afterwards
+                if (!user) {
+                  if (!authLoading) goToLogin(router);
+                  return;
+                }
+                setMobileUserMenuOpen((prev) => !prev);
               }}
               aria-label={t.header.user_menu}
             >
@@ -446,14 +477,16 @@ function Header() {
               <span>{locale === "AR" ? "حسابي" : "Account"}</span>
             </button>
 
-            {mobileUserMenuOpen && (
+            {user && mobileUserMenuOpen && (
               <div
                 className="bottom-menu-popup user-popup userMenu backdrop-blur"
                 onClick={(e) => e.stopPropagation()}
               >
                 {user ? (
                   <>
-                    <div className="top">{user?.username}</div>
+                    <div className="top">
+                      <div className="user-name">{user?.username}</div>
+                    </div>
                     <ul>
                       {/* Dashboard and Support links are omitted here in bottom mobile context as requested */}
                       {/*
@@ -506,7 +539,7 @@ function Header() {
                         : "Welcome to M360"}
                     </p>
                     <Link
-                      href={`/register?redirect=${pathname}`}
+                      href={loginHref(pathname)}
                       className="main-button"
                       onClick={() => setMobileUserMenuOpen(false)}
                     >
@@ -538,8 +571,12 @@ function Header() {
               type="button"
               className="bottom-nav-btn"
               onClick={() => {
-                setMobileCartMenuOpen((prev) => !prev);
                 setMobileUserMenuOpen(false);
+                if (!user) {
+                  if (!authLoading) goToLogin(router);
+                  return;
+                }
+                setMobileCartMenuOpen((prev) => !prev);
               }}
               aria-label={t.header.cart}
             >
@@ -552,7 +589,7 @@ function Header() {
               <span>{locale === "AR" ? "السلة" : "Cart"}</span>
             </button>
 
-            {mobileCartMenuOpen && (
+            {user && mobileCartMenuOpen && (
               <div
                 className="bottom-menu-popup cart-popup"
                 onClick={(e) => e.stopPropagation()}
@@ -574,6 +611,8 @@ function Header() {
       </div>
     );
   };
+
+  if (isGamePlay) return null;
 
   return (
     <header
@@ -683,7 +722,9 @@ function Header() {
               <button className="btn user desktop-only-action">
                 <FaUser title={t.header.user_menu} />
                 <div className="userMenu menu backdrop-blur">
-                  <div className="top">{user?.username}</div>
+                  <div className="top">
+                    <div className="user-name">{user?.username}</div>
+                  </div>
                   <ul>
                     {user?.role === "admin" && (
                       <li>
@@ -758,7 +799,7 @@ function Header() {
               </button>
 
               <Link
-                href={`/register?redirect=${pathname}`}
+                href={loginHref(pathname)}
                 className="signup-btn"
                 title={t.header.sign_up}
                 aria-label={t.header.sign_up}
@@ -792,8 +833,7 @@ function Header() {
       {screenSize !== "large" &&
         mounted &&
         createPortal(mobileNavDrawer(), document.body)}
-      {user &&
-        screenSize !== "large" &&
+      {screenSize !== "large" &&
         mounted &&
         createPortal(bottomMobileHeader(), document.body)}
     </header>

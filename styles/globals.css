@@ -1222,7 +1222,7 @@ button:hover .loader {
 
 .filters .btn {
   border: 1px solid var(--second-color);
-  background: var(--section-color);
+  background: var(--surface-color);
   cursor: pointer;
   border-radius: 50px;
   align-items: center;
@@ -1554,7 +1554,7 @@ svg.main-ico {
     gap: 6px;
   }
   .sub-title {
-    font-size: 14px;
+    font-size: 12px;
   }
   .title-holder .main-button {
     width: unset;
@@ -1565,4 +1565,96 @@ svg.main-ico {
   .container:has(.table-container) {
     margin-top: 26px;
   }
+}
+
+/* ---------------- Game tries: first / second / last ---------------- */
+:root {
+  --try-first: #2f9e5a;
+  --try-second: #e3870e;
+  --try-last: #d9434f;
+}
+.try-first {
+  --try-c: var(--try-first);
+}
+.try-second {
+  --try-c: var(--try-second);
+}
+.try-last {
+  --try-c: var(--try-last);
+}
+.try-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 50px;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.4;
+  white-space: nowrap;
+  color: var(--try-c, var(--main-color));
+  background: color-mix(in srgb, var(--try-c, var(--main-color)) 13%, transparent);
+  border: 1px solid color-mix(in srgb, var(--try-c, var(--main-color)) 40%, transparent);
+}
+.try-chip::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   Game card: steps badge floating on the image (top start corner)
+   ========================================================================== */
+.card .card-steps-badge {
+  position: absolute;
+  top: 12px;
+  inset-inline-start: 12px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px 6px 9px;
+  border-radius: 50px;
+  color: var(--on-accent, #fff);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1;
+  text-transform: capitalize;
+  pointer-events: none;
+  /* brand sunset gradient + the site's thin diagonal stripes */
+  background:
+    repeating-linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.14) 0 2px,
+      transparent 2px 7px
+    ),
+    var(--main-gradient);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow:
+    0 2px 0 var(--brand-brown, #5a2d0c),
+    0 10px 20px -8px rgba(239, 99, 38, 0.7);
+}
+[lang="AR"] .card .card-steps-badge {
+  padding: 6px 9px 6px 12px;
+}
+.card .card-steps-badge strong {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 900;
+}
+.card .card-steps-badge svg {
+  font-size: 16px;
+  rotate: -22deg;
+}
+.games-swiper .card .card-steps-badge {
+  top: 16px;
+  inset-inline-start: 16px;
+  padding: 8px 16px 8px 12px;
+  font-size: 14px;
+}
+.games-swiper .card .card-steps-badge strong {
+  font-size: 18px;
 }

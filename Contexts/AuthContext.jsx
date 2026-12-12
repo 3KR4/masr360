@@ -27,11 +27,6 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(getStoredUser);
   const [loading, setLoading] = useState(() => !getStoredUser());
 
-  const login = ({ user, accessToken, token }) => {
-    setAccessToken(accessToken || token || null);
-    setUser(user);
-    localStorage.setItem("user", JSON.stringify(user));
-  };
 
   const logout = async () => {
     try {
@@ -62,6 +57,23 @@ export const AuthProvider = ({ children }) => {
     return currentUser;
   }, []);
 
+  // The login / verify responses only carry { id, email, username } — no role
+  // or credits — so the full profile is fetched right away. Until then the
+  // partial user keeps the UI logged in; afterwards admin links, credits etc.
+  // appear without a page refresh.
+  const login = useCallback(
+    ({ user: loggedInUser, accessToken, token }) => {
+      setAccessToken(accessToken || token || null);
+      setUser(loggedInUser);
+      localStorage.setItem("user", JSON.stringify(loggedInUser));
+      return fetchUser().catch((err) => {
+        console.error("Couldn't load the full profile after login:", err);
+        return loggedInUser;
+      });
+    },
+    [fetchUser],
+  );
+
   const refreshCurrentUser = useCallback(async () => {
     try {
       const res = await refreshAuthSession();
@@ -90,15 +102,32 @@ export const AuthProvider = ({ children }) => {
     initAuth();
   }, [refreshCurrentUser]);
 
+  const updateCreditsBalance = useCallback((newBalance) => {
+    setUser((prev) => {
+      if (!prev) return prev;
+      const updated = {
+        ...prev,
+        creditsBalance: typeof newBalance === "function" ? newBalance(prev.creditsBalance || 0) : newBalance,
+      };
+      if (typeof window !== "undefined") {
+        localStorage.setItem("user", JSON.stringify(updated));
+      }
+      return updated;
+    });
+  }, []);
+
   return (
     <AuthContext.Provider
       value={{
         user,
+        creditsBalance: user?.creditsBalance ?? 0,
+        updateCreditsBalance,
         login,
         logout,
         loading,
         isAuthenticated: !!user,
         refreshCurrentUser,
+        refreshUser: fetchUser,
       }}
     >
       {children}

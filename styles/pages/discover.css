@@ -11,7 +11,7 @@
   grid-template-columns: repeat(auto-fill, minmax(286px, 1fr));
 }
 .discover .grid-holder:has(.game) {
-  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(460px, 1fr));
 }
 .places-page {
   position: relative;

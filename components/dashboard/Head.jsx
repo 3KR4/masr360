@@ -1,6 +1,7 @@
 "use client";
 import React, { useContext } from "react";
 import Link from "next/link";
+import { FaCamera } from "react-icons/fa6";
 import Navigations from "@/components/Navigations";
 import { dashboard } from "@/Contexts/dashboard";
 import { getBreadcrumbItems } from "@/utlies/getBreadcrumbItems";
@@ -38,14 +39,31 @@ function Head() {
     return currentPathname.split("?")[0] + "/form";
   }
 
+  const cleanPath = (pathname || "").split("?")[0];
+  const isGamesList = /\/dashboard\/games\/?$/.test(cleanPath);
+  const showCreate =
+    !pathname.includes("/form") &&
+    !pathname.includes("/review") &&
+    canCreate(pageKey) &&
+    navigationitems[0];
+
   return (
     <div className="head">
       <Navigations items={navigationitems} container="no" isDashBoard />
 
-      {!pathname.includes("/form") && canCreate(pageKey) && navigationitems[0] ? (
-        <Link href={getCreateLink(pathname)} className="main-button">
-          {t.head.create} {getBaseName(navigationitems[0]?.name)}
-        </Link>
+      {showCreate || isGamesList ? (
+        <div className="head-actions">
+          {isGamesList ? (
+            <Link href="/dashboard/games/review" className="main-button">
+              <FaCamera /> {t.dashboard.gameReview.openReview}
+            </Link>
+          ) : null}
+          {showCreate ? (
+            <Link href={getCreateLink(pathname)} className="main-button">
+              {t.head.create} {getBaseName(navigationitems[0]?.name)}
+            </Link>
+          ) : null}
+        </div>
       ) : null}
     </div>
   );

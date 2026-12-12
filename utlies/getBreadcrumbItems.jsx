@@ -13,6 +13,8 @@ export function getBreadcrumbItems(pathname, searchParams) {
 
     if (part === "form") {
       name = isEdit ? "edit" : "create";
+    } else if (part === "review") {
+      name = "photo review";
     } else {
       name = `${part.replaceAll("-", " ")} list`;
     }

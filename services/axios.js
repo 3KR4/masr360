@@ -1,4 +1,5 @@
 import axios from "axios";
+import { loginHref } from "@/utils/loginRedirect";
 
 // -------------------- BASE CONFIG --------------------
 // const BASE_URL = "https://api.m360travel.com/api/v1";
@@ -120,8 +121,9 @@ api.interceptors.response.use(
         if (typeof window !== "undefined") {
           const currentPath = window.location.pathname;
 
+          // Session expired: back to login, then return to this page
           if (!currentPath.includes("/register")) {
-            window.location.href = "/register";
+            window.location.href = loginHref();
           }
         }
 

@@ -1,0 +1,243 @@
+/* Dashboard: game photo review */
+.game-review-page .lookup-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 10px;
+}
+.game-review-page .lookup-row .main-button {
+  margin-bottom: 1px;
+}
+.game-review-page .review-hint {
+  margin: 0 6px;
+  font-size: 12.5px;
+  color: var(--paragraph);
+}
+
+.game-review-page .review-summary {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin: 22px 0 16px;
+}
+.game-review-page .summary-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid var(--second-color);
+  background: var(--section-color);
+  min-width: 0;
+}
+.game-review-page .summary-item span {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--paragraph);
+}
+.game-review-page .summary-item strong,
+.game-review-page .summary-item a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--title-color);
+  font-size: 15px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.game-review-page .summary-item a:hover {
+  color: var(--main-color);
+}
+.game-review-page .summary-item svg {
+  color: var(--main-color);
+  flex-shrink: 0;
+}
+
+.game-review-page .status-pill,
+.game-review-page .attempt-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  padding: 5px 12px;
+  border-radius: 50px;
+  font-size: 12.5px !important;
+  font-weight: 700;
+  text-transform: capitalize !important;
+  white-space: nowrap;
+}
+.game-review-page .status-pill.pending_review,
+.game-review-page .status-pill.in.progress {
+  background: rgba(249, 172, 38, 0.18);
+  color: var(--brand-orange-deep, var(--main-color));
+}
+.game-review-page .status-pill.correct {
+  background: rgba(47, 138, 76, 0.15);
+  color: var(--success-color, #2f8a4c);
+}
+.game-review-page .status-pill.failed {
+  background: rgba(200, 50, 63, 0.15);
+  color: var(--red-color);
+}
+.game-review-page .attempt-pill {
+  border: 1px solid var(--second-color);
+  color: var(--paragraph);
+}
+.game-review-page .attempt-pill svg {
+  color: var(--main-color);
+}
+
+.game-review-page .review-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.game-review-page .review-empty {
+  padding: 30px;
+  text-align: center;
+  border-radius: 20px;
+  border: 1px dashed var(--second-color);
+  color: var(--paragraph);
+  font-weight: 600;
+}
+.game-review-page .review-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 20px;
+  border: 1px solid var(--second-color);
+  background: var(--section-color);
+}
+.game-review-page .review-card.pending {
+  border-color: var(--main-color);
+  box-shadow: 0 0 14px rgba(239, 99, 38, 0.15);
+}
+.game-review-page .review-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.game-review-page .stage-title {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.game-review-page .stage-badge {
+  width: fit-content;
+  padding: 4px 12px;
+  border-radius: 50px;
+  background: var(--main-gradient);
+  color: var(--on-accent);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+.game-review-page .stage-title h4 {
+  margin: 0;
+  color: var(--title-color);
+  font-size: 16px;
+  font-weight: 700;
+}
+.game-review-page .stage-meta {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.game-review-page .review-photos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.game-review-page .review-photos figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.game-review-page .review-photos figcaption {
+  color: var(--title-color);
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+.game-review-page .review-photos img,
+.game-review-page .review-photos .photo-empty {
+  width: 100%;
+  height: 260px;
+  border-radius: 16px;
+  border: 1px solid var(--second-color);
+  background: var(--body-color);
+}
+.game-review-page .review-photos img {
+  object-fit: cover;
+  transition: 0.3s;
+}
+.game-review-page .review-photos a:hover img {
+  border-color: var(--main-color);
+}
+.game-review-page .review-photos .photo-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--paragraph);
+  font-size: 14px;
+}
+
+.game-review-page .review-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.game-review-page .review-actions .main-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 24px;
+  border-radius: 50px;
+  font-weight: 700;
+}
+.game-review-page .review-actions .approve-btn {
+  background: var(--main-gradient);
+  color: var(--on-accent);
+}
+.game-review-page .review-actions .reject-btn {
+  background: transparent;
+  color: var(--red-color);
+  border: 1px solid var(--red-color);
+}
+.game-review-page .review-actions .reject-btn:hover:not(:disabled) {
+  background: var(--red-color);
+  color: #fff;
+}
+.game-review-page .review-actions .main-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.game-review-page .reject-note {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--paragraph);
+}
+
+@media (max-width: 900px) {
+  .game-review-page .review-summary {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .game-review-page .lookup-row,
+  .game-review-page .review-photos,
+  .game-review-page .review-summary {
+    grid-template-columns: 1fr;
+  }
+}

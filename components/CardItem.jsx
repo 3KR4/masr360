@@ -222,12 +222,20 @@ export default function CardItem({ item, type, previewGame = false }) {
         className="image-holder"
       >
         <Image
-          src={isGov || isGame ? item?.image : item?.images?.[0]}
+          src={isGov || isGame ? (item?.image || item?.placeImgs?.[0] || "/governorates/cairo.jpg") : (item?.images?.[0] || "/governorates/cairo.jpg")}
           alt={itemName}
           fill
         />
         {!isGov && !previewGame && (
           <button className="main-button">{getButtonText()}</button>
+        )}
+        {/* Steps count, floating on the image's top start corner */}
+        {isGame && Number(item?.totalSteps) > 0 && (
+          <span className="card-steps-badge">
+            <PiStepsDuotone />
+            <strong>{item.totalSteps}</strong>
+            <span>{t.games.step}</span>
+          </span>
         )}
       </Link>
 
@@ -274,16 +282,10 @@ export default function CardItem({ item, type, previewGame = false }) {
               )}
             </Link>
           )}
-          {isGame && (
-            <span className="steps">
-              {item?.totalSteps} {t.games.step}
-              <PiStepsDuotone />
-            </span>
-          )}
         </div>
 
-        {/* RATING */}
-        {(isProduct || isNight || isGame) && !previewGame && (
+        {/* RATING (game cards don't show reviews) */}
+        {(isProduct || isNight) && !previewGame && (
           <div className="reviews">
             {item?.rate > 0 ? (
               <>
@@ -309,8 +311,8 @@ export default function CardItem({ item, type, previewGame = false }) {
             )}
           </div>
         )}
-        {isGame && (
-          <span className="difficulty color">{t.games[item?.difficulty]}</span>
+        {isGame && item?.difficulty && t.games[item.difficulty] && (
+          <span className="difficulty color">{t.games[item.difficulty]}</span>
         )}
         {/* PRICE */}
         {isProduct && (
@@ -332,16 +334,20 @@ export default function CardItem({ item, type, previewGame = false }) {
           <div className="holder">
             <div className="hold">
               <span className="color">{t.dashboard.forms.price}:</span>
-              <DisplayPrice price={item?.price} sale={item?.sale} />
+              {Number(item?.price || 0) > 0 ? (
+                <DisplayPrice price={item?.price} sale={item?.sale} />
+              ) : (
+                <span className="estimatedTime color">{t.games.free_to_play}</span>
+              )}
             </div>
             <div className="hold">
               <span className="color">{t.games.timeToFinish}:</span>
-              <span className="estimatedTime color">{item?.estimatedTime}</span>
+              <span className="estimatedTime color">{item?.expectedTime || item?.estimatedTime || "30m"}</span>
             </div>
             <div className="hold">
               <span className="color">{t.games.totalCoins}:</span>
               <span className="estimatedTime color">
-                {item?.totalCoins} {t.games.credits}
+                {item?.totalCredits ?? item?.totalCoins ?? 0} {t.games.credits}
               </span>
             </div>
           </div>

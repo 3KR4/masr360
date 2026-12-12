@@ -295,6 +295,7 @@
   transform: unset;
   padding: unset;
   margin: unset;
+  text-transform: capitalize;
 }
 .dashboard .navigations a,
 .navigations .active {
@@ -386,9 +387,9 @@ header .actions-btns .userMenu .top {
   overflow: hidden;
 }
 .dashboard .table-container .item-image .product-image {
-  border-radius: 7px;
+  border-radius: 24px;
   width: unset !important;
-  height: 54px !important;
+  height: 166px !important;
   aspect-ratio: 1.1;
 }
 .dashboard .table-container .item-details {
@@ -416,13 +417,11 @@ header .actions-btns .userMenu .top {
   background: var(--second-color);
   font-size: 14px;
   padding: 4px 11px;
-  border-radius: 7px;
+  border-radius: 25px;
   color: var(--paragraph);
   justify-content: center;
 }
-.dashboard .table-container .item-overview h4.green {
-  background: #b3ffcf94;
-}
+
 .dashboard .table-container .item-stock h4 {
   background: var(--section-color);
   width: 47px;
@@ -561,11 +560,58 @@ header .actions-btns .userMenu .top {
 .dashboard .table-container.events .table-item {
   grid-template-columns: 2fr 1.5fr 0.6fr 1fr 1fr 1fr;
 }
+
+.dashboard .table-container.games .table-header,
+.dashboard .table-container.games .table-item {
+  grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
+}
 .dashboard .table-container .item-startAt .main-color {
   color: var(--hover-color);
   font-size: 16px;
 }
+.dashboard .table-container.games .item-overview {
+  grid-template-columns: 1fr;
+}
+.dashboard .table-container.games .holder,
+.dashboard .table-container.games .item-details {
+  min-width: 0;
+}
+.dashboard .table-container.games p.description {
+  font-weight: 400;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.dashboard .table-container.games .game-place {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dashboard .table-container.games .game-place svg {
+  flex-shrink: 0;
+  color: var(--main-color);
+}
 
+/* Dashboard tables: capitalized header labels */
+.dashboard .table-header .header-item {
+  text-transform: capitalize;
+}
+
+/* Dashboard form controls: brand-colored radios & checkboxes */
+.dashboard input[type="radio"],
+.dashboard input[type="checkbox"] {
+  accent-color: var(--main-color);
+}
 @media (max-width: 1100px) {
   .dashboard-toolbar-row {
     grid-template-columns: 1fr 1fr;
@@ -1469,4 +1515,16 @@ header .actions-btns .userMenu .top {
   font-size: 18px;
   font-weight: 700;
   color: var(--title-color);
+}
+
+/* Dashboard head: action buttons (create, games photo review) */
+.dashboard .head .head-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.dashboard .head .head-actions .main-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }

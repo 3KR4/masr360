@@ -1,18 +1,40 @@
 "use client";
 import "@/styles/pages/games.css";
-import React, { useContext, useState, useEffect } from "react";
-import { gamesEn, gamesAr } from "@/data";
+import React, { useContext, useState, useEffect, useCallback } from "react";
 import Navigations from "@/components/Navigations";
 import Pagination from "@/components/settings/Pagination";
 import "@/styles/pages/discover.css";
 import { mainContext } from "@/Contexts/mainContext";
 import useTranslate from "@/Contexts/useTranslation";
 import CardItem from "@/components/CardItem";
+import * as gamesService from "@/services/games/games.service";
+import { MdFilterAltOff } from "react-icons/md";
+import QuestsHero from "@/components/games/QuestsHero";
 
 export default function GamesClient() {
   const { screenSize, locale } = useContext(mainContext);
   const t = useTranslate();
+
   const [games, setGames] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const [totalCount, setTotalCount] = useState(0);
+  const limit = 6;
+
+  const fetchGames = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await gamesService.getAll("", page, limit, locale);
+      setGames(res?.games || []);
+      setTotalCount(res?.totalCount || 0);
+    } catch (err) {
+      console.error("Could not fetch games:", err?.message);
+      setGames([]);
+      setTotalCount(0);
+    } finally {
+      setLoading(false);
+    }
+  }, [page, limit, locale]);
 
   useEffect(() => {
     try {
@@ -25,11 +47,13 @@ export default function GamesClient() {
   }, []);
 
   useEffect(() => {
-    setGames(locale == "EN" ? gamesEn : gamesAr);
-  }, [locale]);
+    fetchGames();
+  }, [fetchGames]);
+
+  const pageCount = Math.max(1, Math.ceil(totalCount / limit));
 
   return (
-    <div className="discover">
+    <div className="discover games-hub-page">
       <div className="title-holder pages container">
         <h1 className="main-title">
           <hr />
@@ -49,19 +73,47 @@ export default function GamesClient() {
         container="main"
       />
 
-      <div className="container big-holder">
-        <div className="holder">
-          <div className="grid-holder for-games">
-            {games?.map((item) => (
-              <CardItem key={item.id} item={item} type="game" />
-            ))}
-          </div>
+      <div className="container">
+        <QuestsHero totalCount={totalCount} loading={loading} gridId="quests-grid" />
+      </div>
 
-          <Pagination
-            pageCount={50}
-            screenSize={screenSize}
-            onPageChange={() => {}}
-          />
+      <div className="container big-holder" id="quests-grid">
+        <div className="holder">
+          {loading ? (
+            <div className="grid-holder for-games">
+              {Array.from({ length: limit }, (_, n) => n).map((n) => (
+                <div key={n} className="skeleton-card shimmer" style={{ height: "380px", borderRadius: "24px" }} />
+              ))}
+            </div>
+          ) : games.length === 0 ? (
+            <div className="no-results-card">
+              <div className="icon-wrapper">
+                <MdFilterAltOff className="search-off-icon" />
+              </div>
+              <h3 className="no-results-title">
+                {locale === "AR" ? "لا توجد ألعاب مطابقة" : "No Games Found"}
+              </h3>
+              <p className="no-results-desc">
+                {locale === "AR"
+                  ? "لا توجد تحديات متاحة حالياً، تابعنا قريباً!"
+                  : "No quests are available right now. Check back soon!"}
+              </p>
+            </div>
+          ) : (
+            <div className="grid-holder for-games">
+              {games.map((item) => (
+                <CardItem key={item.id || item._id} item={item} type="game" />
+              ))}
+            </div>
+          )}
+
+          {pageCount > 1 && (
+            <Pagination
+              pageCount={pageCount}
+              screenSize={screenSize}
+              onPageChange={({ selected }) => setPage(selected + 1)}
+            />
+          )}
         </div>
       </div>
     </div>

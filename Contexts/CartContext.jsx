@@ -3,6 +3,7 @@ import React, { createContext, useContext, useMemo, useCallback, useEffect, useS
 import { useAuth } from "@/Contexts/AuthContext";
 import * as cartService from "@/services/cart/cart.service";
 import { normalizeCartItem } from "@/services/normalizers/productNormalizer";
+import useRequireAuth from "@/hooks/client/useRequireAuth";
 
 const CartContext = createContext(null);
 
@@ -10,6 +11,8 @@ export const CartProvider = ({ children }) => {
   const { isAuthenticated, user } = useAuth();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(false);
+  // Guests are sent to login (and back) instead of firing a failing request
+  const requireAuth = useRequireAuth();
 
   const fetchCart = useCallback(async () => {
     if (!isAuthenticated) {
@@ -35,6 +38,7 @@ export const CartProvider = ({ children }) => {
 
   const addItem = useCallback(
     async (productId, quantity = 1) => {
+      if (!requireAuth()) return false;
       try {
         const cart = await cartService.addToCart(productId, quantity);
         setItems((cart?.items || []).map(normalizeCartItem));
@@ -44,11 +48,12 @@ export const CartProvider = ({ children }) => {
         return false;
       }
     },
-    []
+    [requireAuth]
   );
 
   const updateQuantity = useCallback(
     async (productId, newQuantity) => {
+      if (!requireAuth()) return;
       const current = items.find((i) => i.id === productId);
       if (!current) return;
       const delta = newQuantity - current.quantity;
@@ -60,26 +65,28 @@ export const CartProvider = ({ children }) => {
         console.error("Failed to update cart item:", err);
       }
     },
-    [items]
+    [items, requireAuth]
   );
 
   const removeItem = useCallback(async (productId) => {
+    if (!requireAuth()) return;
     try {
       const cart = await cartService.removeCartItem(productId);
       setItems((cart?.items || []).map(normalizeCartItem));
     } catch (err) {
       console.error("Failed to remove cart item:", err);
     }
-  }, []);
+  }, [requireAuth]);
 
   const clearAll = useCallback(async () => {
+    if (!requireAuth()) return;
     try {
       await cartService.clearCart();
       setItems([]);
     } catch (err) {
       console.error("Failed to clear cart:", err);
     }
-  }, []);
+  }, [requireAuth]);
 
   const getItemPrice = useCallback((item) => {
     return item.sale > 0 ? item.price * (1 - item.sale / 100) : item.price;

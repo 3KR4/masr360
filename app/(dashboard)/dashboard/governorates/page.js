@@ -140,7 +140,7 @@ export default function Governorates() {
                     </h4>
                   </div>
                   <div className="item-overview">
-                    <h4 className="green">
+                    <h4 className="">
                       {item?.placesCount || 0} <FaPlaceOfWorship />
                     </h4>
                   </div>

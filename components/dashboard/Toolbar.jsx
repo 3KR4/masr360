@@ -185,7 +185,7 @@ function DashboardToolbar() {
     setCatsSearch("");
   };
 
-  if (pathname.includes("/form") || !navigationitems[0]) {
+  if (pathname.includes("/form") || pathname.includes("/review") || !navigationitems[0]) {
     return null;
   }
 

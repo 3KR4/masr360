@@ -25,11 +25,21 @@ import { TbCategoryPlus } from "react-icons/tb";
 
 import { mainContext } from "@/Contexts/mainContext";
 import useTranslate from "@/Contexts/useTranslation";
+import { useAuth } from "@/Contexts/AuthContext";
 
 function SideNav() {
   const pathname = usePathname();
   const { toggleLocale, theme, toggleTheme } = useContext(mainContext);
+  const { user, logout } = useAuth();
   const t = useTranslate();
+
+  const isLightTheme = theme === "light";
+  const userName =
+    user?.username ||
+    user?.name ||
+    [user?.firstName, user?.lastName].filter(Boolean).join(" ") ||
+    user?.email ||
+    t.sideNav.admin;
 
   // ---------- Active link ----------
   const isActive = (paths) => {
@@ -152,31 +162,28 @@ function SideNav() {
 
       {/* ---------- BOTTOM ---------- */}
       <ul>
-        <li className="a a-user">
+        <li className="a a-user" title={userName}>
           <div className="hold">
-            <h4 className="ellipsis">Mahmoud el-shazly</h4>
+            <h4 className="ellipsis">{userName}</h4>
             <FaUser />
           </div>
         </li>
 
         <li className="a" onClick={toggleTheme}>
-          {" "}
           <div className="hold">
-            <h4>
-              {theme === "light" ? t.sideNav.darkTheme : t.sideNav.lightTheme}
-            </h4>
-            {theme === "light" ? <MdSunny /> : <FaMoon />}
+            <h4>{isLightTheme ? t.sideNav.darkTheme : t.sideNav.lightTheme}</h4>
+            {isLightTheme ? <FaMoon /> : <MdSunny />}
           </div>
         </li>
 
         <li className="a" onClick={toggleLocale}>
           <div className="hold">
-            <h4>{t.sideNav.language}</h4>
+            <h4>{t.sideNav.switchLanguage}</h4>
             <IoLanguage />
           </div>
         </li>
 
-        <li className="a danger">
+        <li className="a danger" onClick={logout}>
           <div className="hold">
             <h4>{t.sideNav.logout}</h4>
             <MdLogout />

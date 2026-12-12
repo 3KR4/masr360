@@ -1,0 +1,738 @@
+/* ==========================================================================
+   Quest roadmap — stages as stops on a winding road
+   ========================================================================== */
+.quest-roadmap {
+  --qr-road: #2a1209;
+  --qr-road-shadow: rgba(0, 0, 0, 0.55);
+  --qr-dash: #f9ac26;
+  --qr-card-bg: linear-gradient(160deg, rgba(255, 241, 230, 0.05), rgba(255, 241, 230, 0.015));
+  --qr-card-border: rgba(249, 172, 38, 0.18);
+  --qr-node-inner: #1f0c06;
+
+  position: relative;
+  padding: 10px 0 6px;
+  isolation: isolate;
+}
+[data-theme="light"] .quest-roadmap {
+  --qr-road: #fbe0c9;
+  --qr-road-shadow: rgba(102, 39, 21, 0.25);
+  --qr-dash: #ef6326;
+  --qr-card-bg: linear-gradient(160deg, #ffffff, #fff6ee);
+  --qr-card-border: rgba(239, 99, 38, 0.22);
+  --qr-node-inner: #fff6ee;
+}
+
+/* ---------------- Road (SVG) ---------------- */
+.qr-road {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.qr-road path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.qr-road-shadow {
+  stroke: var(--qr-road-shadow);
+  stroke-width: 40;
+  filter: blur(8px);
+  transform: translateY(8px);
+}
+.qr-road-edge {
+  stroke-width: 34;
+  opacity: 0.7;
+}
+.qr-road-base {
+  stroke: var(--qr-road);
+  stroke-width: 27;
+}
+/* The glowing edge (pathLength="1") draws itself in; base + shadow fade in */
+.qr-road-edge {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.quest-roadmap.is-visible .qr-road-edge {
+  animation: qr-draw 1.8s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+.qr-road-base,
+.qr-road-shadow {
+  opacity: 0;
+  transition: opacity 0.9s ease 0.2s;
+}
+.quest-roadmap.is-visible .qr-road-base,
+.quest-roadmap.is-visible .qr-road-shadow {
+  opacity: 1;
+}
+.qr-road-dash {
+  stroke: var(--qr-dash);
+  stroke-width: 3;
+  stroke-dasharray: 12 16;
+  opacity: 0;
+  transition: opacity 0.6s ease 1.4s;
+  animation: qr-flow 1.6s linear infinite;
+}
+.quest-roadmap.is-visible .qr-road-dash {
+  opacity: 0.9;
+}
+.qr-traveler {
+  fill: #ffd27a;
+  opacity: 0;
+  filter: drop-shadow(0 0 6px rgba(249, 172, 38, 0.95)) drop-shadow(0 0 14px rgba(239, 99, 38, 0.8));
+  transition: opacity 0.6s ease 1.8s;
+}
+.quest-roadmap.is-visible .qr-traveler {
+  opacity: 1;
+}
+
+/* ---------------- Start / Finish ---------------- */
+.qr-terminal {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.quest-roadmap.is-visible .qr-terminal {
+  opacity: 1;
+  transform: none;
+}
+.qr-terminal.start {
+  margin-bottom: 30px;
+}
+.qr-terminal.finish {
+  margin-top: 34px;
+  transition-delay: calc(0.3s + var(--qr-count, 0) * 0.12s);
+}
+.qr-terminal-pin {
+  position: relative;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  color: var(--on-accent, #fff);
+  background: var(--main-gradient);
+  box-shadow:
+    0 0 0 8px rgba(239, 99, 38, 0.16),
+    0 14px 30px -10px rgba(239, 99, 38, 0.9);
+}
+.qr-terminal-pin::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  border: 2px solid rgba(249, 172, 38, 0.6);
+  animation: qr-pulse 2.2s ease-out infinite;
+}
+.qr-terminal.finish .qr-terminal-pin {
+  width: 84px;
+  height: 84px;
+  font-size: 34px;
+  background: linear-gradient(145deg, #ffd27a, #f9ac26 50%, #d98b0f);
+  color: #6b3206;
+  box-shadow:
+    0 0 0 10px rgba(249, 172, 38, 0.18),
+    0 0 0 22px rgba(249, 172, 38, 0.07),
+    0 18px 40px -10px rgba(249, 172, 38, 0.9);
+  animation: qr-bob 3.5s ease-in-out infinite;
+}
+.qr-terminal-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 18px;
+  border-radius: 50px;
+  background: var(--surface-color);
+  border: 1px solid var(--qr-card-border);
+  color: var(--title-color);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  box-shadow: 0 8px 20px -12px rgba(0, 0, 0, 0.6);
+}
+[lang="AR"] .qr-terminal-label {
+  letter-spacing: 0;
+}
+.qr-terminal-label strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--brand-yellow, #f9ac26);
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* ---------------- Stops ---------------- */
+.qr-stops {
+  position: relative;
+  z-index: 1;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+.qr-stop {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 150px minmax(0, 1fr);
+  align-items: center;
+  min-height: 170px;
+}
+.qr-node-wrap {
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  justify-content: center;
+}
+.qr-stop.left .qr-card {
+  grid-column: 1;
+  grid-row: 1;
+}
+.qr-stop.right .qr-card {
+  grid-column: 3;
+  grid-row: 1;
+}
+/* The road weaves: each stop leans toward its card */
+.qr-stop.left .qr-node-wrap {
+  transform: translateX(-46px);
+}
+.qr-stop.right .qr-node-wrap {
+  transform: translateX(46px);
+}
+[dir="rtl"] .qr-stop.left .qr-node-wrap {
+  transform: translateX(46px);
+}
+[dir="rtl"] .qr-stop.right .qr-node-wrap {
+  transform: translateX(-46px);
+}
+
+/* Node */
+.qr-node {
+  position: relative;
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  padding: 4px;
+  background: var(--main-gradient);
+  box-shadow:
+    0 0 0 7px rgba(239, 99, 38, 0.14),
+    0 16px 34px -12px rgba(239, 99, 38, 0.95);
+  opacity: 0;
+  scale: 0.4;
+  transition:
+    opacity 0.5s ease var(--qr-delay, 0s),
+    scale 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) var(--qr-delay, 0s);
+}
+.quest-roadmap.is-visible .qr-node {
+  opacity: 1;
+  scale: 1;
+}
+.qr-node::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: var(--qr-node-inner);
+}
+.qr-node-num {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  font-family: var(--font-display, inherit);
+  font-size: 24px;
+  font-weight: 900;
+  background: var(--main-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.qr-node-type {
+  position: absolute;
+  bottom: -8px;
+  inset-inline-end: -8px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  color: var(--on-accent, #fff);
+    background: var(--main-gradient);
+  border: 3px solid var(--qr-node-inner);
+}
+/* Mirrored stops: type badge flips to the other side of the node */
+.qr-stop.right .qr-node-type {
+  inset-inline-end: auto;
+  inset-inline-start: -8px;
+}
+.qr-stop:hover .qr-node {
+  box-shadow:
+    0 0 0 12px rgba(239, 99, 38, 0.2),
+    0 18px 38px -10px rgba(239, 99, 38, 1);
+}
+
+/* Card */
+.qr-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px 24px;
+  border-radius: 28px;
+  background: var(--qr-card-bg);
+  border: 1px solid var(--qr-card-border);
+  box-shadow: 0 24px 40px -28px rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  transition:
+    opacity 0.6s ease var(--qr-delay, 0s),
+    translate 0.7s cubic-bezier(0.22, 1, 0.36, 1) var(--qr-delay, 0s),
+    transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+.qr-stop.left .qr-card {
+  translate: -40px 0;
+}
+.qr-stop.right .qr-card {
+  translate: 40px 0;
+}
+[dir="rtl"] .qr-stop.left .qr-card {
+  translate: 40px 0;
+}
+[dir="rtl"] .qr-stop.right .qr-card {
+  translate: -40px 0;
+}
+.quest-roadmap.is-visible .qr-card {
+  opacity: 1;
+  translate: 0 0;
+}
+.qr-stop:hover .qr-card {
+  transform: translateY(-4px);
+  border-color: rgba(249, 172, 38, 0.55);
+  box-shadow:
+    0 0 0 1px rgba(249, 172, 38, 0.15),
+    0 28px 46px -24px rgba(239, 99, 38, 0.55);
+}
+/* little pointer toward the road */
+.qr-card::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  background: inherit;
+  border: inherit;
+  translate: 0 -50%;
+  rotate: 45deg;
+}
+.qr-stop.left .qr-card::after {
+  inset-inline-end: -9px;
+  border-inline-start: none;
+  border-bottom: none;
+}
+.qr-stop.right .qr-card::after {
+  inset-inline-start: -9px;
+  border-inline-end: none;
+  border-top: none;
+}
+[dir="rtl"] .qr-stop.left .qr-card::after {
+  border: inherit;
+  border-inline-start: none;
+  border-top: none;
+}
+[dir="rtl"] .qr-stop.right .qr-card::after {
+  border: inherit;
+  border-inline-end: none;
+  border-bottom: none;
+}
+
+/* Type tab — sticks out of the card's top edge */
+.qr-tab {
+  position: absolute;
+  bottom: 100%;
+  inset-inline-start: 32px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 16px 6px;
+  border-radius: 14px 14px 0 0;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--on-accent, #fff);
+  background: var(--main-gradient);
+  box-shadow: 0 -6px 16px -8px rgba(239, 99, 38, 0.8);
+}
+[lang="AR"] .qr-tab {
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 12.5px;
+}
+.qr-tab svg {
+  font-size: 16px;
+  flex-shrink: 0;
+}
+/* Mirrored stops: tab sits at the card's far end */
+.qr-stop.right .qr-tab {
+  inset-inline-start: auto;
+  inset-inline-end: 32px;
+}
+/* room above the card for its tab */
+.qr-card {
+  margin-top: 30px;
+}
+
+.qr-card-body {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.qr-question {
+    color: var(--title-color);
+    flex: 1;
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.45;
+    text-transform: capitalize;
+}
+.qr-credits {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 15px;
+  border-radius: 16px;
+  background: rgba(249, 172, 38, 0.12);
+  border: 1px solid rgba(249, 172, 38, 0.3);
+  color: var(--brand-yellow, #f9ac26);
+  font-size: 18px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+[data-theme="light"] .qr-credits {
+  color: #c27408;
+}
+
+/* ---------------- Keyframes ---------------- */
+@keyframes qr-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes qr-flow {
+  to {
+    stroke-dashoffset: -56;
+  }
+}
+@keyframes qr-pulse {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+}
+@keyframes qr-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-4deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(4deg);
+  }
+}
+
+/* ---------------- Compact (road down the side) ---------------- */
+@media (max-width: 860px) {
+  .qr-terminal {
+    align-items: flex-start;
+    flex-direction: row;
+    gap: 12px;
+    padding-inline-start: 12px;
+  }
+  .qr-terminal-label {
+    align-self: center;
+    align-items: flex-start;
+  }
+  .qr-stop {
+    grid-template-columns: 82px minmax(0, 1fr);
+    min-height: 0;
+    gap: 14px;
+  }
+  .qr-node-wrap {
+    grid-column: 1;
+  }
+  .qr-stop.left .qr-card,
+  .qr-stop.right .qr-card {
+    grid-column: 2;
+    translate: 24px 0;
+  }
+  [dir="rtl"] .qr-stop.left .qr-card,
+  [dir="rtl"] .qr-stop.right .qr-card {
+    translate: -24px 0;
+  }
+  .quest-roadmap.is-visible .qr-card {
+    translate: 0 0;
+  }
+  .qr-stop.left .qr-node-wrap,
+  [dir="rtl"] .qr-stop.left .qr-node-wrap {
+    transform: translateX(0);
+  }
+  .qr-stop.right .qr-node-wrap {
+    transform: translateX(12px);
+  }
+  [dir="rtl"] .qr-stop.right .qr-node-wrap {
+    transform: translateX(-12px);
+  }
+  .qr-node {
+    width: 64px;
+    height: 64px;
+  }
+  .qr-node-num {
+    font-size: 19px;
+  }
+  .qr-card {
+    padding: 18px;
+    border-radius: 24px;
+  }
+  .qr-stop.left .qr-card::after,
+  .qr-stop.right .qr-card::after,
+  [dir="rtl"] .qr-stop.left .qr-card::after,
+  [dir="rtl"] .qr-stop.right .qr-card::after {
+    inset-inline-end: auto;
+    inset-inline-start: -9px;
+    border: inherit;
+    border-inline-end: none;
+    border-top: none;
+  }
+  [dir="rtl"] .qr-stop.left .qr-card::after,
+  [dir="rtl"] .qr-stop.right .qr-card::after {
+    border: inherit;
+    border-inline-end: none;
+    border-bottom: none;
+  }
+  .qr-question {
+    font-size: 16px;
+  }
+}
+@media (max-width: 480px) {
+  .qr-stop {
+    grid-template-columns: 70px minmax(0, 1fr);
+  }
+  .qr-card-body {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .qr-tab,
+  .qr-stop.right .qr-tab {
+    inset-inline-start: 24px;
+    inset-inline-end: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quest-roadmap *,
+  .quest-roadmap *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .quest-roadmap .qr-road-edge {
+    stroke-dashoffset: 0;
+  }
+  .qr-traveler {
+    display: none;
+  }
+}
+
+/* Compact: every card is on the same side, so no mirroring */
+@media (max-width: 860px) {
+  .qr-stop.right .qr-node-type {
+    inset-inline-start: auto;
+    inset-inline-end: -4px;
+  }
+}
+
+/* ---------------- Player's run on each stop ---------------- */
+.qr-credits small {
+  font-size: 13px;
+  font-weight: 700;
+  opacity: 0.7;
+}
+
+/* State badge on the node (top corner, opposite the type badge) */
+.qr-node-state {
+  position: absolute;
+  top: -6px;
+  inset-inline-start: -6px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  color: #fff;
+  background: var(--qr-state, var(--main-color));
+  border: 3px solid var(--qr-node-inner);
+  box-shadow: 0 6px 14px -6px rgba(0, 0, 0, 0.6);
+}
+.qr-stop.right .qr-node-state {
+  inset-inline-start: auto;
+  inset-inline-end: -6px;
+}
+
+.qr-stop.st-correct {
+  --qr-state: var(--success-color, #2f8a4c);
+}
+.qr-stop.st-failed {
+  --qr-state: #c8323f;
+}
+.qr-stop.st-pending {
+  --qr-state: #e09a12;
+}
+.qr-stop.st-trying,
+.qr-stop.st-next {
+  --qr-state: var(--main-color);
+}
+.qr-stop.st-open {
+  --qr-state: #8a7a70;
+}
+
+/* Results tint the node ring */
+.qr-stop.st-correct .qr-node,
+.qr-stop.st-failed .qr-node,
+.qr-stop.st-pending .qr-node {
+  background: var(--qr-state);
+}
+.qr-stop.st-correct .qr-node-num,
+.qr-stop.st-failed .qr-node-num,
+.qr-stop.st-pending .qr-node-num {
+  background: none;
+  color: var(--qr-state);
+}
+
+/* Not played yet: quieter stop so played/next ones stand out */
+.quest-roadmap.has-progress .qr-stop.st-open .qr-node {
+  filter: grayscale(0.85);
+  opacity: 0.6;
+}
+.quest-roadmap.has-progress .qr-stop.st-open .qr-card {
+  border-style: dashed;
+}
+.quest-roadmap.is-visible.has-progress .qr-stop.st-open .qr-card {
+  opacity: 0.75;
+}
+.qr-stop.st-next .qr-node-state {
+  animation: qr-state-pulse 1.8s ease-in-out infinite;
+}
+.qr-stop.st-next .qr-card {
+  border-color: rgba(239, 99, 38, 0.55);
+}
+
+/* Footer row with the run's stats */
+.qr-run {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--qr-card-border);
+}
+.qr-state,
+.qr-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 50px;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.qr-state {
+  color: #fff;
+  background: var(--qr-state, var(--main-color));
+}
+.qr-state.open {
+  color: var(--paragraph);
+  background: transparent;
+  border: 1px dashed var(--border-color);
+}
+.qr-stat {
+  color: var(--paragraph);
+  background: rgba(239, 99, 38, 0.08);
+  font-variant-numeric: tabular-nums;
+}
+.qr-stat svg {
+  color: var(--brand-yellow, #f9ac26);
+}
+
+@keyframes qr-state-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(239, 99, 38, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 0 7px rgba(239, 99, 38, 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .qr-stop.st-next .qr-node-state {
+    animation: none;
+  }
+}
+
+/* Node (with its state + type badges) sits above its card so the badges
+   that overlap the card's edge aren't hidden behind it */
+.qr-node-wrap {
+  position: relative;
+  z-index: 3;
+}
+.qr-card {
+  z-index: 1;
+}
+
+/* Dark mode: coloured status pills (solved / pending / missed…) use the
+   site's dark text instead of white, for contrast on the bright fills */
+[data-theme="dark"] .qr-state:not(.open),
+[data-theme="dark"] .qr-node-state {
+  color: var(--on-accent, #1a0b06);
+}
+[data-theme="dark"] .qr-state:not(.open) svg {
+  color: inherit;
+}
+
+/* Revealed cards end in place in every direction. The RTL start offsets
+   ([dir="rtl"] .qr-stop.left .qr-card …) are more specific than
+   .quest-roadmap.is-visible .qr-card, so without this the Arabic cards stayed
+   pushed 40px (24px on mobile) outward, flush against the section edge. */
+.quest-roadmap.is-visible .qr-stop .qr-card,
+[dir="rtl"] .quest-roadmap.is-visible .qr-stop .qr-card {
+  translate: 0 0;
+}

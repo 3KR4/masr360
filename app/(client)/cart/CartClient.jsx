@@ -32,8 +32,12 @@ import { MdRemoveShoppingCart } from "react-icons/md";
 import Link from "next/link";
 import { mainContext } from "@/Contexts/mainContext";
 import useTranslate from "@/Contexts/useTranslation";
+import useRequireAuth from "@/hooks/client/useRequireAuth";
+import { goToLogin } from "@/utils/loginRedirect";
 
 function Cart() {
+  // Account-only page: guests go to login and come back here afterwards
+  useRequireAuth({ page: true });
   const router = useRouter();
   const searchParams = useSearchParams();
   const { isAuthenticated } = useAuth();
@@ -153,7 +157,7 @@ function Cart() {
 
   const handlePlaceOrder = async () => {
     if (!isAuthenticated) {
-      router.push("/auth/login?redirect=/cart");
+      goToLogin(router);
       return;
     }
 

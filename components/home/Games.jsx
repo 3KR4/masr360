@@ -6,8 +6,8 @@ import "@/styles/pages/games.css";
 import Image from "next/image";
 import CardItem from "@/components/CardItem";
 import useTranslate from "@/Contexts/useTranslation";
-import { gamesEn, gamesAr } from "@/data";
 import { mainContext } from "@/Contexts/mainContext";
+import * as gamesService from "@/services/games/games.service";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay, Pagination, EffectCreative } from "swiper/modules";
 import SwiperCore from "swiper";
@@ -32,7 +32,12 @@ function Games() {
 
   useEffect(() => {
     const fetchgames = async () => {
-      setGames(locale === "EN" ? gamesEn : gamesAr);
+      try {
+        const res = await gamesService.getAll("", 1, 6, locale);
+        setGames(res?.games || []);
+      } catch {
+        setGames([]);
+      }
     };
     fetchgames();
   }, [locale]);

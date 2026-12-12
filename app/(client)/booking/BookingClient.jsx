@@ -15,8 +15,11 @@ import { FaBoxOpen } from "react-icons/fa";
 import Link from "next/link";
 import { mainContext } from "@/Contexts/mainContext";
 import useTranslate from "@/Contexts/useTranslation";
+import useRequireAuth from "@/hooks/client/useRequireAuth";
 
 export default function BookingClient() {
+  // Account-only page: guests go to login and come back here afterwards
+  useRequireAuth({ page: true });
   const { screenSize, locale } = useContext(mainContext);
   const t = useTranslate();
   const dateLocale = locale === "AR" ? "ar-EG" : "en-US";

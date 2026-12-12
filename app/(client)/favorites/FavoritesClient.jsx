@@ -10,8 +10,11 @@ import useFavoriet from "@/hooks/client/useFavoriet";
 import Link from "next/link";
 import useTranslate from "@/Contexts/useTranslation";
 import { mainContext } from "@/Contexts/mainContext";
+import useRequireAuth from "@/hooks/client/useRequireAuth";
 
 export default function FavoritesClient() {
+  // Account-only page: guests go to login and come back here afterwards
+  useRequireAuth({ page: true });
   const { favoritesProducts, favoritesPlaces, removeItem, loading } = useFavoriet();
   const { screenSize, locale } = useContext(mainContext);
   const t = useTranslate();

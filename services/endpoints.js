@@ -200,4 +200,27 @@ export const ENDPOINTS = {
     GET_ALL: (page = 1, limit = 10) => `/slides?page=${page}&limit=${limit}`,
     GET_ONE: (id) => `/slides/${id}`,
   },
+  GAMES: {
+    CREATE: "/games",
+    UPDATE: (id) => `/games/${id}`,
+    DELETE: (id) => `/games/${id}`,
+    GET_ALL: (search, page, limit, sort, minPrice, maxPrice) => {
+      const params = new URLSearchParams();
+      if (search) params.append("search", search);
+      if (page) params.append("page", page);
+      if (limit) params.append("limit", limit);
+      if (sort) params.append("sort", sort);
+      if (minPrice !== undefined && minPrice !== "") params.append("minPrice", minPrice);
+      if (maxPrice !== undefined && maxPrice !== "") params.append("maxPrice", maxPrice);
+      return `/games?${params.toString()}`;
+    },
+    GET_ONE: (id) => `/games/${id}`,
+  },
+  USER_GAMES: {
+    START: "/userGames",
+    GET_PROGRESS: (id) => `/userGames/${id}`,
+    SUBMIT_STAGE: (id, index) => `/userGames/${id}/stages/${index}/submit`,
+    HINT: (id, index) => `/userGames/${id}/stages/${index}/hint`,
+    REVIEW_PHOTO: (id, index) => `/userGames/${id}/stages/${index}/review`,
+  },
 };

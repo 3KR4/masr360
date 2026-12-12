@@ -19,10 +19,13 @@ export const poppins = Poppins({
   variable: "--font-poppins",
 });
 
-// Arabic companion: geometric, heavy-capable, named after an Egyptian city
+// Arabic companion: geometric, heavy-capable, named after an Egyptian city.
+// Loaded as the variable font (all weights 100–900 in one file per subset).
+// Don't list static weights here: Google then serves "/l/font?kit=…" URLs that
+// Turbopack can't resolve ("next/font/google queries have exactly one entry").
 export const alexandria = Alexandria({
   subsets: ["arabic", "latin"],
-  weight: ["300", "400", "500", "600", "700", "800", "900"],
+  weight: "variable",
   display: "swap",
   variable: "--font-alexandria",
 });

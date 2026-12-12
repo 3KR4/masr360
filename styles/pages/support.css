@@ -540,3 +540,19 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ==========================================================================
+   One radius for every card on the support page
+   ========================================================================== */
+.support {
+  --support-card-radius: 28px;
+}
+.support form .hold .option,
+.support form .support-field .inputHolder .support-holder.textarea-holder,
+.support form .box.forInput .inputHolder .holder:has(textarea),
+.support form .box.forInput .inputHolder .holder.textarea-holder,
+.support .guest-contact-box,
+.support .ticket-card,
+.support .tickets-empty {
+  border-radius: var(--support-card-radius) !important;
+}

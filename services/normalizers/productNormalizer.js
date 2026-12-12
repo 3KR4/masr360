@@ -1,3 +1,5 @@
+import { localizeDuration } from "@/utils/duration";
+
 const extractImages = (imgs) => {
   if (!imgs || !Array.isArray(imgs)) return [];
   return imgs.map((img) => {
@@ -249,4 +251,184 @@ export const computeReviewsOverview = (reviews) => {
     if (rates[rounded] !== undefined) rates[rounded]++;
   });
   return { finalRate: Math.round(finalRate * 10) / 10, totalReviews, rates };
+};
+
+/**
+ * Game -> UI shape, localized. The API keeps per-language display text in
+ * `translations[LANG]` (title, desc, expectedTime, and per stage — matched by
+ * index — question, options (positional), hint.text). Base fields are the
+ * fallback for anything a translation leaves out.
+ */
+export const normalizeGame = (g, locale = "EN") => {
+  if (!g) return null;
+  const lang = String(locale || "EN").toUpperCase();
+  const translations = g.translations && typeof g.translations === "object" ? g.translations : {};
+  const tr = translations[lang] || {};
+  const trStages = Array.isArray(tr.stages) ? tr.stages : [];
+
+  const placeObj = g.place && typeof g.place === "object" ? g.place : null;
+  const placeId = placeObj?._id || placeObj?.id || (typeof g.place === "string" ? g.place : "") || "";
+  const placeName =
+    placeObj?.translations?.[lang]?.name || placeObj?.name || placeObj?.title || "";
+  const placeImgs = placeObj?.imgs ? extractImages(placeObj.imgs) : [];
+  const gameImgs = extractImages(g.imgs);
+
+  let rawStages = [];
+  if (Array.isArray(g.stages)) {
+    for (const item of g.stages) {
+      if (!item) continue;
+      if (typeof item === "string") {
+        try {
+          const parsed = JSON.parse(item);
+          if (Array.isArray(parsed)) {
+            rawStages.push(...parsed.filter(Boolean));
+          } else if (parsed && typeof parsed === "object") {
+            rawStages.push(parsed);
+          }
+        } catch {
+          // ignore
+        }
+      } else if (typeof item === "object") {
+        rawStages.push(item);
+      }
+    }
+  } else if (typeof g.stages === "string") {
+    try {
+      const parsed = JSON.parse(g.stages);
+      if (Array.isArray(parsed)) rawStages = parsed.filter(Boolean);
+    } catch {
+      rawStages = [];
+    }
+  }
+
+  const stages = rawStages
+    .filter((s) => s !== null && s !== undefined && typeof s === "object" && !Array.isArray(s))
+    .map((s, idx) => {
+      const index =
+        s.index !== undefined && s.index !== null && s.index !== "" ? Number(s.index) : idx;
+      const trStage = trStages.find((ts) => Number(ts?.index) === index) || {};
+      const baseOptions = Array.isArray(s.options) ? s.options : [];
+
+      // Every language's option list, positionally aligned with the base one.
+      // The API judges answers by position, so any of these strings is valid
+      // and an answer in one language maps to the same slot in another.
+      const optionSets = [baseOptions];
+      Object.values(translations).forEach((t) => {
+        const ts = (Array.isArray(t?.stages) ? t.stages : []).find(
+          (x) => Number(x?.index) === index,
+        );
+        if (Array.isArray(ts?.options) && ts.options.length === baseOptions.length) {
+          optionSets.push(ts.options);
+        }
+      });
+      const options =
+        Array.isArray(trStage.options) && trStage.options.length === baseOptions.length
+          ? trStage.options
+          : baseOptions;
+      const question = trStage.question || s.question || s.title || `Stage ${idx + 1}`;
+
+      return {
+        index,
+        type: s.type || "choose",
+        question,
+        title: question,
+        credits: Number(s.credits || 0),
+        options,
+        baseOptions,
+        optionSets,
+        correctAnswer: s.correctAnswer || null,
+        refrenceImg: s.refrenceImg || null,
+        hint: s.hint
+          ? {
+              text: trStage.hint?.text || s.hint.text || "",
+              isFree: s.hint.isFree ?? (!s.hint.cost || Number(s.hint.cost) === 0),
+              cost: Number(s.hint.cost || 0),
+            }
+          : null,
+      };
+    });
+
+  // Prefer the API's derived total, but fall back to summing the stages when
+  // it's missing or 0 (older games were saved with totalCredits: 0).
+  const stagesCredits = stages.reduce((acc, st) => acc + (Number(st.credits) || 0), 0);
+  const calcTotalCredits = Number(g.totalCredits) > 0 ? Number(g.totalCredits) : stagesCredits;
+
+  const price = Number(g.price || 0);
+  const discount = Number(g.discount || 0);
+  const priceAfterDiscount = g.priceAfterDiscount !== undefined
+    ? Number(g.priceAfterDiscount)
+    : Math.max(0, price - (price * (discount / 100)));
+
+  const title = tr.title || g.title || g.name || "Game";
+  const desc = tr.desc || g.desc || g.description || "";
+  // Pattern values ("3 weeks") are formatted for the active language; legacy
+  // free text falls back to the translation, then the base value.
+  const rawTime = g.expectedTime || tr.expectedTime || "30m";
+  const expectedTime = localizeDuration(rawTime, lang) || tr.expectedTime || rawTime;
+
+  return {
+    id: g._id || g.id,
+    _id: g._id || g.id,
+    locale: lang,
+    raw: g,
+    translations,
+    title,
+    name: title,
+    description: desc,
+    desc,
+    price,
+    discount,
+    sale: discount,
+    priceAfterDiscount,
+    expectedTime,
+    totalCredits: calcTotalCredits,
+    totalSteps: stages.length,
+    place: placeObj || placeId,
+    placeId,
+    placeName,
+    placeImgs,
+    stages,
+    steps: stages,
+    imgs: gameImgs,
+    images: gameImgs.length ? gameImgs : placeImgs,
+    image: gameImgs[0] || placeImgs[0] || g.image || "/governorates/cairo.jpg",
+    createdAt: g.createdAt,
+  };
+};
+
+/** Re-localize an already-normalized game (e.g. after the site language changes). */
+export const localizeGame = (game, locale) =>
+  game?.raw ? normalizeGame(game.raw, locale) : game;
+
+/** Position of an answer string across every language's options (-1 if none). */
+export const getOptionPosition = (stage, answer) => {
+  if (answer === undefined || answer === null || answer === "") return -1;
+  const sets = stage?.optionSets?.length ? stage.optionSets : [stage?.options || []];
+  for (const set of sets) {
+    const pos = set.map(String).indexOf(String(answer));
+    if (pos !== -1) return pos;
+  }
+  return -1;
+};
+
+export const normalizeUserGame = (ug) => {
+  if (!ug) return null;
+  const finishedStages = Array.isArray(ug.finishedStages) ? ug.finishedStages : [];
+  return {
+    id: ug._id || ug.id,
+    _id: ug._id || ug.id,
+    user: ug.user,
+    game: ug.game,
+    status: ug.status || "in progress",
+    earnedCredits: Number(ug.earnedCredits || 0),
+    finishedStages: finishedStages.map((fs, idx) => ({
+      index: fs.index !== undefined ? fs.index : idx,
+      type: fs.type || "choose",
+      attempts: Number(fs.attempts || 0),
+      status: fs.status || "in progress",
+      earnedCredits: Number(fs.earnedCredits || 0),
+      hintUsed: Boolean(fs.hintUsed),
+      submittedAnswer: fs.submittedAnswer,
+    })),
+  };
 };
