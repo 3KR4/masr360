@@ -1,12 +1,16 @@
 import { localizeDuration } from "@/utils/duration";
+import { sizeCloudinaryImage } from "@/utils/cloudinary";
 
 const extractImages = (imgs) => {
   if (!imgs || !Array.isArray(imgs)) return [];
-  return imgs.map((img) => {
-    if (typeof img === "string") return img;
-    if (img?.url) return img.url;
-    return null;
-  }).filter(Boolean);
+  return imgs
+    .map((img) => {
+      if (typeof img === "string") return img;
+      if (img?.url) return img.url;
+      return null;
+    })
+    .filter(Boolean)
+    .map((url) => sizeCloudinaryImage(url));
 };
 
 export const getLocalizedSpecifications = (specs, locale = "EN") => {

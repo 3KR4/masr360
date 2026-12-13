@@ -289,8 +289,18 @@ export default function GamePlayClient({ slug: propSlug }) {
     return progress;
   };
 
+  // Steps open in order: you can go back freely, but not past the first step
+  // that is still open (not solved / lost / photo pending).
+  const getFurthestReachable = () => {
+    const firstOpen = stages.findIndex(
+      (st, i) => getStageStatus(getStageKey(st, i)) === "in progress",
+    );
+    return firstOpen === -1 ? stages.length - 1 : firstOpen;
+  };
+
   const goToStep = (idx) => {
     if (idx === activeStageIndex || idx < 0 || idx >= stages.length) return;
+    if (idx > getFurthestReachable()) return;
     if (leavingRef.current) return;
     const dir = idx > activeStageIndex ? "next" : "prev";
     play("step", { dir });
@@ -604,7 +614,9 @@ export default function GamePlayClient({ slug: propSlug }) {
             ? ""
             : `${g.correct_answer_revealed} ${optionLabel(feedback.answer)}`
           : g[feedback.msg] || "";
-  const readyForNext = (isCurrentResolved || isPending) && !isLastStep;
+  // The step is "done" for moving on once it is solved, lost or (photo) pending
+  const canMoveOn = isCurrentResolved || isPending || isCompleted;
+  const furthestReachable = getFurthestReachable();
   const PrevIcon = locale === "AR" ? FaArrowRight : FaArrowLeft;
   const NextIcon = locale === "AR" ? FaArrowLeft : FaArrowRight;
 
@@ -691,14 +703,17 @@ export default function GamePlayClient({ slug: propSlug }) {
         {stages.map((st, idx) => {
           const status = getStageStatus(getStageKey(st, idx));
           const type = st.type === "photo" ? "photo" : "choose";
+          const lockedAhead = idx > furthestReachable;
           return (
             <button
               key={getStageKey(st, idx)}
               type="button"
               className={`gpl-road-node ${type} ${status.replace(" ", "-")} ${
                 idx === activeStageIndex ? "current" : ""
-              }`}
+              } ${lockedAhead ? "locked" : ""}`}
               onClick={() => goToStep(idx)}
+              disabled={lockedAhead}
+              title={lockedAhead ? g.step_locked_hint : undefined}
               aria-current={idx === activeStageIndex ? "step" : undefined}
             >
               <span className="gpl-road-dot">
@@ -708,6 +723,8 @@ export default function GamePlayClient({ slug: propSlug }) {
                   <FaXmark />
                 ) : status === "pending_review" ? (
                   <FaHourglassHalf />
+                ) : lockedAhead ? (
+                  <FaLock />
                 ) : (
                   idx + 1
                 )}
@@ -831,19 +848,6 @@ export default function GamePlayClient({ slug: propSlug }) {
               })}
             </div>
 
-            {!isLocked && (
-              <div className="gpl-actions">
-                <button
-                  type="button"
-                  className={`main-button gpl-submit ${submittingChoose ? "busy" : ""}`}
-                  onClick={handleSubmitChoose}
-                  disabled={!selectedAnswer || submittingChoose}
-                >
-                  {submittingChoose ? <span className="gpl-spinner" /> : <FaCheck />}
-                  <span>{submittingChoose ? g.validating : g.lock_answer}</span>
-                </button>
-              </div>
-            )}
           </div>
         )}
 
@@ -939,18 +943,6 @@ export default function GamePlayClient({ slug: propSlug }) {
                   hidden
                   onChange={handlePhotoChange}
                 />
-
-                <div className="gpl-actions">
-                  <button
-                    type="button"
-                    className="main-button gpl-submit"
-                    onClick={handleSubmitPhoto}
-                    disabled={!selectedPhotoFile || submittingPhoto}
-                  >
-                    {submittingPhoto ? <span className="gpl-spinner" /> : <FaCamera />}
-                    <span>{submittingPhoto ? g.uploading : g.send_photo}</span>
-                  </button>
-                </div>
               </>
             )}
           </div>
@@ -1094,10 +1086,32 @@ export default function GamePlayClient({ slug: propSlug }) {
               {activeStageIndex + 1} / {stages.length}
             </strong>
           </span>
-          {!isLastStep ? (
+          {/* Next slot: until the step is done it holds the step's own action
+              (check the answer / send the photo); afterwards it moves on */}
+          {!canMoveOn && !isPhoto ? (
             <button
               type="button"
-              className={`gpl-nav-btn next ${readyForNext ? "ready" : ""}`}
+              className={`main-button gpl-submit gpl-nav-action ${submittingChoose ? "busy" : ""}`}
+              onClick={handleSubmitChoose}
+              disabled={!selectedAnswer || submittingChoose}
+            >
+              {submittingChoose ? <span className="gpl-spinner" /> : <FaCheck />}
+              <span>{submittingChoose ? g.validating : g.lock_answer}</span>
+            </button>
+          ) : !canMoveOn && isPhoto ? (
+            <button
+              type="button"
+              className="main-button gpl-submit gpl-nav-action"
+              onClick={handleSubmitPhoto}
+              disabled={!selectedPhotoFile || submittingPhoto}
+            >
+              {submittingPhoto ? <span className="gpl-spinner" /> : <FaCamera />}
+              <span>{submittingPhoto ? g.uploading : g.send_photo}</span>
+            </button>
+          ) : !isLastStep ? (
+            <button
+              type="button"
+              className="gpl-nav-btn next ready"
               onClick={() => goToStep(activeStageIndex + 1)}
             >
               <span>{g.next_step}</span>

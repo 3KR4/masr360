@@ -51,7 +51,7 @@
   isolation: isolate;
 }
 .gp-media-img {
-  object-fit: cover;
+  object-fit: fill;
   transform: scale(1.04);
   transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
   animation: gp-kenburns 18s ease-in-out infinite alternate;

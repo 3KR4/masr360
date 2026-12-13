@@ -650,6 +650,7 @@ const en = {
     hint_nudge_paid: "Still thinking? A hint can help",
     prev_step: "Previous step",
     next_step: "Next step",
+    step_locked_hint: "Finish the current step first",
     victory_solved: "solved",
     victory_missed: "missed",
     review_steps: "Review my steps",

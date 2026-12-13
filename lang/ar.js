@@ -639,6 +639,7 @@ const ar = {
     hint_nudge_paid: "لسه بتفكر؟ التلميح ممكن يساعدك",
     prev_step: "الخطوة السابقة",
     next_step: "الخطوة التالية",
+    step_locked_hint: "خلّص الخطوة الحالية الأول",
     victory_solved: "اتحلت",
     victory_missed: "فاتتك",
     review_steps: "راجع خطواتي",

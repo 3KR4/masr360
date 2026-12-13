@@ -651,7 +651,7 @@ div.review-section .sub-title {
 }
 .card img {
   position: relative !important;
-  object-fit: cover;
+  object-fit: fill;
   cursor: pointer;
   transition: scale 1.1s var(--ease-out);
   aspect-ratio: 1.7;

@@ -260,7 +260,7 @@ header .routs-menu .holder .left .row .card:hover svg {
 header .routs-menu .holder .left .row .card img {
   width: 100% !important;
   height: 100% !important;
-  object-fit: cover;
+  object-fit: fill;
 }
 header .routs-menu .holder .left .row .card h5 {
   position: absolute;
