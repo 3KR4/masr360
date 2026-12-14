@@ -215,6 +215,8 @@ export const ENDPOINTS = {
       return `/games?${params.toString()}`;
     },
     GET_ONE: (id) => `/games/${id}`,
+    DELETE_IMAGE: (imgId, type, typeId) =>
+      `/images/${imgId}?entityType=${type}&entityId=${typeId}`,
   },
   USER_GAMES: {
     START: "/userGames",

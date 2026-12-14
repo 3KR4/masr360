@@ -72,3 +72,7 @@ export const getOneRaw = async (id) => {
   const res = await api.get(ENDPOINTS.GAMES.GET_ONE(id));
   return res?.data?.data || res?.data;
 };
+
+export const removeImage = (imgId, type, typeId) => {
+  return api.delete(ENDPOINTS.GAMES.DELETE_IMAGE(imgId, type, typeId));
+};

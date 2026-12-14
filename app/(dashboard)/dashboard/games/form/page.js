@@ -12,7 +12,7 @@ import FormLangSwitch from "@/components/dashboard/forms/FormLangSwitch";
 import { mainContext } from "@/Contexts/mainContext";
 import useTranslate from "@/Contexts/useTranslation";
 import { useNotification } from "@/Contexts/NotificationContext";
-import { create, update, getOneRaw } from "@/services/games/games.service";
+import { create, update, getOneRaw, removeImage } from "@/services/games/games.service";
 import { getAll as getPlaces } from "@/services/places/places.service";
 import { DURATION_UNITS, formatDuration, parseDuration } from "@/utils/duration";
 import "@/styles/dashboard/forms.css";
@@ -166,6 +166,8 @@ export default function GameFormPage() {
   const [errorLangs, setErrorLangs] = useState({});
   const [formLang, setFormLang] = useState(BASE_LANG);
   const [gameImages, setGameImages] = useState([]);
+  // Gallery as loaded from the server, to know which images were removed on save
+  const [oldGameImages, setOldGameImages] = useState([]);
 
   const {
     register,
@@ -244,6 +246,7 @@ export default function GameFormPage() {
     setSelectedPlace(null);
     setPlaceId("");
     setGameImages([]);
+    setOldGameImages([]);
     setFormLang(BASE_LANG);
   }, [editId, reset]);
 
@@ -257,7 +260,9 @@ export default function GameFormPage() {
         if (!game) throw new Error("Game data not found");
 
         reset(toFormValues(game));
-        setGameImages(Array.isArray(game.imgs) ? game.imgs.filter((img) => img?.url) : []);
+        const existingImgs = Array.isArray(game.imgs) ? game.imgs.filter((img) => img?.url) : [];
+        setGameImages(existingImgs);
+        setOldGameImages(existingImgs);
         setPlaceId(
           (typeof game.place === "object" ? game.place?._id : game.place) || "",
         );
@@ -479,6 +484,24 @@ export default function GameFormPage() {
 
       const res = editId ? await update(editId, formData) : await create(formData);
 
+      // Same as places/nights: saved images the admin removed from the gallery
+      // are deleted one by one through the images endpoint after the update.
+      if (editId) {
+        const keptIds = new Set(
+          gameImages
+            .filter((img) => img && !(img instanceof File) && img.publicId)
+            .map((img) => img.publicId),
+        );
+        const removedImgs = oldGameImages.filter(
+          (img) => img?.publicId && !keptIds.has(img.publicId),
+        );
+        if (removedImgs.length) {
+          await Promise.all(
+            removedImgs.map((img) => removeImage(img.publicId, "game", editId)),
+          );
+        }
+      }
+
       // PUT answers { message, game }, POST answers the game itself. A server
       // still on the old Game schema silently drops `translations` / `imgs`
       // (Mongoose strict mode) and still answers 200 — catch that here instead
@@ -675,7 +698,6 @@ export default function GameFormPage() {
             images={gameImages}
             setImages={setGallery}
             error={customErrors.images}
-            lockExisting={Boolean(editId)}
           />
           <p className="stage-hint-text">
             {f.gameImagesHint || "Shown on the game card and preview."}
