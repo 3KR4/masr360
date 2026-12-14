@@ -698,44 +698,48 @@ export default function GamePlayClient({ slug: propSlug }) {
 
       {/* ================= STEP ROAD ================= */}
       <nav className="gpl-road" aria-label={g.quest_progress}>
-        {/* Plain dashed line: step results show on the dots, not as a filling bar */}
-        <span className="gpl-road-track" />
-        {stages.map((st, idx) => {
-          const status = getStageStatus(getStageKey(st, idx));
-          const type = st.type === "photo" ? "photo" : "choose";
-          const lockedAhead = idx > furthestReachable;
-          return (
-            <button
-              key={getStageKey(st, idx)}
-              type="button"
-              className={`gpl-road-node ${type} ${status.replace(" ", "-")} ${
-                idx === activeStageIndex ? "current" : ""
-              } ${lockedAhead ? "locked" : ""}`}
-              onClick={() => goToStep(idx)}
-              disabled={lockedAhead}
-              title={lockedAhead ? g.step_locked_hint : undefined}
-              aria-current={idx === activeStageIndex ? "step" : undefined}
-            >
-              <span className="gpl-road-dot">
-                {status === "correct" ? (
-                  <FaCheck />
-                ) : status === "failed" ? (
-                  <FaXmark />
-                ) : status === "pending_review" ? (
-                  <FaHourglassHalf />
-                ) : lockedAhead ? (
-                  <FaLock />
-                ) : (
-                  idx + 1
-                )}
-              </span>
-              <span className="gpl-road-label">
-                {type === "photo" ? <FaCamera /> : <FaListCheck />}
-                {g.step_label} {idx + 1}
-              </span>
-            </button>
-          );
-        })}
+        {/* The inner row grows with the steps, so the dashed line behind them
+            runs the full scroll width, not just the visible part */}
+        <div className="gpl-road-inner">
+          {/* Plain dashed line: step results show on the dots, not as a filling bar */}
+          <span className="gpl-road-track" />
+          {stages.map((st, idx) => {
+            const status = getStageStatus(getStageKey(st, idx));
+            const type = st.type === "photo" ? "photo" : "choose";
+            const lockedAhead = idx > furthestReachable;
+            return (
+              <button
+                key={getStageKey(st, idx)}
+                type="button"
+                className={`gpl-road-node ${type} ${status.replace(" ", "-")} ${
+                  idx === activeStageIndex ? "current" : ""
+                } ${lockedAhead ? "locked" : ""}`}
+                onClick={() => goToStep(idx)}
+                disabled={lockedAhead}
+                title={lockedAhead ? g.step_locked_hint : undefined}
+                aria-current={idx === activeStageIndex ? "step" : undefined}
+              >
+                <span className="gpl-road-dot">
+                  {status === "correct" ? (
+                    <FaCheck />
+                  ) : status === "failed" ? (
+                    <FaXmark />
+                  ) : status === "pending_review" ? (
+                    <FaHourglassHalf />
+                  ) : lockedAhead ? (
+                    <FaLock />
+                  ) : (
+                    idx + 1
+                  )}
+                </span>
+                <span className="gpl-road-label">
+                  {type === "photo" ? <FaCamera /> : <FaListCheck />}
+                  {g.step_label} {idx + 1}
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </nav>
 
       {/* Completed banner (after the overlay was closed / on revisit) */}
@@ -793,9 +797,16 @@ export default function GamePlayClient({ slug: propSlug }) {
 
         <h2 className="gpl-question">{currentStage?.question || `${g.step_label} ${activeStageIndex + 1}`}</h2>
 
-        {/* Lives + what you win right now */}
+        {/* What you win right now, lives below it */}
         {!isLocked && !isPending ? (
           <div className="gpl-stakes">
+            <div className="gpl-win-now">
+              <FaBolt />
+              <span>{fmt(g.solve_now_win, { coins: winNow })}</span>
+              <span className={`try-chip try-${getTryKey(currentTry)}`}>
+                {getTryLabel(g, currentTry)}
+              </span>
+            </div>
             <div className="gpl-lives" title={g.lives} ref={livesRef}>
               {Array.from({ length: MAX_ATTEMPTS }, (_, i) => (
                 <span
@@ -807,13 +818,6 @@ export default function GamePlayClient({ slug: propSlug }) {
                   {i < livesLeft ? <FaHeart /> : <FaHeartCrack />}
                 </span>
               ))}
-            </div>
-            <div className="gpl-win-now">
-              <FaBolt />
-              <span>{fmt(g.solve_now_win, { coins: winNow })}</span>
-              <span className={`try-chip try-${getTryKey(currentTry)}`}>
-                {getTryLabel(g, currentTry)}
-              </span>
             </div>
           </div>
         ) : null}

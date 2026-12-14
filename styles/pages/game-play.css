@@ -2895,3 +2895,128 @@
     justify-content: center;
   }
 }
+
+/* ==========================================================================
+   Mobile game page polish
+   ========================================================================== */
+
+/* No site header on this page, so no scroll-progress bar under it either */
+body:has(.gpl) .scroll-progress {
+  display: none;
+}
+
+/* Road: the steps sit in an inner row that grows with them, so the dashed
+   line behind runs across every step, including the ones scrolled out of view */
+.gpl-road-inner {
+  position: relative;
+  flex: 1 0 auto;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.gpl-road-inner > .gpl-road-track {
+  top: 19px;
+  inset-inline: 35px;
+}
+
+/* Question title: Gotham only ships Black (900), so a lighter weight needs
+   the body face */
+.gpl-question {
+  font-family: var(--font-body, inherit);
+  font-weight: 800;
+}
+
+/* "Solve it now to win…" on its own row, the hearts under it */
+.gpl-stakes {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+.gpl-win-now {
+  flex-wrap: wrap;
+}
+
+@media (max-width: 600px) {
+  /* Step type and coins share one row, pushed to the two ends; a status
+     (solved / failed / in review) takes the full row under them */
+  .gpl-stage-top {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .gpl-stage-top > * {
+    width: auto;
+  }
+  .gpl-stage-top .gpl-stage-type {
+    min-width: 0;
+  }
+  .gpl-stage-top .gpl-stage-coins {
+    flex-shrink: 0;
+  }
+  .gpl-stage-top .gpl-status {
+    order: 3;
+    width: 100%;
+  }
+  .gpl-question {
+    font-weight: 700;
+  }
+  [lang="AR"] .gpl-question {
+    font-weight: 600;
+  }
+}
+
+/* Hint on phones: bulb + text on the first row, the button full width under */
+@media (max-width: 560px) {
+  .gpl-hint.locked {
+    align-items: flex-start;
+    row-gap: 12px;
+    padding: 14px;
+  }
+  [dir="rtl"] .gpl-hint.locked {
+    padding: 14px;
+  }
+  .gpl-hint-label {
+    flex: 1 1 calc(100% - 46px);
+  }
+  .gpl-hint-label strong {
+    flex-wrap: wrap;
+    row-gap: 4px;
+    line-height: 1.35;
+  }
+  .gpl-hint-btn {
+    flex: 1 1 100%;
+    margin-inline-start: 0;
+    height: 42px;
+    justify-content: center;
+  }
+  .gpl-hint-error {
+    padding-inline-start: 0;
+  }
+}
+
+/* Step nav on phones (like checkout step 3): Previous + "Step n/m" centred
+   together on the first row, the action (Lock in answer / Send / Next) full
+   width under them */
+@media (max-width: 640px) {
+  .gpl-stage-nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    column-gap: 18px;
+    row-gap: 14px;
+  }
+  .gpl-stage-nav .gpl-nav-btn.is-placeholder {
+    display: none;
+  }
+  .gpl-stage-nav > :last-child {
+    flex: 1 1 100%;
+    width: 100%;
+    justify-content: center;
+  }
+  /* Room for the label again now that Previous no longer shares the row */
+  .gpl-stage-nav .gpl-nav-btn span {
+    display: inline;
+  }
+}
