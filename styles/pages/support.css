@@ -556,3 +556,26 @@
 .support .tickets-empty {
   border-radius: var(--support-card-radius) !important;
 }
+
+/* ==========================================================================
+   Problem Categories: centered text everywhere, 2 per row on mobile
+   ========================================================================== */
+.support form .hold .option,
+.support form .hold .option h5 {
+  text-align: center;
+}
+
+@media (max-width: 768px) {
+  .support form .hold .categories-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .support form .hold .categories-grid > .grid {
+    display: contents;
+  }
+  /* odd count: last card takes the full row */
+  .support form .hold .categories-grid .option.last-odd {
+    grid-column: 1 / -1;
+  }
+}

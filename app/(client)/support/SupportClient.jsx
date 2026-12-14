@@ -485,6 +485,7 @@ export default function SupportClient() {
         <form onSubmit={handleSubmit(onSubmit, onInvalid)} className="holder container">
           <div className="hold">
             <h4>{t.support.categories_title}</h4>
+            <div className="categories-grid">
             <div
               className="grid"
               style={{
@@ -496,10 +497,15 @@ export default function SupportClient() {
                     : "repeat(3, 1fr)",
               }}
             >
-              {displayCategories.slice(0, 3).map((item) => (
+              {displayCategories.slice(0, 3).map((item, index) => (
                 <div
                   key={item.id}
-                  className={`option ${cat === item.id ? "active" : ""}`}
+                  className={`option ${cat === item.id ? "active" : ""} ${
+                    displayCategories.length % 2 === 1 &&
+                    index === displayCategories.length - 1
+                      ? "last-odd"
+                      : ""
+                  }`}
                   onClick={() => {
                     setCat(item.id);
                     setCategoryError("");
@@ -518,10 +524,15 @@ export default function SupportClient() {
                   gridTemplateColumns: `repeat(${Math.min(displayCategories.length - 3, 3)}, 1fr)`,
                 }}
               >
-                {displayCategories.slice(3).map((item) => (
+                {displayCategories.slice(3).map((item, index) => (
                   <div
                     key={item.id}
-                    className={`option ${cat === item.id ? "active" : ""}`}
+                    className={`option ${cat === item.id ? "active" : ""} ${
+                      displayCategories.length % 2 === 1 &&
+                      index + 3 === displayCategories.length - 1
+                        ? "last-odd"
+                        : ""
+                    }`}
                     onClick={() => {
                       setCat(item.id);
                       setCategoryError("");
@@ -533,6 +544,7 @@ export default function SupportClient() {
                 ))}
               </div>
             )}
+            </div>
 
             {categoryError && (
               <span className="error">

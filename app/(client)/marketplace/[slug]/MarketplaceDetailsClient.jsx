@@ -147,7 +147,6 @@ export default function MarketplaceDetailsClient({ slug: propSlug }) {
       <Navigations
         items={[
           { name: t.header.marketplace, href: "/marketplace" },
-          { name: productName, href: "" },
         ]}
         container="main"
       />

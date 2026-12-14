@@ -1,6 +1,14 @@
 "use client";
 import Image from "next/image";
-import React, { useState, useContext, useMemo, useEffect, Suspense } from "react";
+import React, {
+  useState,
+  useContext,
+  useMemo,
+  useEffect,
+  useRef,
+  useCallback,
+  Suspense,
+} from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import "@/styles/pages/cart.css";
 import "@/styles/pages/tables.css";
@@ -11,6 +19,7 @@ import {
   FaCity,
   FaMapMarkedAlt,
   FaCheckCircle,
+  FaCheck,
   FaMoneyBillWave,
   FaCreditCard,
   FaWallet,
@@ -35,12 +44,51 @@ import useTranslate from "@/Contexts/useTranslation";
 import useRequireAuth from "@/hooks/client/useRequireAuth";
 import { goToLogin } from "@/utils/loginRedirect";
 
+// Step slugs kept in the URL (?step=...) so a refresh lands on the same step
+const STEP_SLUGS = ["cart", "details", "payment"];
+// Older links still use ?step=2 / ?checkout=true for the details step
+const parseStep = (searchParams) => {
+  const raw = (searchParams.get("step") || "").toLowerCase();
+  const checkout =
+    searchParams.get("Checkout") || searchParams.get("checkout");
+  if (raw === "payment" || raw === "3") return 2;
+  if (raw === "details" || raw === "checkout" || raw === "2") return 1;
+  if (checkout === "true") return 1;
+  return 0;
+};
+
+// Must match the .step-pane.leaving animation duration in cart.css
+const STEP_EXIT_MS = 320;
+
+// Delivery details survive refreshes (per tab, per account) until an order
+// is placed. Only address fields live here: never payment data.
+const DETAILS_FIELDS = ["city", "street", "home", "fullAddress", "googleMapsLink"];
+const DETAILS_DEFAULTS = {
+  city: "",
+  street: "",
+  home: "",
+  fullAddress: "",
+  googleMapsLink: "",
+  instructions: "",
+};
+const detailsStorageKey = (userId) => `m360:checkout-details:${userId}`;
+const pickDetails = (values = {}) =>
+  Object.keys(DETAILS_DEFAULTS).reduce((acc, key) => {
+    acc[key] = typeof values[key] === "string" ? values[key] : "";
+    return acc;
+  }, {});
+
+const prefersReducedMotion = () =>
+  typeof window !== "undefined" &&
+  window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
 function Cart() {
   // Account-only page: guests go to login and come back here afterwards
   useRequireAuth({ page: true });
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
+  const userId = user?._id || user?.id || null;
   const { screenSize, locale } = useContext(mainContext);
   const t = useTranslate();
   const currency = locale === "AR" ? "ج.م" : "L.E";
@@ -67,18 +115,12 @@ function Cart() {
     getValues,
     setValue,
     watch,
+    reset,
     clearErrors,
   } = useForm({
     mode: "onChange",
     reValidateMode: "onChange",
-    defaultValues: {
-      city: "",
-      street: "",
-      home: "",
-      fullAddress: "",
-      googleMapsLink: "",
-      instructions: "",
-    },
+    defaultValues: DETAILS_DEFAULTS,
   });
 
   const cityOptions = useMemo(() => {
@@ -95,65 +137,196 @@ function Cart() {
     return cityOptions.find((c) => c.value === currentCityValue) || null;
   }, [currentCityValue, cityOptions]);
 
-  useEffect(() => {
-    register("city", { required: t.cart.cityRequired });
-  }, [register, t.cart.cityRequired]);
+  // All rules live here and are registered up front, so the details are
+  // validated even when the user refreshes straight onto the payment step
+  // (the inputs are not mounted there).
+  const detailsRules = useMemo(
+    () => ({
+      city: { required: t.cart.cityRequired },
+      street: {
+        required: t.cart.streetRequired,
+        validate: (v) => !!v?.trim() || t.cart.streetRequired,
+      },
+      home: {
+        required: t.cart.homeRequired,
+        validate: (v) => !!v?.trim() || t.cart.homeRequired,
+      },
+      fullAddress: {
+        required: t.cart.fullAddressRequired,
+        validate: (v) => !!v?.trim() || t.cart.fullAddressRequired,
+      },
+      googleMapsLink: {
+        validate: (val) => {
+          if (!val || !val.trim()) return true;
+          const trimmed = val.trim();
+          const urlPattern =
+            /^(https?:\/\/)?([a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?\.)+[a-zA-Z]{2,}(\/.*)?$/;
+          if (!urlPattern.test(trimmed)) {
+            return t.cart.googleMapsLinkInvalid;
+          }
+          try {
+            new URL(
+              trimmed.startsWith("http://") || trimmed.startsWith("https://")
+                ? trimmed
+                : `https://${trimmed}`
+            );
+            return true;
+          } catch {
+            return t.cart.googleMapsLinkInvalid;
+          }
+        },
+      },
+    }),
+    [t]
+  );
 
-  const [currentStep, setCurrentStep] = useState(0);
-
+  // Re-run after the stored details are restored: reset() drops registrations
+  const [detailsRestored, setDetailsRestored] = useState(false);
   useEffect(() => {
-    const stepParam = searchParams.get("step");
-    const checkoutParam =
-      searchParams.get("Checkout") || searchParams.get("checkout");
-    if (
-      stepParam === "2" ||
-      stepParam === "checkout" ||
-      checkoutParam === "true"
-    ) {
-      setCurrentStep(1);
+    DETAILS_FIELDS.forEach((name) => register(name, detailsRules[name]));
+  }, [register, detailsRules, detailsRestored]);
+
+  // ---- Restore / save the delivery details (sessionStorage) ----
+  useEffect(() => {
+    if (!userId || detailsRestored) return;
+    try {
+      const saved = JSON.parse(
+        window.sessionStorage.getItem(detailsStorageKey(userId)) || "null"
+      );
+      if (saved) reset({ ...DETAILS_DEFAULTS, ...pickDetails(saved) });
+    } catch {
+      /* storage blocked or corrupted: start empty */
     }
-  }, [searchParams]);
+    setDetailsRestored(true);
+  }, [userId, detailsRestored, reset]);
+
+  useEffect(() => {
+    if (!detailsRestored || !userId) return;
+    const sub = watch((values) => {
+      try {
+        window.sessionStorage.setItem(
+          detailsStorageKey(userId),
+          JSON.stringify(pickDetails(values))
+        );
+      } catch {
+        /* quota / private mode: persistence is best effort */
+      }
+    });
+    return () => sub.unsubscribe();
+  }, [detailsRestored, userId, watch]);
+
+  const clearSavedDetails = useCallback(() => {
+    if (!userId) return;
+    try {
+      window.sessionStorage.removeItem(detailsStorageKey(userId));
+    } catch {}
+  }, [userId]);
+
+  // ---- Steps (kept in the URL) + transition ----
+  const [currentStep, setCurrentStep] = useState(() => parseStep(searchParams));
+  const [stepDir, setStepDir] = useState(null); // null = first paint
+  const [leaving, setLeaving] = useState(false);
+  const leavingRef = useRef(false);
+  const exitTimer = useRef(null);
+  const stepTopRef = useRef(null);
+
+  useEffect(() => () => clearTimeout(exitTimer.current), []);
+
+  // Mirror the step into ?step= without a navigation, so a refresh restores it
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const slug = STEP_SLUGS[currentStep];
+    url.searchParams.delete("Checkout");
+    url.searchParams.delete("checkout");
+    // Step 1 keeps the clean /cart URL
+    if (currentStep === 0) url.searchParams.delete("step");
+    else url.searchParams.set("step", slug);
+    if (url.href === window.location.href) return;
+    window.history.replaceState(window.history.state, "", url);
+  }, [currentStep]);
+
+  const scrollToSteps = () => {
+    const el = stepTopRef.current;
+    if (!el) return;
+    const top = el.getBoundingClientRect().top + window.scrollY - 120;
+    if (window.scrollY > top) {
+      window.scrollTo({
+        top: Math.max(0, top),
+        behavior: prefersReducedMotion() ? "auto" : "smooth",
+      });
+    }
+  };
+
+  const changeStep = (idx) => {
+    if (idx === currentStep || idx < 0 || idx > 2) return;
+    if (leavingRef.current) return;
+    const dir = idx > currentStep ? "next" : "prev";
+    scrollToSteps();
+
+    if (prefersReducedMotion()) {
+      setStepDir(dir);
+      setCurrentStep(idx);
+      return;
+    }
+
+    leavingRef.current = true;
+    setStepDir(dir);
+    setLeaving(true);
+    exitTimer.current = setTimeout(() => {
+      setCurrentStep(idx);
+      setLeaving(false);
+      leavingRef.current = false;
+    }, STEP_EXIT_MS);
+  };
+
+  const validateDetails = (focus = true) =>
+    trigger(DETAILS_FIELDS, { shouldFocus: focus });
+
+  // Refreshed on the payment step with incomplete details: back to details
+  const guardChecked = useRef(false);
+  useEffect(() => {
+    if (guardChecked.current || !detailsRestored || loading) return;
+    if (carts.length === 0) return;
+    guardChecked.current = true;
+    if (currentStep !== 2) return;
+    const values = getValues();
+    const missing = ["city", "street", "home", "fullAddress"].some(
+      (k) => !values[k]?.trim?.()
+    );
+    if (missing) setCurrentStep(1);
+  }, [detailsRestored, loading, carts.length, currentStep, getValues]);
+
   const [paymentMethod, setPaymentMethod] = useState("cash");
   const [submittingOrder, setSubmittingOrder] = useState(false);
+  const [orderPlaced, setOrderPlaced] = useState(false);
   const [orderError, setOrderError] = useState(null);
-  const [formData, setFormData] = useState({
-    coupon: "",
-  });
 
-  const handleInputChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-  };
-
-  const nextStep = async () => {
-    if (currentStep === 0) {
-      setCurrentStep(1);
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    } else if (currentStep === 1) {
-      const isValid = await trigger([
-        "city",
-        "street",
-        "home",
-        "fullAddress",
-        "googleMapsLink",
-      ]);
-      if (isValid) {
-        setOrderError(null);
-        setCurrentStep(2);
-        window.scrollTo({ top: 0, behavior: "smooth" });
+  const goToStep = async (target) => {
+    if (target === currentStep || leavingRef.current) return;
+    if (target < currentStep) {
+      changeStep(target);
+      return;
+    }
+    // Moving forward: the details must be valid before payment
+    if (target === 2) {
+      if (currentStep === 0) {
+        const ok = await trigger(DETAILS_FIELDS);
+        if (!ok) {
+          clearErrors();
+          changeStep(1);
+          return;
+        }
+      } else {
+        const ok = await validateDetails();
+        if (!ok) return;
       }
+      setOrderError(null);
     }
+    changeStep(target);
   };
 
-  const prevStep = () => {
-    if (currentStep > 0) {
-      setCurrentStep(currentStep - 1);
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-  };
+  const nextStep = () => goToStep(currentStep + 1);
+  const prevStep = () => goToStep(currentStep - 1);
 
   const handlePlaceOrder = async () => {
     if (!isAuthenticated) {
@@ -161,15 +334,10 @@ function Cart() {
       return;
     }
 
-    const isValid = await trigger([
-      "city",
-      "street",
-      "home",
-      "fullAddress",
-      "googleMapsLink",
-    ]);
+    if (submittingOrder) return;
+    const isValid = await trigger(DETAILS_FIELDS);
     if (!isValid) {
-      setCurrentStep(1);
+      changeStep(1);
       return;
     }
 
@@ -205,6 +373,9 @@ function Cart() {
         res?._id ||
         res?.id ||
         "";
+      // Keep the loader up so the emptied cart doesn't flash before redirect
+      setOrderPlaced(true);
+      clearSavedDetails();
       await clearAll();
       if (newOrderId) {
         router.push(`/order-success?orderId=${newOrderId}`);
@@ -218,12 +389,11 @@ function Cart() {
         err.response?.data?.errors?.[0]?.msg ||
         t.cart.orderFailed;
       setOrderError(errMsg);
+      setOrderPlaced(false);
     } finally {
       setSubmittingOrder(false);
     }
   };
-
-  const applyCoupon = () => {};
 
   const renderStep1 = () => (
     <div className="table-container">
@@ -243,9 +413,13 @@ function Cart() {
       </div>
 
       <div className="table-items">
-        {carts.map((item) => {
+        {carts.map((item, i) => {
           return (
-            <div key={item.id} className="table-item">
+            <div
+              key={item.id}
+              className="table-item"
+              style={{ "--i": Math.min(i, 8) }}
+            >
               <div className="holder">
                 <Link href={`/marketplace/${item.id}`} className="item-image">
                   <Image
@@ -370,9 +544,8 @@ function Cart() {
                 <input
                   type="text"
                   id="street"
-                  {...register("street", {
-                    required: t.cart.streetRequired,
-                  })}
+                  autoComplete="address-line1"
+                  {...register("street", detailsRules.street)}
                   placeholder={t.cart.streetPlaceholder}
                 />
               </div>
@@ -393,9 +566,8 @@ function Cart() {
                 <input
                   type="text"
                   id="home"
-                  {...register("home", {
-                    required: t.cart.homeRequired,
-                  })}
+                  autoComplete="address-line2"
+                  {...register("home", detailsRules.home)}
                   placeholder={t.cart.homePlaceholder}
                 />
               </div>
@@ -418,9 +590,8 @@ function Cart() {
                 <input
                   type="text"
                   id="fullAddress"
-                  {...register("fullAddress", {
-                    required: t.cart.fullAddressRequired,
-                  })}
+                  autoComplete="street-address"
+                  {...register("fullAddress", detailsRules.fullAddress)}
                   placeholder={t.cart.fullAddressPlaceholder}
                 />
               </div>
@@ -441,28 +612,8 @@ function Cart() {
                 <input
                   type="text"
                   id="googleMapsLink"
-                  {...register("googleMapsLink", {
-                    validate: (val) => {
-                      if (!val || !val.trim()) return true;
-                      const trimmed = val.trim();
-                      const urlPattern =
-                        /^(https?:\/\/)?([a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?\.)+[a-zA-Z]{2,}(\/.*)?$/;
-                      if (!urlPattern.test(trimmed)) {
-                        return t.cart.googleMapsLinkInvalid;
-                      }
-                      try {
-                        new URL(
-                          trimmed.startsWith("http://") ||
-                            trimmed.startsWith("https://")
-                            ? trimmed
-                            : `https://${trimmed}`
-                        );
-                        return true;
-                      } catch {
-                        return t.cart.googleMapsLinkInvalid;
-                      }
-                    },
-                  })}
+                  inputMode="url"
+                  {...register("googleMapsLink", detailsRules.googleMapsLink)}
                   placeholder={t.cart.googleMapsLinkPlaceholder}
                 />
               </div>
@@ -482,6 +633,8 @@ function Cart() {
             <div className="holder">
               <textarea
                 id="instructions"
+                rows={4}
+                maxLength={500}
                 {...register("instructions")}
                 placeholder={t.cart.instructionsPlaceholder}
               />
@@ -545,16 +698,26 @@ function Cart() {
         </div>
       )}
 
-      <div className="payment-methods-grid">
+      <div className="payment-methods-grid" role="radiogroup">
         <div
           className={`payment-card ${paymentMethod === "cash" ? "active" : ""}`}
+          style={{ "--i": 0 }}
           onClick={() => setPaymentMethod("cash")}
+          role="radio"
+          aria-checked={paymentMethod === "cash"}
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              setPaymentMethod("cash");
+            }
+          }}
         >
           <div className="payment-card-header">
             <FaMoneyBillWave className="payment-card-icon" />
             <span className="payment-card-badge active-badge">
               <FaCheckCircle style={{ marginInlineEnd: 4 }} />
-              Active
+              {t.cart.active || (locale === "AR" ? "مفعّل" : "Active")}
             </span>
           </div>
           <div className="payment-card-body">
@@ -563,7 +726,7 @@ function Cart() {
           </div>
         </div>
 
-        <div className="payment-card disabled">
+        <div className="payment-card disabled" style={{ "--i": 1 }}>
           <div className="payment-card-header">
             <FaCreditCard className="payment-card-icon" />
             <span className="payment-card-badge">{t.cart.comingSoon}</span>
@@ -575,7 +738,7 @@ function Cart() {
           <span className="payment-tooltip">{t.cart.notAvailableYet}</span>
         </div>
 
-        <div className="payment-card disabled">
+        <div className="payment-card disabled" style={{ "--i": 2 }}>
           <div className="payment-card-header">
             <FaWallet className="payment-card-icon" />
             <span className="payment-card-badge">{t.cart.comingSoon}</span>
@@ -587,7 +750,7 @@ function Cart() {
           <span className="payment-tooltip">{t.cart.notAvailableYet}</span>
         </div>
 
-        <div className="payment-card disabled">
+        <div className="payment-card disabled" style={{ "--i": 3 }}>
           <div className="payment-card-header">
             <SiContactlesspayment className="payment-card-icon" />
             <span className="payment-card-badge">{t.cart.comingSoon}</span>
@@ -602,9 +765,19 @@ function Cart() {
     </div>
   );
 
+  const stepLabels = [t.cart.step1, t.cart.step2, t.cart.step3];
+  const stepTitles = [
+    t.cart.shoppingCart,
+    t.cart.checkoutDetails,
+    t.cart.paymentMethod,
+  ];
+  const paneClass = `step-pane ${stepDir ? `enter-${stepDir}` : "intro"} ${
+    leaving ? `leaving leave-${stepDir}` : ""
+  }`;
+
   return (
     <div className="cart">
-      {loading ? (
+      {loading || orderPlaced ? (
         <div className="error-page container">
           <div className="loader" />
         </div>
@@ -622,76 +795,97 @@ function Cart() {
           <div className="title-holder pages container">
             <h1 className="main-title">
               <hr />
-              {currentStep === 0 && t.cart.shoppingCart}
-              {currentStep === 1 && t.cart.checkoutDetails}
-              {currentStep === 2 && t.cart.paymentMethod}
+              <span
+                key={currentStep}
+                className={`cart-title-text ${leaving ? "leaving" : ""}`}
+              >
+                {stepTitles[currentStep]}
+              </span>
               <hr />
             </h1>
           </div>
 
-          <div className="container">
-            <div className="checkout-progress">
-              <div className="progress-steps">
-                <div
-                  className={`progress-step ${
-                    currentStep >= 0 ? "active" : ""
-                  }`}
-                  onClick={() => setCurrentStep(0)}
-                >
-                  <span className="step-number">1</span>
-                  <span className="step-label">{t.cart.step1}</span>
-                </div>
-                <div
-                  className={`progress-step ${
-                    currentStep >= 1 ? "active" : ""
-                  }`}
-                  onClick={() => setCurrentStep(1)}
-                >
-                  <span className="step-number">2</span>
-                  <span className="step-label">{t.cart.step2}</span>
-                </div>
-                <div
-                  className={`progress-step ${
-                    currentStep >= 2 ? "active" : ""
-                  }`}
-                  onClick={() => nextStep()}
-                >
-                  <span className="step-number">3</span>
-                  <span className="step-label">{t.cart.step3}</span>
-                </div>
+          <div className="container" ref={stepTopRef}>
+            <nav className="checkout-progress" aria-label={stepTitles[currentStep]}>
+              <ol
+                className="progress-steps"
+                style={{ "--progress": currentStep / 2 }}
+              >
+                {stepLabels.map((label, idx) => {
+                  const state =
+                    idx < currentStep
+                      ? "done"
+                      : idx === currentStep
+                      ? "current"
+                      : "upcoming";
+                  return (
+                    <li key={idx}>
+                      <button
+                        type="button"
+                        className={`progress-step ${
+                          idx <= currentStep ? "active" : ""
+                        } ${state}`}
+                        aria-current={idx === currentStep ? "step" : undefined}
+                        disabled={leaving}
+                        onClick={() => goToStep(idx)}
+                      >
+                        <span className="step-number">
+                          {state === "done" ? <FaCheck /> : idx + 1}
+                        </span>
+                        <span className="step-label">{label}</span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ol>
+            </nav>
+
+            <div className="step-content">
+              <div key={currentStep} className={paneClass}>
+                {currentStep === 0 && renderStep1()}
+                {currentStep === 1 && renderStep2()}
+                {currentStep === 2 && renderStep3()}
               </div>
             </div>
 
-            <div className="step-content">
-              {currentStep === 0 && renderStep1()}
-              {currentStep === 1 && renderStep2()}
-              {currentStep === 2 && renderStep3()}
-            </div>
-
-            <div className="checkout-navigation">
+            <div
+              className={`checkout-navigation ${
+                currentStep === 2 ? "is-payment" : ""
+              }`}
+            >
               <button
-                disabled={currentStep === 0}
-                className={`nav-btn main-button prev-btn back-light-animation`}
-                onClick={() => {
-                  prevStep();
-                }}
+                type="button"
+                disabled={currentStep === 0 || leaving || submittingOrder}
+                className={`nav-btn main-button prev-btn back-light-animation ${
+                  currentStep === 0 ? "is-hidden" : ""
+                }`}
+                onClick={prevStep}
               >
                 {t.cart.previous}
               </button>
               {currentStep > 0 && (
                 <div className="navigation-total">
-                <span className="total-label">{t.cart.total}:</span>
-                <span className="total-amount">{totalAmount.toFixed(2)} {currency}</span>
-              </div>
+                  <span className="total-label">{t.cart.total}:</span>
+                  <span className="total-amount">
+                    {totalAmount.toFixed(2)} {currency}
+                  </span>
+                </div>
               )}
               {currentStep === 2 ? (
                 <button
-                  disabled={submittingOrder}
-                  className={`nav-btn main-button place-order-btn back-light-animation`}
+                  type="button"
+                  disabled={submittingOrder || leaving}
+                  aria-busy={submittingOrder}
+                  className={`nav-btn main-button place-order-btn back-light-animation ${
+                    submittingOrder ? "is-loading" : ""
+                  }`}
                   onClick={handlePlaceOrder}
                 >
                   {submittingOrder ? (
-                    <span>{t.cart.placingOrder}</span>
+                    <>
+                      <span className="btn-spinner" aria-hidden="true" />
+                      <span>{t.cart.placingOrder}</span>
+                    </>
                   ) : (
                     <>
                       <FaCheckCircle />
@@ -701,10 +895,10 @@ function Cart() {
                 </button>
               ) : (
                 <button
+                  type="button"
+                  disabled={leaving}
                   className={`nav-btn main-button next-btn back-light-animation`}
-                  onClick={() => {
-                    nextStep();
-                  }}
+                  onClick={nextStep}
                 >
                   {t.cart.next}
                 </button>

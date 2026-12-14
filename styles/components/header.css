@@ -2051,6 +2051,15 @@ header .actions-btns .btn.pref-theme > svg {
   header .actions-btns .btn.icon-action {
     display: none;
   }
+  /* language toggle stays in the mobile header, next to search/user/menu */
+  header .actions-btns .btn.icon-action.mobile-lang {
+    display: flex;
+  }
+}
+@media (min-width: 993px) {
+  header .actions-btns .btn.icon-action.mobile-lang {
+    display: none;
+  }
 }
 
 /* ---------- drawer footer: language + theme ---------- */

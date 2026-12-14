@@ -330,10 +330,13 @@ export const normalizeGame = (g, locale = "EN") => {
           ? trStage.options
           : baseOptions;
       const question = trStage.question || s.question || s.title || `Stage ${idx + 1}`;
+      // Short public name for the stage (shown before playing instead of the question)
+      const label = String(trStage.label || s.label || "").trim();
 
       return {
         index,
         type: s.type || "choose",
+        label,
         question,
         title: question,
         credits: Number(s.credits || 0),

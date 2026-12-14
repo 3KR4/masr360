@@ -814,6 +814,17 @@ function Header() {
             </>
           )}
           {screenSize !== "large" && (
+            <button
+              type="button"
+              className="btn icon-action mobile-lang"
+              onClick={toggleLocale}
+              title={t.header.change_language}
+              aria-label={t.header.change_language}
+            >
+              <GrLanguage />
+            </button>
+          )}
+          {screenSize !== "large" && (
             <div className="menuHandler">
               {!mobileMenu ? (
                 <IoMenu

@@ -71,7 +71,7 @@
 }
 .single-page .details-holder h3 {
   color: var(--main-color-3);
-  font-size: 37px;
+  font-size: 35px;
 }
 .single-page .details-holder h5 {
   color: var(--main-color);
@@ -625,6 +625,9 @@ min-width: max-content;
   }
   .single-page.forPlace .images-swiper .swiper {
     aspect-ratio: 2.3;
+  }
+  .single-page .actions .actions-cart-row {
+      grid-template-columns: 1fr;
   }
 }
 @media (max-width: 630px) {

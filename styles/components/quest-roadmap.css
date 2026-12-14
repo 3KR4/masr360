@@ -621,7 +621,7 @@
   --qr-state: var(--main-color);
 }
 .qr-stop.st-open {
-  --qr-state: #8a7a70;
+  --qr-state: var(--main-color);
 }
 
 /* Results tint the node ring */
@@ -637,10 +637,34 @@
   color: var(--qr-state);
 }
 
-/* Not played yet: quieter stop so played/next ones stand out */
+/* Not played yet (locked): solid bronze ring + lock badge, so played/next
+   stops stand out without the node looking washed out over the road */
+.quest-roadmap {
+  --qr-locked-ring: linear-gradient(135deg, #7a4a22, #5a3018);
+  --qr-locked-num: #c9a27e;
+  --qr-locked-badge: #3a2416;
+  --qr-locked-badge-icon: #e7b98a;
+}
+[data-theme="light"] .quest-roadmap {
+  --qr-locked-ring: linear-gradient(135deg, #c98a52, #a8653a);
+  --qr-locked-num: #8a5a36;
+  --qr-locked-badge: #f3e2d2;
+  --qr-locked-badge-icon: #8a5a36;
+}
 .quest-roadmap.has-progress .qr-stop.st-open .qr-node {
-  filter: grayscale(0.85);
-  opacity: 0.6;
+  background: var(--qr-locked-ring);
+  box-shadow: 0 0 0 6px rgba(239, 99, 38, 0.1);
+}
+.quest-roadmap.has-progress .qr-stop.st-open .qr-node-num {
+  background: none;
+  color: var(--qr-locked-num);
+}
+.quest-roadmap.has-progress .qr-stop.st-open .qr-node-type {
+  background: var(--qr-locked-badge);
+  color: var(--qr-locked-badge-icon);
+}
+.quest-roadmap.has-progress .qr-stop.st-open .qr-node-state {
+  background: var(--main-gradient);
 }
 .quest-roadmap.has-progress .qr-stop.st-open .qr-card {
   border-style: dashed;

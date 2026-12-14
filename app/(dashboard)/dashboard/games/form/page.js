@@ -33,7 +33,7 @@ const padOptions = (list) => {
   return opts.slice(0, OPTION_SLOTS.length);
 };
 
-const emptyText = () => ({ question: "", options: padOptions([]), hint: "" });
+const emptyText = () => ({ label: "", question: "", options: padOptions([]), hint: "" });
 
 const createEmptyStage = (index = 0) => ({
   index,
@@ -84,6 +84,7 @@ const toFormValues = (raw) => {
             const ts = trStage(lang, index);
             if (lang === BASE_LANG) {
               text[lang] = {
+                label: ts.label || st.label || "",
                 question: ts.question || st.question || st.title || "",
                 // Base options are the source of truth for the correct answer
                 options: padOptions(baseOptions),
@@ -93,6 +94,7 @@ const toFormValues = (raw) => {
               const aligned =
                 Array.isArray(ts.options) && ts.options.length === baseOptions.length;
               text[lang] = {
+                label: ts.label || "",
                 question: ts.question || "",
                 options: padOptions(aligned ? ts.options : []),
                 hint: ts.hint?.text || "",
@@ -418,6 +420,9 @@ export default function GameFormPage() {
           question: trim(baseText.question),
           credits: Number(st.credits || 0),
         };
+        // Optional short name shown on the public page instead of the question.
+        // The API rejects an empty label, so leave it out when blank.
+        if (trim(baseText.label)) stageObj.label = trim(baseText.label);
 
         if (st.type === "choose") {
           stageObj.options = kept.map((s) => trim(baseText.options[s]));
@@ -435,6 +440,7 @@ export default function GameFormPage() {
         LANGS.forEach((lang) => {
           const text = st.text?.[lang] || emptyText();
           const entry = { index: stageIndex };
+          if (trim(text.label)) entry.label = trim(text.label);
           if (trim(text.question)) entry.question = trim(text.question);
           if (st.type === "choose") {
             const opts = kept.map((s) => trim(text.options?.[s]));
@@ -758,6 +764,31 @@ export default function GameFormPage() {
                         <FieldError message={errors.stages?.[idx]?.credits?.message} />
                       </div>
                     </div>
+                  </div>
+
+                  <div className="box forInput">
+                    <div>
+                      <label htmlFor={`stage-label-${idx}`}>
+                        {f.stageLabel || "Stage Label"}
+                      </label>{" "}
+                      {langTag}
+                    </div>
+                    <div className="inputHolder">
+                      <div className="holder">
+                        <input
+                          key={`label-${idx}-${formLang}`}
+                          type="text"
+                          id={`stage-label-${idx}`}
+                          maxLength={60}
+                          placeholder={f.stageLabelPlaceholder || "e.g. The Gate"}
+                          {...register(`stages.${idx}.text.${formLang}.label`)}
+                        />
+                      </div>
+                    </div>
+                    <p className="stage-hint-text">
+                      {f.stageLabelHelp ||
+                        "A short name shown on the game page before playing, instead of the question."}
+                    </p>
                   </div>
 
                   <div className="box forInput">

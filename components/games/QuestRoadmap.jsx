@@ -11,9 +11,9 @@ import {
   FaXmark,
   FaHourglassHalf,
   FaLightbulb,
-  FaRegFlag,
   FaLocationArrow,
   FaBolt,
+  FaLock,
 } from "react-icons/fa6";
 import useTranslate from "@/Contexts/useTranslation";
 import { MAX_TRIES, getTryKey, getTryLabel, getTryPhrase } from "@/utils/gameTries";
@@ -40,7 +40,7 @@ const STATE_ICONS = {
   pending: <FaHourglassHalf />,
   trying: <FaBolt />,
   next: <FaLocationArrow />,
-  open: <FaRegFlag />,
+  open: <FaLock />,
 };
 
 // useLayoutEffect on the client, useEffect on the server (no warning)
@@ -192,7 +192,8 @@ export default function QuestRoadmap({ stages = [], progress = null }) {
                 </span>
 
                 <div className="qr-card-body">
-                  <h4 className="qr-question">{st.question || `${g.stage} ${idx + 1}`}</h4>
+                  {/* The stage label; stages without one fall back to their question */}
+                  <h4 className="qr-question">{st.label || st.question || `${g.stage} ${idx + 1}`}</h4>
                   <span className="qr-credits">
                     {played ? (
                       <>
@@ -206,7 +207,8 @@ export default function QuestRoadmap({ stages = [], progress = null }) {
                   </span>
                 </div>
 
-                {state ? (
+                {/* Status footer only once the stage has been played */}
+                {played ? (
                   <div className="qr-run">
                     <span className={`qr-state ${state}`}>
                       {STATE_ICONS[state]} {stateLabel}

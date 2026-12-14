@@ -387,6 +387,8 @@ body > .support,
   padding-top: 85px;
   padding-bottom: 50px;
 }
+
+
 .single-page.for-product .big-holder {
   margin: 0;
 }
@@ -1385,6 +1387,10 @@ svg.main-ico {
 }
 
 @media (min-width: 992px) {
+  .single-page.for-product{
+
+  padding-top: 110px;
+}
   .card .actions-icon:not(:has(.active)) {
     opacity: 0;
     visibility: hidden;
