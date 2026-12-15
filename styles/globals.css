@@ -877,7 +877,7 @@ button:hover .loader {
   letter-spacing: 0.2px;
   height: 38px;
   width: 100%;
-  color: white !important;
+  color: var(--on-accent) !important;
 }
 .card .time-holder {
   border: 1px solid var(--border-color);

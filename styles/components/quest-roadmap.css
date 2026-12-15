@@ -597,7 +597,7 @@
   align-items: center;
   justify-content: center;
   font-size: 13px;
-  color: #fff;
+  color: var(--qr-state-ink, var(--on-accent));
   background: var(--qr-state, var(--main-color));
   border: 3px solid var(--qr-node-inner);
   box-shadow: 0 6px 14px -6px rgba(0, 0, 0, 0.6);
@@ -609,9 +609,11 @@
 
 .qr-stop.st-correct {
   --qr-state: var(--success-color, #2f8a4c);
+  --qr-state-ink: #fff;
 }
 .qr-stop.st-failed {
   --qr-state: #c8323f;
+  --qr-state-ink: #fff;
 }
 .qr-stop.st-pending {
   --qr-state: #e09a12;
@@ -700,7 +702,7 @@
   line-height: 1.2;
 }
 .qr-state {
-  color: #fff;
+  color: var(--qr-state-ink, var(--on-accent));
   background: var(--qr-state, var(--main-color));
 }
 .qr-state.open {

@@ -96,3 +96,22 @@ export const reviewPhotoStage = async (userGameId, stageIndex, approved) => {
   );
   return res.data;
 };
+
+/**
+ * Admin: list photo-stage submissions across every player run (newest first).
+ * @param {{ status?: "pending_review"|"correct"|"failed"|"in progress", page?: number, limit?: number }} params
+ * @returns {Promise<{ data: Array, total: number, page: number, limit: number, totalPages: number }>}
+ */
+export const getPhotoReviews = async ({ status, page = 1, limit = 10 } = {}) => {
+  const params = { page, limit };
+  if (status) params.status = status;
+  const res = await api.get(ENDPOINTS.USER_GAMES.LIST_REVIEWS, { params });
+  const body = res?.data || {};
+  return {
+    data: Array.isArray(body.data) ? body.data : [],
+    total: Number(body.total) || 0,
+    page: Number(body.page) || page,
+    limit: Number(body.limit) || limit,
+    totalPages: Number(body.totalPages) || 0,
+  };
+};

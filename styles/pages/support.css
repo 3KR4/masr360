@@ -164,7 +164,7 @@
 .support form .hold .option.active h5,
 .support form .hold .option:hover h5,
 .support form .hold .option:hover svg {
-  color: #ffffff;
+  color: var(--on-accent);
   font-weight: 700;
 }
 
@@ -283,6 +283,12 @@
   display: none;
 }
 
+.support-tab-btn.active .support-tab-badge {
+  color: var(--on-accent);
+}
+[data-theme="dark"] .support-tab-btn.active .support-tab-badge {
+  background: rgba(0, 0, 0, 0.14);
+}
 .support-tab-btn:not(.active) .support-tab-badge {
   background: var(--border-color);
   color: var(--title-color);
@@ -577,5 +583,220 @@
   /* odd count: last card takes the full row */
   .support form .hold .categories-grid .option.last-odd {
     grid-column: 1 / -1;
+  }
+}
+
+/* ==========================================================================
+   SUPPORT MOTION
+   Same motion language as the cart / game steps (cart.css, game-play.css):
+   intro      first paint / refresh: the page rises in, piece by piece
+   enter-*    switching tabs: the new pane glides in from the travel direction
+   leaving    the current pane dissolves out before the switch (320ms,
+              keep in sync with TAB_EXIT_MS in SupportClient.jsx)
+   Fill mode is "backwards" so nothing is left on the elements after they
+   land (hover states and the option transitions keep working).
+   ========================================================================== */
+.support {
+  --sup-flow: 1;
+}
+[dir="rtl"] .support,
+[lang="AR"] .support {
+  --sup-flow: -1;
+}
+
+/* ---- Page enter ---- */
+.support-hero .main-title {
+  animation: sup-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.support-hero .main-title hr {
+  animation: sup-ray 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.25s backwards;
+}
+.support-hero .sub-title {
+  animation: sup-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.12s backwards;
+}
+.support-tabs-holder {
+  animation: sup-rise 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.2s backwards;
+}
+
+/* ---- Tab switch ---- */
+.support-pane.intro {
+  animation: sup-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.25s backwards;
+}
+.support-pane.enter-next {
+  --sup-from: 1;
+  animation: sup-glide-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+.support-pane.enter-prev {
+  --sup-from: -1;
+  animation: sup-glide-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+.support-pane.leaving {
+  pointer-events: none;
+  animation: sup-dissolve-out 0.32s cubic-bezier(0.5, 0, 0.75, 0) forwards;
+}
+.support-pane.leave-next {
+  --sup-to: -1;
+}
+.support-pane.leave-prev {
+  --sup-to: 1;
+}
+
+/* Content follows the pane in, a beat behind it */
+.support-pane.intro {
+  --sup-base: 0.35s;
+}
+.support-pane:not(.leaving).holder > .hold,
+.support-pane:not(.leaving) > .guest-contact-box,
+.support-pane:not(.leaving) > .submit-btn {
+  animation: sup-rise 0.6s cubic-bezier(0.16, 1, 0.3, 1)
+    calc(var(--sup-base, 0.08s) + var(--d, 0) * 0.08s) backwards;
+}
+.support-pane > .hold:nth-of-type(2) {
+  --d: 1;
+}
+.support-pane > .hold:nth-of-type(3) {
+  --d: 2;
+}
+.support-pane > .guest-contact-box {
+  --d: 3;
+}
+.support-pane > .submit-btn {
+  --d: 3;
+}
+.support-pane:not(.leaving) .categories-grid .option {
+  animation: sup-pop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1)
+    calc(var(--sup-base, 0.08s) + 0.1s) backwards;
+}
+.support-pane:not(.leaving) .categories-grid .grid .option:nth-child(2) {
+  animation-delay: calc(var(--sup-base, 0.08s) + 0.15s);
+}
+.support-pane:not(.leaving) .categories-grid .grid .option:nth-child(3) {
+  animation-delay: calc(var(--sup-base, 0.08s) + 0.2s);
+}
+.support-pane:not(.leaving) .categories-grid .grid.second .option {
+  animation-delay: calc(var(--sup-base, 0.08s) + 0.25s);
+}
+.support-pane:not(.leaving) .categories-grid .grid.second .option:nth-child(2) {
+  animation-delay: calc(var(--sup-base, 0.08s) + 0.3s);
+}
+.support-pane:not(.leaving) .contact .option {
+  animation: sup-pop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1)
+    calc(var(--sup-base, 0.08s) + 0.25s) backwards;
+}
+.support-pane:not(.leaving) .contact .option:nth-child(2) {
+  animation-delay: calc(var(--sup-base, 0.08s) + 0.3s);
+}
+.support-pane:not(.leaving) .contact .option:nth-child(3) {
+  animation-delay: calc(var(--sup-base, 0.08s) + 0.35s);
+}
+
+/* My tickets: cards cascade in */
+.support-pane:not(.leaving) .ticket-card {
+  animation: sup-rise 0.55s cubic-bezier(0.16, 1, 0.3, 1)
+    calc(var(--sup-base, 0.12s) + var(--i, 0) * 0.06s) backwards;
+}
+.support-pane:not(.leaving) .tickets-empty {
+  animation: sup-rise 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.12s backwards;
+}
+
+/* Guest contact box appears when a method is picked */
+.support .guest-contact-box {
+  animation: sup-rise 0.5s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+/* Active tab gives a small pop when it is picked */
+.support-tab-btn.active {
+  animation: sup-tab-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.support-tab-btn:active {
+  scale: 0.96;
+}
+
+@keyframes sup-glide-in {
+  from {
+    opacity: 0;
+    translate: calc(var(--sup-flow) * var(--sup-from, 1) * 56px) 0;
+    scale: 0.975;
+    filter: blur(10px);
+  }
+  60% {
+    opacity: 1;
+    filter: blur(0);
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+    filter: blur(0);
+  }
+}
+@keyframes sup-dissolve-out {
+  from {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+    filter: blur(0);
+  }
+  to {
+    opacity: 0;
+    translate: calc(var(--sup-flow) * var(--sup-to, -1) * 36px) 0;
+    scale: 0.98;
+    filter: blur(8px);
+  }
+}
+@keyframes sup-rise {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    filter: blur(0);
+  }
+}
+@keyframes sup-pop {
+  from {
+    opacity: 0;
+    scale: 0.86;
+    translate: 0 12px;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+    translate: 0 0;
+  }
+}
+@keyframes sup-ray {
+  from {
+    opacity: 0;
+    scale: 0 1;
+  }
+  to {
+    opacity: 1;
+    scale: 1 1;
+  }
+}
+@keyframes sup-tab-pop {
+  0% {
+    scale: 0.94;
+  }
+  60% {
+    scale: 1.04;
+  }
+  100% {
+    scale: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .support-hero *,
+  .support-tabs-holder,
+  .support-tab-btn,
+  .support-pane,
+  .support-pane *,
+  .support .guest-contact-box {
+    animation: none !important;
   }
 }

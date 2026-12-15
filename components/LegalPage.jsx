@@ -339,6 +339,37 @@ export default function LegalPage({ activeTab = "privacy" }) {
 
   const [activeId, setActiveId] = useState(sections[0]?.id || "");
   const isClickingRef = useRef(false);
+  const pageRef = useRef(null);
+
+  // Subtle reveal of each section as it scrolls into view
+  useEffect(() => {
+    const root = pageRef.current;
+    if (!root || typeof window === "undefined") return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const items = root.querySelectorAll(".legal-section");
+    if (reduce || !("IntersectionObserver" in window)) {
+      items.forEach((el) => el.classList.add("is-visible"));
+      return;
+    }
+    root.classList.add("reveal-ready");
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            io.unobserve(entry.target);
+          }
+        });
+      },
+      { rootMargin: "0px 0px -8% 0px", threshold: 0.08 }
+    );
+    items.forEach((el) => {
+      el.classList.remove("is-visible");
+      io.observe(el);
+    });
+    return () => io.disconnect();
+  }, [sections, activeTab]);
+
 
   useEffect(() => {
     setActiveId(sections[0]?.id || "");
@@ -391,7 +422,6 @@ export default function LegalPage({ activeTab = "privacy" }) {
     }, 800);
   };
 
-  const tagline = locale === "AR" ? "السياسات والشروط" : "LEGAL & COMPLIANCE";
   const subtitle =
     activeTab === "terms"
       ? locale === "AR"
@@ -402,9 +432,8 @@ export default function LegalPage({ activeTab = "privacy" }) {
       : "Learn how m360 protects, handles, and respects your personal information and privacy.";
 
   return (
-    <div className="legal-page-container">
+    <div className="legal-page-container" ref={pageRef}>
       <div className="title-holder pages container">
-        <span>{tagline}</span>
         <h1 className="main-title">
           <hr />
           {currentData.title}

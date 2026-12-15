@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useContext, useEffect, useState, useCallback, useMemo } from "react";
+import React, { useContext, useEffect, useState, useCallback, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { CircleAlert } from "lucide-react";
@@ -61,6 +61,14 @@ function getIconForCategory(name = "") {
   return <LuLayoutGrid />;
 }
 
+// Must match the .support-pane.leaving animation duration in support.css
+const TAB_EXIT_MS = 320;
+const TAB_ORDER = ["submit", "my_tickets"];
+
+const prefersReducedMotion = () =>
+  typeof window !== "undefined" &&
+  window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
 /* ================== COMPONENT ================== */
 
 export default function SupportClient() {
@@ -72,6 +80,35 @@ export default function SupportClient() {
 
   // Active tab: "submit" | "my_tickets"
   const [activeTab, setActiveTab] = useState("submit");
+
+  // Tab switch transition (same motion as the cart / game steps)
+  const [tabDir, setTabDir] = useState(null); // null = first paint
+  const [leaving, setLeaving] = useState(false);
+  const leavingRef = useRef(false);
+  const exitTimer = useRef(null);
+
+  useEffect(() => () => clearTimeout(exitTimer.current), []);
+
+  const changeTab = (next) => {
+    if (next === activeTab || leavingRef.current) return;
+    const dir =
+      TAB_ORDER.indexOf(next) > TAB_ORDER.indexOf(activeTab) ? "next" : "prev";
+
+    if (prefersReducedMotion()) {
+      setTabDir(dir);
+      setActiveTab(next);
+      return;
+    }
+
+    leavingRef.current = true;
+    setTabDir(dir);
+    setLeaving(true);
+    exitTimer.current = setTimeout(() => {
+      setActiveTab(next);
+      setLeaving(false);
+      leavingRef.current = false;
+    }, TAB_EXIT_MS);
+  };
 
   // Category & method states
   const [cat, setCat] = useState("");
@@ -441,9 +478,13 @@ export default function SupportClient() {
   const selectedCategoryObj = displayCategories.find((item) => item.id === cat);
   const selectedCategoryName = selectedCategoryObj?.name || "";
 
+  const paneClass = `support-pane ${tabDir ? `enter-${tabDir}` : "intro"} ${
+    leaving ? `leaving leave-${tabDir}` : ""
+  }`;
+
   return (
     <div className="support">
-      <div className="title-holder pages container">
+      <div className="title-holder pages container support-hero">
         <h1 className="main-title">
           <hr />
           {t.support.hero_title}
@@ -454,11 +495,11 @@ export default function SupportClient() {
 
       {isAuthenticated && (
         <div className="container">
-          <div className="support-tabs-holder">
+          <div className="support-tabs-holder" data-active={activeTab}>
             <button
               type="button"
               className={`support-tab-btn ${activeTab === "submit" ? "active" : ""}`}
-              onClick={() => setActiveTab("submit")}
+              onClick={() => changeTab("submit")}
             >
               <FaPlus size={13} />
               {t.support.tabs.submit}
@@ -467,7 +508,8 @@ export default function SupportClient() {
               type="button"
               className={`support-tab-btn ${activeTab === "my_tickets" ? "active" : ""}`}
               onClick={() => {
-                setActiveTab("my_tickets");
+                if (activeTab === "my_tickets" || leavingRef.current) return;
+                changeTab("my_tickets");
                 fetchMyTickets();
               }}
             >
@@ -482,7 +524,11 @@ export default function SupportClient() {
       )}
 
       {(!isAuthenticated || activeTab === "submit") && (
-        <form onSubmit={handleSubmit(onSubmit, onInvalid)} className="holder container">
+        <form
+          key="submit"
+          onSubmit={handleSubmit(onSubmit, onInvalid)}
+          className={`holder container ${paneClass}`}
+        >
           <div className="hold">
             <h4>{t.support.categories_title}</h4>
             <div className="categories-grid">
@@ -698,7 +744,7 @@ export default function SupportClient() {
       )}
 
       {isAuthenticated && activeTab === "my_tickets" && (
-        <div className="container">
+        <div key="my_tickets" className={`container ${paneClass}`}>
           {ticketsLoading ? (
             <div style={{ textAlign: "center", padding: "60px 0" }}>
               <div className="loader" style={{ margin: "0 auto" }} />
@@ -722,7 +768,7 @@ export default function SupportClient() {
                   alignItems: "center",
                   gap: "8px",
                 }}
-                onClick={() => setActiveTab("submit")}
+                onClick={() => changeTab("submit")}
               >
                 <FaPlus size={13} />
                 {t.support.tabs.submit}
@@ -730,14 +776,18 @@ export default function SupportClient() {
             </div>
           ) : (
             <div className="tickets-grid">
-              {userTickets.map((item) => {
+              {userTickets.map((item, index) => {
                 const ticketId = item._id || item.id;
                 const statusKey = item.status || "open";
                 const isOpen = statusKey === "open";
                 const methodKey = item.communicationMethod || "whatsapp";
 
                 return (
-                  <div key={ticketId} className="ticket-card">
+                  <div
+                    key={ticketId}
+                    className="ticket-card"
+                    style={{ "--i": Math.min(index, 8) }}
+                  >
                     <div className="ticket-card-header">
                       <span className="ticket-tag-id">
                         #{ticketId ? ticketId.slice(-6).toUpperCase() : ""}

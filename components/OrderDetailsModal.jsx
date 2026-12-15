@@ -1,19 +1,49 @@
 "use client";
 
 import React, { useContext, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
 import Link from "next/link";
-import { IoClose } from "react-icons/io5";
-import { FaBan, FaExternalLinkAlt, FaTrashAlt } from "react-icons/fa";
-import { MdEdit } from "react-icons/md";
+import {
+  FaBan,
+  FaReceipt,
+  FaCopy,
+  FaCheck,
+  FaUser,
+  FaEnvelope,
+  FaPhone,
+  FaLocationDot,
+  FaMapLocationDot,
+  FaArrowUpRightFromSquare,
+  FaCalendarDays,
+  FaMoneyBillWave,
+  FaCreditCard,
+  FaBagShopping,
+  FaTrashCan,
+  FaPenToSquare,
+  FaWallet,
+  FaTag,
+} from "react-icons/fa6";
 import { mainContext } from "@/Contexts/mainContext";
 import useTranslate from "@/Contexts/useTranslation";
 import { cancelOrder } from "@/services/orders/orders.service";
 import { useNotification } from "@/Contexts/NotificationContext";
-import DisplayPrice from "@/components/DisplayPrice";
-import "@/styles/pages/cart.css";
-import "@/styles/pages/tables.css";
+import OrderTracker from "@/components/orders/OrderTracker";
+import {
+  toKey,
+  getOrderPricing,
+  getItemsCount,
+  getProductImage,
+  getProductName,
+  getCategoryName,
+  getProductLine,
+  formatMoney,
+  formatDate,
+  shortOrderId,
+} from "@/components/orders/orderHelpers";
 import "@/styles/components/order-details-modal.css";
+
+const CLOSE_MS = 260;
 
 export default function OrderDetailsModal({
   order,
@@ -23,166 +53,112 @@ export default function OrderDetailsModal({
   onEdit,
   onDelete,
 }) {
-  const { screenSize, locale } = useContext(mainContext);
+  const { locale } = useContext(mainContext);
   const t = useTranslate();
+  const o = t.orders;
   const { addNotification } = useNotification();
 
+  const [mounted, setMounted] = useState(false);
   const [currentOrder, setCurrentOrder] = useState(order);
+  const [closing, setClosing] = useState(false);
+  const [copied, setCopied] = useState(false);
   const [showCancelConfirm, setShowCancelConfirm] = useState(false);
   const [isCancelling, setIsCancelling] = useState(false);
   const [cancelError, setCancelError] = useState(null);
 
+  useEffect(() => setMounted(true), []);
+
   useEffect(() => {
-    setCurrentOrder(order);
+    if (order) setCurrentOrder(order);
     setShowCancelConfirm(false);
     setCancelError(null);
+    setCopied(false);
+    setClosing(false);
   }, [order]);
 
-  // Handle Escape key: closes confirmation modal first, or the main modal
+  // Plays the exit animation, then tells the parent
+  const requestClose = () => {
+    if (closing) return;
+    setClosing(true);
+    setTimeout(() => {
+      setClosing(false);
+      onClose?.();
+    }, CLOSE_MS);
+  };
+
+  // Escape closes the confirmation first, then the modal
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (e) => {
-      if (e.key === "Escape") {
-        if (showCancelConfirm) {
-          setShowCancelConfirm(false);
-        } else {
-          onClose?.();
-        }
+      if (e.key !== "Escape") return;
+      if (showCancelConfirm) {
+        if (!isCancelling) setShowCancelConfirm(false);
+      } else {
+        requestClose();
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, showCancelConfirm, onClose]);
-
-  if (!isOpen || !currentOrder) return null;
-
-  const dateLocale = locale === "AR" ? "ar-EG" : "en-US";
-  const currency = locale === "AR" ? "ج.م" : "L.E";
-
-  // Helpers for customer info
-  const customerName =
-    currentOrder.user?.username ||
-    currentOrder.user?.name ||
-    currentOrder.user?.fullName ||
-    currentOrder.customerName ||
-    "—";
-  const customerEmail = currentOrder.user?.email || "—";
-  const customerPhone =
-    currentOrder.user?.phoneNumber || currentOrder.user?.phone || "—";
-
-  // Helpers for address
-  const location = currentOrder.location || {};
-  const city = location.city || "—";
-  const street = location.street || "—";
-  const home = location.home || "—";
-  const fullAddress = location.fullAddress || "—";
-  const mapLink = location.googleMapsLink || null;
-
-  // Helpers for overview & pricing
-  const statusKey = currentOrder.orderStatus
-    ?.toLowerCase()
-    .replace(/\s+/g, "_");
-  const paymentKey = currentOrder.paymentMethod
-    ?.toLowerCase()
-    .replace(/\s+/g, "_");
-
-  const itemsList = currentOrder.items || [];
-  const totalItemsCount = itemsList.reduce(
-    (sum, it) => sum + (it.quantity || 1),
-    0
-  );
-
-  const priceAfterDiscount =
-    currentOrder.priceAfterDiscount !== undefined && currentOrder.priceAfterDiscount !== null
-      ? Number(currentOrder.priceAfterDiscount)
-      : Number(currentOrder.totalPrice || 0);
-
-  const deliveryFees =
-    currentOrder.dilveryFees !== undefined && currentOrder.dilveryFees !== null
-      ? Number(currentOrder.dilveryFees)
-      : currentOrder.deliveryFees !== undefined && currentOrder.deliveryFees !== null
-      ? Number(currentOrder.deliveryFees)
-      : 0;
-
-  const finalTotal = priceAfterDiscount + deliveryFees;
-  const rawTotalPrice =
-    currentOrder.discount > 0 && currentOrder.totalPrice
-      ? currentOrder.totalPrice
-      : priceAfterDiscount;
-
-  const formattedDate = new Date(
-    currentOrder.date || currentOrder.createdAt
-  ).toLocaleString(dateLocale, {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
   });
 
-  const getProductImage = (product) => {
-    if (!product) return "/placeholder.png";
-    if (Array.isArray(product.imgs) && product.imgs[0]) {
-      return typeof product.imgs[0] === "string"
-        ? product.imgs[0]
-        : product.imgs[0]?.url || "/placeholder.png";
-    }
-    if (Array.isArray(product.images) && product.images[0]) {
-      return typeof product.images[0] === "string"
-        ? product.images[0]
-        : product.images[0]?.url || "/placeholder.png";
-    }
-    if (product.img) {
-      return typeof product.img === "string"
-        ? product.img
-        : product.img?.url || "/placeholder.png";
-    }
-    return "/placeholder.png";
+  // Lock the page behind the modal
+  useEffect(() => {
+    if (!isOpen) return;
+    const { overflow } = document.body.style;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = overflow;
+    };
+  }, [isOpen]);
+
+  if (!mounted || !isOpen || !currentOrder) return null;
+
+  const statusKey = toKey(currentOrder.orderStatus);
+  const paymentKey = toKey(currentOrder.paymentMethod);
+  const isCash = paymentKey.includes("cash") || paymentKey.includes("delivery");
+  const PayIcon = isCash ? FaMoneyBillWave : FaCreditCard;
+  const isPending = statusKey === "pending";
+
+  const itemsList = currentOrder.items || [];
+  const totalItemsCount = getItemsCount(currentOrder);
+  const { subtotal, discount, deliveryFees, finalTotal } = getOrderPricing(currentOrder);
+
+  // Customer
+  const user = currentOrder.user || {};
+  const customerName =
+    user.username || user.name || user.fullName || currentOrder.customerName || "—";
+  const customerEmail = user.email || "";
+  const customerPhone = user.phoneNumber || user.phone || "";
+  const initial = customerName !== "—" ? customerName.trim().charAt(0).toUpperCase() : "?";
+
+  // Address
+  const location = currentOrder.location || {};
+  const addressRows = [
+    { label: o.city || "City", value: location.city },
+    { label: o.street || "Street", value: location.street },
+    { label: o.home || "Apt / Building", value: location.home },
+  ].filter((row) => row.value);
+  const fullAddress = location.fullAddress;
+  const mapLink = location.googleMapsLink || null;
+
+  const orderDate = formatDate(currentOrder.date || currentOrder.createdAt, locale, true);
+  const orderId = shortOrderId(currentOrder._id);
+
+  const trackerLabels = {
+    placed: o.tracker?.placed || "Placed",
+    confirmed: o.tracker?.confirmed || "Confirmed",
+    shipped: o.tracker?.shipped || "On the way",
+    delivered: o.tracker?.delivered || "Delivered",
   };
 
-  const getProductName = (product) => {
-    if (!product) return "—";
-    const activeLocale = String(locale || "EN").toUpperCase();
-    const tr =
-      product.translations?.[activeLocale] ||
-      product.translations?.[activeLocale.toLowerCase()] ||
-      product.translations?.[locale];
-    return tr?.name || product.name || "—";
-  };
-
-  const getCategoryDetails = (product) => {
-    if (!product) return { parent: "", sub: "" };
-    const activeLocale = String(locale || "EN").toUpperCase();
-
-    const parentCat = product.category;
-    const subCat = product.subCategory;
-
-    let parentName = "";
-    let subName = "";
-
-    if (parentCat) {
-      if (typeof parentCat === "string") {
-        parentName = parentCat;
-      } else {
-        const tr =
-          parentCat.translations?.[activeLocale] ||
-          parentCat.translations?.[activeLocale.toLowerCase()];
-        parentName = tr?.name || parentCat.name || "";
-      }
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(String(currentOrder._id || ""));
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1600);
+    } catch {
+      /* clipboard blocked: nothing to do */
     }
-
-    if (subCat) {
-      if (typeof subCat === "string") {
-        subName = subCat;
-      } else {
-        const tr =
-          subCat.translations?.[activeLocale] ||
-          subCat.translations?.[activeLocale.toLowerCase()];
-        subName = tr?.name || subCat.name || "";
-      }
-    }
-
-    return { parent: parentName, sub: subName };
   };
 
   const handleCancelOrder = async () => {
@@ -192,471 +168,371 @@ export default function OrderDetailsModal({
 
     try {
       await cancelOrder(currentOrder._id);
-      const updated = { ...currentOrder, orderStatus: "cancelled" };
-      setCurrentOrder(updated);
+      setCurrentOrder({ ...currentOrder, orderStatus: "cancelled" });
       setShowCancelConfirm(false);
       onOrderCancelled?.(currentOrder._id);
       addNotification({
         type: "success",
-        message: t.orders.cancelSuccess || "Order cancelled successfully.",
+        message: o.cancelSuccess || "Order cancelled successfully.",
       });
     } catch (err) {
       console.error("Failed to cancel order:", err);
       const errMsg =
         err.response?.data?.message ||
         err.response?.data?.errors?.[0]?.msg ||
-        t.orders.cancelFailed ||
+        o.cancelFailed ||
         "Failed to cancel order.";
       setCancelError(errMsg);
-      addNotification({
-        type: "error",
-        message: errMsg,
-      });
+      addNotification({ type: "error", message: errMsg });
     } finally {
       setIsCancelling(false);
     }
   };
 
-  const isPending = currentOrder.orderStatus === "pending";
-
-  return (
+  return createPortal(
     <>
-      <div className="order-details-overlay" onClick={onClose}>
+      <div
+        className={`odm-overlay ${closing ? "is-closing" : ""}`}
+        onClick={requestClose}
+        dir={locale === "AR" ? "rtl" : "ltr"}
+      >
         <div
-          className="order-details-modal container"
+          className={`odm status-${statusKey}`}
           onClick={(e) => e.stopPropagation()}
           role="dialog"
           aria-modal="true"
-          aria-labelledby="order-details-modal-title"
+          aria-labelledby="odm-title"
         >
-          {/* Header */}
-          <div className="order-details-header">
-            <div className="order-details-header-left">
-              <h2 id="order-details-modal-title" className="order-details-title">
-                {t.orders.orderDetails || "ORDER DETAILS"}
+
+          {/* ---------- Header ---------- */}
+          <div className="odm-head">
+            <span className="odm-head__icon">
+              <FaReceipt />
+            </span>
+            <div className="odm-head__text">
+              <span className="odm-head__eyebrow">{o.orderDetails || "Order details"}</span>
+              <h2 id="odm-title" className="odm-head__title">
+                #{orderId}
+                <button
+                  type="button"
+                  className={`odm-copy ${copied ? "is-copied" : ""}`}
+                  onClick={handleCopy}
+                  title={o.copyId || "Copy order number"}
+                  aria-label={o.copyId || "Copy order number"}
+                >
+                  {copied ? <FaCheck /> : <FaCopy />}
+                  {copied && <span className="odm-copy__tip">{o.copied || "Copied!"}</span>}
+                </button>
               </h2>
-              <span className="order-id-badge">#{currentOrder._id?.slice(-8)}</span>
+              <span className="odm-head__date">
+                <FaCalendarDays />
+                {orderDate}
+              </span>
             </div>
-            <button
-              className="order-details-close-btn"
-              onClick={onClose}
-              aria-label="Close modal"
-            >
-              <IoClose />
-            </button>
+            <span className={`order-status-badge ${statusKey}`}>
+              <i />
+              {o.statusTypes?.[statusKey] || currentOrder.orderStatus}
+            </span>
           </div>
 
-          {/* Scrollable Body: Divided into Two Main Sections */}
-          <div className="order-details-body">
-            {/* SECTION 1: DATA SECTION (CUSTOMER, ADDRESS, OVERVIEW WITH TOTALS) */}
-            <div className="order-info-grid">
-              {/* Card 1: CUSTOMER */}
-              <div className="order-info-card">
-                <h3 className="order-card-heading">
-                  {t.orders.customer || "CUSTOMER"}
-                </h3>
-                <ul className="order-card-list">
-                  <li className="order-card-item">
-                    <span className="order-card-label">
-                      {t.orders.customerName || "Name"}:
-                    </span>
-                    <span className="order-card-value">{customerName}</span>
-                  </li>
-                  <li className="order-card-item">
-                    <span className="order-card-label">
-                      {t.orders.customerEmail || "Email"}:
-                    </span>
-                    <span className="order-card-value">{customerEmail}</span>
-                  </li>
-                  <li className="order-card-item">
-                    <span className="order-card-label">
-                      {t.orders.customerPhone || "Phone"}:
-                    </span>
-                    <span className="order-card-value">{customerPhone}</span>
-                  </li>
-                </ul>
-              </div>
-
-              {/* Card 2: ADDRESS */}
-              <div className="order-info-card">
-                <h3 className="order-card-heading">
-                  {t.orders.address || "ADDRESS"}
-                </h3>
-                <ul className="order-card-list">
-                  <li className="order-card-item">
-                    <span className="order-card-label">
-                      {t.orders.city || "City"}:
-                    </span>
-                    <span className="order-card-value">{city}</span>
-                  </li>
-                  <li className="order-card-item">
-                    <span className="order-card-label">
-                      {t.orders.street || "Street"}:
-                    </span>
-                    <span className="order-card-value">{street}</span>
-                  </li>
-                  {home && home !== "—" && (
-                    <li className="order-card-item">
-                      <span className="order-card-label">
-                        {t.orders.home || "Home"}:
-                      </span>
-                      <span className="order-card-value">{home}</span>
-                    </li>
-                  )}
-                  {fullAddress && fullAddress !== "—" && (
-                    <li className="order-card-item">
-                      <span className="order-card-label">
-                        {t.orders.fullAddress || "Address"}:
-                      </span>
-                      <span className="order-card-value">{fullAddress}</span>
-                    </li>
-                  )}
-                  {mapLink && (
-                    <li>
-                      <a
-                        href={mapLink}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="order-card-map-link"
-                      >
-                        <FaExternalLinkAlt size={11} />
-                        {t.orders.viewOnMap || "View on Google Maps"}
-                      </a>
-                    </li>
-                  )}
-                </ul>
-              </div>
-
-              {/* Card 3: OVERVIEW WITH STATUS & TOTAL PRICE / DELIVERY FEES INLINE */}
-              <div className="order-info-card">
-                <h3 className="order-card-heading">
-                  {t.orders.overview || "OVERVIEW"}
-                </h3>
-                <ul className="order-card-list">
-                  <li className="order-card-item">
-                    <span className="order-card-label">
-                      {t.orders.status || "Status"}:
-                    </span>
-                    <span className={`status-pill ${statusKey}`}>
-                      {t.orders.statusTypes?.[statusKey] || currentOrder.orderStatus}
-                    </span>
-                  </li>
-                  <li className="order-card-item">
-                    <span className="order-card-label">
-                      {t.orders.orderDate || "Order Date"}:
-                    </span>
-                    <span className="order-card-value">{formattedDate}</span>
-                  </li>
-                  <li className="order-card-item">
-                    <span className="order-card-label">
-                      {t.orders.paymentMethod || "Payment Method"}:
-                    </span>
-                    <span className="order-card-value">
-                      {t.orders.paymentTypes?.[paymentKey] || currentOrder.paymentMethod}
-                    </span>
-                  </li>
-                  <li className="order-card-item">
-                    <span className="order-card-label">
-                      {t.orders.totalItems || "Total Items"}:
-                    </span>
-                    <span className="order-card-value">
-                      {String(totalItemsCount).padStart(2, "0")}
-                    </span>
-                  </li>
-
-                  {/* Total Price & Delivery Fees Side by Side */}
-                  <li className="order-card-item order-card-item-split">
-                    <div className="order-split-side">
-                      <span className="order-card-label">
-                        {t.orders.totalPrice || "Total Price"}:
-                      </span>
-                      <span className="order-card-value">
-                        {Number(rawTotalPrice).toFixed(2)} {currency}
-                      </span>
-                    </div>
-                    <span className="order-split-slash">/</span>
-                    <div className="order-split-side">
-                      <span className="order-card-label">
-                        {t.orders.deliveryFees || "Delivery Fees"}:
-                      </span>
-                      <span className="order-card-value">
-                        {Number(deliveryFees).toFixed(2)} {currency}
-                      </span>
-                    </div>
-                  </li>
-
-                  {currentOrder.discount > 0 && (
-                    <li className="order-card-item">
-                      <span className="order-card-label">
-                        {t.orders.discount || "Discount"}:
-                      </span>
-                      <span className="order-card-value" style={{ color: "#34d399" }}>
-                        -{Number(currentOrder.discount).toFixed(2)} {currency}
-                      </span>
-                    </li>
-                  )}
-                  <li className="order-card-item highlight-row">
-                    <span className="order-card-label highlight">
-                      {t.orders.finalTotal || "Final Amount"}:
-                    </span>
-                    <span className="order-card-value highlight">
-                      {Number(finalTotal).toFixed(2)} {currency}
-                    </span>
-                  </li>
-                </ul>
-              </div>
+          {/* ---------- Body ---------- */}
+          <div className="odm-body">
+            <div className="odm-tracker-card">
+              <OrderTracker
+                statusKey={statusKey}
+                labels={trackerLabels}
+                endedText={
+                  statusKey === "returned"
+                    ? o.returnedNote || "This order was returned"
+                    : o.cancelledNote || "This order was cancelled"
+                }
+              />
             </div>
 
-            {/* SECTION 2: PRODUCTS TABLE SECTION - REPLICA OF CART TABLE (2fr 1fr 1fr .8fr) */}
-            <div className="order-products-section">
-              <h3 className="order-section-title">
-                {t.orders.orderProducts || "ORDER PRODUCTS"}
-              </h3>
+            <div className="odm-layout">
+              {/* Products */}
+              <section className="odm-section odm-products">
+                <h3 className="odm-section__title">
+                  <FaBagShopping />
+                  {o.orderProducts || "Order products"}
+                  <span className="odm-chip">{totalItemsCount}</span>
+                </h3>
 
-              <div className="table-container orders">
-                <div className="table-header">
-                  {screenSize !== "small" ? (
-                    <>
-                      <div className="header-item details">
-                        {t.cart?.productDetails || "Product Details"}
-                      </div>
-                      <div className="header-item">
-                        {t.cart?.price || "Price"}
-                      </div>
-                      <div className="header-item">
-                        {t.cart?.quantity || "Quantity"}
-                      </div>
-                      <div className="header-item">
-                        {t.orders?.itemTotal || t.cart?.total || "Total"}
-                      </div>
-                    </>
-                  ) : (
-                    <div className="header-item" style={{ fontSize: "17px" }}>
-                      {t.cart?.cartItems || t.orders?.orderProducts || "Products"}
-                    </div>
-                  )}
-                </div>
-
-                <div className="table-items">
-                  {itemsList.length > 0 ? (
-                    itemsList.map((item, idx) => {
+                {itemsList.length > 0 ? (
+                  <div className="odm-product-list">
+                    {itemsList.map((item, idx) => {
                       const prod = item.product || {};
-                      const prodName = getProductName(prod);
-                      const prodImg = getProductImage(prod);
-                      const { parent: catParent, sub: catSub } =
-                        getCategoryDetails(prod);
-                      const catString =
-                        catParent && catSub
-                          ? `${catParent} / ${catSub}`
-                          : catParent || catSub || "";
-
-                      const rawPrice = Number(prod.price || item.price || 0);
-                      const discountVal = Number(prod.discount || 0);
-                      const unitPrice =
-                        discountVal > 0
-                          ? rawPrice - (rawPrice * discountVal) / 100
-                          : rawPrice;
-
-                      const qty = item.quantity || 1;
-                      const lineTotal =
-                        item.itemTotal !== undefined
-                          ? Number(item.itemTotal)
-                          : unitPrice * qty;
-                      const prodId = prod._id || prod.id || item._id;
+                      const name = getProductName(prod, locale) || "—";
+                      const category =
+                        getCategoryName(prod.subCategory, locale) ||
+                        getCategoryName(prod.category, locale);
+                      const { id, rawPrice, sale, unitPrice, qty, lineTotal } =
+                        getProductLine(item);
 
                       return (
-                        <div key={idx} className="table-item">
-                          <div className="holder">
-                            <Link
-                              href={`/marketplace/${prodId}`}
-                              className="item-image"
-                            >
-                              <Image
-                                src={prodImg}
-                                alt={prodName}
-                                width={115}
-                                height={100}
-                                className="product-image"
-                              />
-                            </Link>
-
-                            <div className="item-details">
-                              <Link
-                                href={`/marketplace/${prodId}`}
-                                className="item-name"
-                              >
-                                {prodName}
-                              </Link>
-                              {catString && (
-                                <Link
-                                  href={`/marketplace`}
-                                  className="link"
-                                >
-                                  {catString}
-                                </Link>
-                              )}
-                            </div>
-                          </div>
-
-                          <div className="item-price">
-                            <DisplayPrice
-                              price={rawPrice}
-                              sale={discountVal}
-                              stock={1}
-                              qty={1}
-                              priceLabel={t.cart?.price}
-                              saleLabel={t.cart?.sale}
-                              outOfStockLabel={t.cart?.outOfStock}
-                              lastPriceLabel={t.cart?.lastPrice}
-                              discountLabel={t.cart?.discount}
+                        <article
+                          key={item._id || idx}
+                          className="odm-product"
+                          style={{ "--i": Math.min(idx, 8) }}
+                        >
+                          <Link
+                            href={`/marketplace/${id}`}
+                            className="odm-product__img"
+                            onClick={onClose}
+                          >
+                            <Image
+                              src={getProductImage(prod)}
+                              alt={name}
+                              fill
+                              sizes="120px"
                             />
-                          </div>
+                            {sale > 0 && <span className="odm-product__sale">-{sale}%</span>}
+                          </Link>
 
-                          <div className="item-quantity">
-                            <div
-                              className="quantity-controls"
-                              style={{ border: "none", background: "transparent" }}
+                          <div className="odm-product__info">
+                            {category && (
+                              <span className="odm-product__cat">
+                                <FaTag />
+                                {category}
+                              </span>
+                            )}
+                            <Link
+                              href={`/marketplace/${id}`}
+                              className="odm-product__name"
+                              onClick={onClose}
+                              title={name}
                             >
-                              <span
-                                className="quantity-number"
-                                style={{ fontSize: "16px", fontWeight: "700" }}
-                              >
-                                {String(qty).padStart(2, "0")}
+                              {name}
+                            </Link>
+                            <div className="odm-product__price">
+                              <strong>{formatMoney(unitPrice, locale)}</strong>
+                              {sale > 0 && <del>{formatMoney(rawPrice, locale)}</del>}
+                              <span className="odm-product__each">
+                                / {o.each || "each"}
                               </span>
                             </div>
                           </div>
 
-                          <div
-                            className="item-total"
-                            style={{
-                              fontWeight: "700",
-                              color: "var(--main-color)",
-                              fontSize: "15px",
-                            }}
-                          >
-                            {lineTotal.toFixed(2)} {currency}
+                          <div className="odm-product__end">
+                            <span className="odm-product__qty">
+                              × {String(qty).padStart(2, "0")}
+                            </span>
+                            <strong className="odm-product__total">
+                              {formatMoney(lineTotal, locale)}
+                            </strong>
                           </div>
-                        </div>
+                        </article>
                       );
-                    })
-                  ) : (
-                    <div
-                      style={{
-                        textAlign: "center",
-                        padding: "30px",
-                        color: "var(--paragraph)",
-                      }}
-                    >
-                      {t.orders.noProducts || "No products in this order"}
+                    })}
+                  </div>
+                ) : (
+                  <p className="odm-empty">{o.noProducts || "No products in this order"}</p>
+                )}
+              </section>
+
+              {/* Side: summary + customer + address */}
+              <aside className="odm-side">
+                <section className="odm-section odm-summary">
+                  <h3 className="odm-section__title">
+                    <FaWallet />
+                    {o.paymentSummary || "Payment summary"}
+                  </h3>
+                  <ul className="odm-rows">
+                    <li>
+                      <span>{o.paymentMethod || "Payment method"}</span>
+                      <strong className="odm-pay">
+                        <PayIcon />
+                        {o.paymentTypes?.[paymentKey] || currentOrder.paymentMethod || "—"}
+                      </strong>
+                    </li>
+                    <li>
+                      <span>{o.totalItems || "Total items"}</span>
+                      <strong>{String(totalItemsCount).padStart(2, "0")}</strong>
+                    </li>
+                  </ul>
+                  <ul className="odm-rows odm-rows--money">
+                    <li>
+                      <span>{o.subtotal || "Subtotal"}</span>
+                      <strong>{formatMoney(subtotal, locale)}</strong>
+                    </li>
+                    {discount > 0 && (
+                      <li className="is-discount">
+                        <span>{o.discount || "Discount"}</span>
+                        <strong>-{formatMoney(discount, locale)}</strong>
+                      </li>
+                    )}
+                    <li>
+                      <span>{o.deliveryFees || "Delivery fees"}</span>
+                      <strong>
+                        {deliveryFees > 0 ? formatMoney(deliveryFees, locale) : o.free || "Free"}
+                      </strong>
+                    </li>
+                  </ul>
+                  <div className="odm-grand">
+                    <span>{o.finalTotal || "Final total"}</span>
+                    <strong>{formatMoney(finalTotal, locale)}</strong>
+                  </div>
+                </section>
+
+                <section className="odm-section odm-customer">
+                  <h3 className="odm-section__title">
+                    <FaUser />
+                    {o.customer || "Customer"}
+                  </h3>
+                  <div className="odm-person">
+                    <span className="odm-person__avatar">{initial}</span>
+                    <div className="odm-person__text">
+                      <strong>{customerName}</strong>
+                      {customerEmail && (
+                        <a href={`mailto:${customerEmail}`} className="odm-link-row">
+                          <FaEnvelope />
+                          <span dir="ltr">{customerEmail}</span>
+                        </a>
+                      )}
+                      {customerPhone && (
+                        <a href={`tel:${customerPhone}`} className="odm-link-row">
+                          <FaPhone />
+                          <span dir="ltr">{customerPhone}</span>
+                        </a>
+                      )}
                     </div>
+                  </div>
+                </section>
+
+                <section className="odm-section odm-address">
+                  <h3 className="odm-section__title">
+                    <FaLocationDot />
+                    {o.address || "Address"}
+                  </h3>
+                  {addressRows.length > 0 || fullAddress ? (
+                    <>
+                      {fullAddress && <p className="odm-address__full">{fullAddress}</p>}
+                      {addressRows.length > 0 && (
+                        <ul className="odm-rows">
+                          {addressRows.map((row) => (
+                            <li key={row.label}>
+                              <span>{row.label}</span>
+                              <strong>{row.value}</strong>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </>
+                  ) : (
+                    <p className="odm-empty">—</p>
                   )}
-                </div>
-              </div>
+                  {mapLink && (
+                    <a
+                      href={mapLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="odm-map-btn"
+                    >
+                      <FaMapLocationDot />
+                      {o.viewOnMap || "View on Google Maps"}
+                      <FaArrowUpRightFromSquare className="odm-map-btn__ext" />
+                    </a>
+                  )}
+                </section>
+              </aside>
             </div>
           </div>
 
-          {/* Footer Actions */}
-          <div className="order-details-footer">
-            <div className="order-details-footer-actions">
+          {/* ---------- Footer ---------- */}
+          <div className="odm-foot">
+            <div className="odm-foot__actions">
               {isPending && (
                 <button
                   type="button"
-                  className="order-cancel-btn"
+                  className="odm-btn is-danger"
                   onClick={() => {
                     setCancelError(null);
                     setShowCancelConfirm(true);
                   }}
                 >
                   <FaBan />
-                  {t.orders.cancelOrder || "Cancel Order"}
+                  {o.cancelOrder || "Cancel order"}
                 </button>
               )}
-
               {onEdit && (
                 <button
                   type="button"
-                  className="order-edit-action-btn"
+                  className="odm-btn is-accent"
                   onClick={() => onEdit(currentOrder)}
                 >
-                  <MdEdit />
+                  <FaPenToSquare />
                   {locale === "AR" ? "تعديل الطلب" : "Edit Order"}
                 </button>
               )}
-
               {onDelete && (
                 <button
                   type="button"
-                  className="order-delete-action-btn"
+                  className="odm-btn is-danger"
                   onClick={() => onDelete(currentOrder._id)}
                 >
-                  <FaTrashAlt />
+                  <FaTrashCan />
                   {locale === "AR" ? "حذف الطلب" : "Delete Order"}
                 </button>
               )}
             </div>
-
-            <button className="order-close-action-btn" onClick={onClose}>
-              {t.orders.close || "Close"}
+            <button type="button" className="main-button odm-done" onClick={requestClose}>
+              {o.close || "Close"}
             </button>
           </div>
         </div>
       </div>
 
-      {/* Cancellation Confirmation Modal Popup (Opens ON TOP of the Order Details Modal) */}
+      {/* Cancel confirmation, on top of the details modal */}
       {showCancelConfirm && (
         <div
-          className="order-cancel-modal-overlay"
+          className="odm-confirm-overlay"
           onClick={() => !isCancelling && setShowCancelConfirm(false)}
+          dir={locale === "AR" ? "rtl" : "ltr"}
         >
           <div
-            className="order-cancel-modal-card"
+            className="odm-confirm"
             onClick={(e) => e.stopPropagation()}
             role="alertdialog"
             aria-modal="true"
-            aria-labelledby="cancel-order-modal-title"
+            aria-labelledby="odm-confirm-title"
           >
-            <div className="order-cancel-modal-icon">
+            <span className="odm-confirm__icon">
               <FaBan />
-            </div>
-
-            <h3 id="cancel-order-modal-title" className="order-cancel-modal-title">
-              {t.orders.cancelConfirmTitle || "Cancel Order"}
+            </span>
+            <h3 id="odm-confirm-title" className="odm-confirm__title">
+              {o.cancelConfirmTitle || "Cancel order?"}
             </h3>
-
-            <p className="order-cancel-modal-text">
-              {t.orders.cancelConfirmMessage ||
+            <p className="odm-confirm__text">
+              {o.cancelConfirmMessage ||
                 "Are you sure you want to cancel this order? This action cannot be undone."}
             </p>
-
-            {cancelError && (
-              <p className="order-cancel-modal-error">
-                {cancelError}
-              </p>
-            )}
-
-            <div className="order-cancel-modal-actions">
+            <p className="odm-confirm__order">
+              #{orderId} · {formatMoney(finalTotal, locale)}
+            </p>
+            {cancelError && <p className="odm-confirm__error">{cancelError}</p>}
+            <div className="odm-confirm__actions">
               <button
                 type="button"
-                className="btn-keep-order"
+                className="odm-btn is-ghost"
                 onClick={() => setShowCancelConfirm(false)}
                 disabled={isCancelling}
               >
-                {t.orders.close || "Close"}
+                {o.keepOrder || o.close || "Keep order"}
               </button>
               <button
                 type="button"
-                className="btn-confirm-cancel"
+                className="odm-btn is-danger is-solid"
                 onClick={handleCancelOrder}
                 disabled={isCancelling}
               >
-                {isCancelling
-                  ? t.orders.cancelling || "Cancelling..."
-                  : t.orders.confirm || "Yes, Cancel"}
+                {isCancelling && <span className="odm-spinner" />}
+                {isCancelling ? o.cancelling || "Cancelling..." : o.confirm || "Yes, cancel"}
               </button>
             </div>
           </div>
         </div>
       )}
-    </>
+    </>,
+    document.body
   );
 }

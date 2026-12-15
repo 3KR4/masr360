@@ -25,7 +25,8 @@
   flex-direction: column;
   display: flex;
   position: sticky;
-  top: 110px;
+  top: calc(110px + var(--sticky-shift, 0px));
+  transition: top 0.7s var(--ease-out);
   overflow-y: auto;
   background: var(--section-color);
   border: 1px solid var(--second-color);
@@ -73,7 +74,8 @@
   color: var(--paragraph);
   text-decoration: none;
   border-radius: 8px;
-  transition: all 0.25s ease;
+  transition: color 0.25s ease, background-color 0.25s ease,
+    border-color 0.25s ease, opacity 0.25s ease, padding 0.25s ease;
   position: relative;
   opacity: 0.8;
   border-left: 3px solid transparent;
@@ -86,6 +88,7 @@
 
 .legal-sidebar .sidebar-item:hover {
   opacity: 1;
+  padding-inline-start: 18px;
   color: var(--main-color);
   background: var(--second-color);
 }
@@ -119,6 +122,72 @@
 .legal-section {
   margin-bottom: 40px;
   scroll-margin-top: 110px;
+}
+
+/* ==========================================================================
+   ANIMATIONS (subtle)
+   ========================================================================== */
+
+@keyframes legalFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes legalFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.legal-page-container .title-holder.pages .main-title {
+  animation: legalFadeUp 0.7s var(--ease-out, ease-out) both;
+}
+
+.legal-page-container .title-holder.pages .sub-title {
+  animation: legalFadeUp 0.7s var(--ease-out, ease-out) 0.1s both;
+}
+
+.legal-page-container .legal-sidebar {
+  animation: legalFadeIn 0.7s ease-out 0.2s both;
+}
+
+.legal-page-container .legal-content-card .last-updated {
+  animation: legalFadeIn 0.6s ease-out 0.25s both;
+}
+
+/* Sections fade up as they scroll into view (only once JS is ready) */
+.legal-page-container.reveal-ready .legal-section {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.6s ease-out, transform 0.6s var(--ease-out, ease-out);
+}
+
+.legal-page-container.reveal-ready .legal-section.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .legal-page-container .title-holder.pages .main-title,
+  .legal-page-container .title-holder.pages .sub-title,
+  .legal-page-container .legal-sidebar,
+  .legal-page-container .legal-content-card .last-updated {
+    animation: none;
+  }
+  .legal-page-container.reveal-ready .legal-section {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }
 
 .legal-section:last-child {
@@ -222,6 +291,10 @@
 
   .legal-sidebar .sidebar-item.active {
     border-bottom-color: var(--main-color) !important;
+  }
+
+  .legal-sidebar .sidebar-item:hover {
+    padding-inline-start: 12px;
   }
 
   .legal-content-card {

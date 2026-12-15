@@ -220,6 +220,8 @@ export const ENDPOINTS = {
   },
   USER_GAMES: {
     START: "/userGames",
+    // Admin report: every photo-stage submission across all runs (paginated).
+    LIST_REVIEWS: "/userGames/reviews",
     GET_PROGRESS: (id) => `/userGames/${id}`,
     SUBMIT_STAGE: (id, index) => `/userGames/${id}/stages/${index}/submit`,
     HINT: (id, index) => `/userGames/${id}/stages/${index}/hint`,

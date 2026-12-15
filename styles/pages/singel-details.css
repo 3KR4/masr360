@@ -22,7 +22,8 @@
   display: flex;
   height: fit-content;
   position: sticky;
-  top: 88px;
+  top: calc(88px + var(--sticky-shift, 0px));
+  transition: top 0.7s var(--ease-out);
 }
 .single-page .images-holder > img {
   object-fit: cover;
@@ -66,7 +67,8 @@
   height: fit-content;
   display: flex;
   position: sticky;
-  top: 90px;
+  top: calc(90px + var(--sticky-shift, 0px));
+  transition: top 0.7s var(--ease-out);
   padding-top: 20px;
 }
 .single-page .details-holder h3 {
@@ -316,7 +318,8 @@ min-width: max-content;
 
 .single-page.forPlace .tickets {
   position: sticky;
-  top: 88px;
+  top: calc(88px + var(--sticky-shift, 0px));
+  transition: top 0.7s var(--ease-out);
   height: fit-content;
 }
 .single-page.forPlace > .holder .top {
@@ -452,7 +455,7 @@ min-width: max-content;
 }
 .single-page.forPlace .images-swiper .navigation button:hover svg {
   font-size: 20px;
-  color: white;
+  color: var(--on-accent);
 }
 
 .single-page.forPlace .images-swiper img {

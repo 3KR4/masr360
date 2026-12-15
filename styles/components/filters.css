@@ -1,8 +1,10 @@
 .filters.side-filter-nav {
   border-radius: 26px;
   height: fit-content;
-  transition: all 0.3s;
-  top: 105px;
+  transition:
+    all 0.3s,
+    top 0.7s var(--ease-out);
+  top: calc(105px + var(--sticky-shift, 0px));
   padding: 18px 4px;
   width: 300px !important;
   position: sticky !important;

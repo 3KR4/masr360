@@ -266,7 +266,8 @@
   padding: 16px 0;
   height: fit-content;
   position: sticky;
-  top: 90px;
+  top: calc(90px + var(--sticky-shift, 0px));
+  transition: top 0.7s var(--ease-out);
   z-index: 5;
 }
 

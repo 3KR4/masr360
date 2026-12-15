@@ -1,97 +1,132 @@
 "use client";
 
-import React, { useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import React, { useCallback, useContext, useEffect, useState } from "react";
 import Link from "next/link";
-import { CircleAlert } from "lucide-react";
-import { FaCheck, FaXmark, FaHourglassHalf, FaCoins, FaUser } from "react-icons/fa6";
+import {
+  FaCheck,
+  FaXmark,
+  FaHourglassHalf,
+  FaCoins,
+  FaRotateLeft,
+  FaRotateRight,
+  FaTriangleExclamation,
+  FaRegClock,
+  FaGamepad,
+} from "react-icons/fa6";
 import useTranslate from "@/Contexts/useTranslation";
 import { mainContext } from "@/Contexts/mainContext";
 import { getTryKey, getTryLabel } from "@/utils/gameTries";
 import { useNotification } from "@/Contexts/NotificationContext";
-import { getOne as getGame } from "@/services/games/games.service";
-import { getProgress, reviewPhotoStage } from "@/services/userGames/userGames.service";
-import { normalizeUserGame, localizeGame } from "@/services/normalizers/productNormalizer";
-import "@/styles/dashboard/forms.css";
+import { getPhotoReviews, reviewPhotoStage } from "@/services/userGames/userGames.service";
+import Pagination from "@/components/settings/Pagination";
 import "@/styles/dashboard/games-review.css";
 
 const STATUS_ICONS = {
   pending_review: <FaHourglassHalf />,
   correct: <FaCheck />,
   failed: <FaXmark />,
+  "in progress": <FaRotateLeft />,
 };
+
+// Filter buttons → backend `status` query (GET /userGames/reviews?status=).
+// "all" sends no status.
+const FILTERS = ["pending_review", "all", "correct", "in progress", "failed"];
+const LIMIT = 10;
 
 const getId = (value) => (value && typeof value === "object" ? value._id || value.id : value);
 const getPhotoUrl = (value) =>
   value && typeof value === "object" ? value.url || value.secure_url || "" : value || "";
+const initialOf = (name) => (String(name || "?").trim()[0] || "?").toUpperCase();
 
 export default function GamePhotoReviewPage() {
   const t = useTranslate();
   const r = t.dashboard.gameReview;
   const { addNotification } = useNotification();
-  const { locale } = useContext(mainContext);
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const queryUserGame = searchParams.get("userGame") || "";
-  const queryStage = searchParams.get("stage");
+  const { locale, screenSize } = useContext(mainContext);
+  const [filter, setFilter] = useState("pending_review");
 
-  const [lookupId, setLookupId] = useState(queryUserGame);
-  const [userGame, setUserGame] = useState(null);
-  const [gameData, setGame] = useState(null);
-  const game = useMemo(() => localizeGame(gameData, locale), [gameData, locale]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const [reviewing, setReviewing] = useState(null); // `${index}-${approved}`
-
-  const loadUserGame = useCallback(
-    async (id) => {
-      if (!id) return;
-      setLoading(true);
-      setError("");
-      try {
-        const { userGame: ug } = await getProgress(id);
-        if (!ug) throw new Error(r.notFound);
-        setUserGame(ug);
-
-        const gameId = getId(ug.game);
-        setGame(gameId ? await getGame(gameId) : null);
-      } catch (err) {
-        setUserGame(null);
-        setGame(null);
-        setError(err?.response?.data?.message || err?.message || r.notFound);
-      } finally {
-        setLoading(false);
-      }
-    },
-    [r.notFound],
+  // Page is remembered per filter, so switching status always starts at page 1
+  // without a stale extra fetch.
+  const [pageState, setPageState] = useState({ filter, page: 1 });
+  const page = pageState.filter === filter ? pageState.page : 1;
+  const setPage = useCallback(
+    (next) =>
+      setPageState((prev) => {
+        const current = prev.filter === filter ? prev.page : 1;
+        return { filter, page: typeof next === "function" ? next(current) : next };
+      }),
+    [filter],
   );
+  const [items, setItems] = useState([]);
+  const [totalPages, setTotalPages] = useState(0);
+  const [counts, setCounts] = useState({});
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [reviewing, setReviewing] = useState(null); // `${userGame}-${index}-${approved}`
+
+  // Counter on each filter button (limit=1: we only need `total`).
+  const fetchCounts = useCallback(async () => {
+    const results = await Promise.allSettled(
+      FILTERS.map((key) =>
+        getPhotoReviews({ status: key === "all" ? undefined : key, page: 1, limit: 1 }),
+      ),
+    );
+    const next = {};
+    results.forEach((res, i) => {
+      next[FILTERS[i]] = res.status === "fulfilled" ? res.value.total : null;
+    });
+    setCounts(next);
+  }, []);
+
+  const fetchReviews = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const res = await getPhotoReviews({
+        status: filter === "all" ? undefined : filter,
+        page,
+        limit: LIMIT,
+      });
+      // The page we were on emptied out (e.g. its last photo was reviewed) → step back.
+      if (!res.data.length && page > 1) {
+        setPage((p) => Math.max(1, p - 1));
+        return;
+      }
+      setItems(res.data);
+      setTotalPages(res.totalPages);
+    } catch (err) {
+      setItems([]);
+      setTotalPages(0);
+      setError(err?.response?.data?.message || r.loadFailed);
+    } finally {
+      setLoading(false);
+    }
+  }, [filter, page, setPage, r.loadFailed]);
 
   useEffect(() => {
-    setLookupId(queryUserGame);
-    if (queryUserGame) loadUserGame(queryUserGame);
-  }, [queryUserGame, loadUserGame]);
+    fetchReviews();
+  }, [fetchReviews]);
 
-  const handleLookup = (event) => {
-    event.preventDefault();
-    const id = lookupId.trim();
-    if (!id) {
-      setError(r.idRequired);
-      return;
-    }
-    router.push(`/dashboard/games/review?userGame=${encodeURIComponent(id)}`);
-    if (id === queryUserGame) loadUserGame(id);
+  useEffect(() => {
+    fetchCounts();
+  }, [fetchCounts]);
+
+  const refreshAll = () => {
+    fetchReviews();
+    fetchCounts();
   };
 
-  const handleReview = async (stageIndex, approved) => {
-    setReviewing(`${stageIndex}-${approved}`);
+  const handleReview = async (item, approved) => {
+    const userGameId = getId(item.userGame);
+    const stageIndex = item.stage?.index;
+    setReviewing(`${userGameId}-${stageIndex}-${approved}`);
     try {
-      const res = await reviewPhotoStage(userGame.id, stageIndex, approved);
-      if (res?.data) setUserGame(normalizeUserGame(res.data));
-      else await loadUserGame(userGame.id);
+      const res = await reviewPhotoStage(userGameId, stageIndex, approved);
       addNotification({
         type: "success",
         message: res?.message || (approved ? r.approvedMsg : r.rejectedMsg),
       });
+      await Promise.all([fetchReviews(), fetchCounts()]);
     } catch (err) {
       addNotification({
         type: "warning",
@@ -102,190 +137,216 @@ export default function GamePhotoReviewPage() {
     }
   };
 
-  const gameStages = game?.stages || [];
-  const photoEntries = (userGame?.finishedStages || [])
-    .filter((fs) => fs.type === "photo")
-    .map((fs) => ({
-      ...fs,
-      stage: gameStages.find((st) => Number(st.index) === Number(fs.index)) || null,
-    }))
-    .sort((a, b) => {
-      // Requested stage first, then anything waiting for review
-      const score = (x) =>
-        (queryStage !== null && Number(x.index) === Number(queryStage) ? 2 : 0) +
-        (x.status === "pending_review" ? 1 : 0);
-      return score(b) - score(a);
-    });
-
-  const player = userGame?.user && typeof userGame.user === "object" ? userGame.user : null;
   const statusLabel = (status) => r.statuses?.[status] || status;
+
+  const formatDate = (value) => {
+    if (!value) return "";
+    const d = new Date(value);
+    if (Number.isNaN(d.getTime())) return "";
+    return d.toLocaleString(locale === "AR" ? "ar-EG" : "en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  };
 
   return (
     <div className="body game-review-page">
-      <form noValidate onSubmit={handleLookup}>
-        <div className="row-holder lookup-row">
-          <div className="box forInput">
-            <label htmlFor="userGameId">{r.userGameId}</label>
-            <div className="inputHolder">
-              <div className="holder">
-                <input
-                  id="userGameId"
-                  type="text"
-                  value={lookupId}
-                  placeholder={r.userGameIdPlaceholder}
-                  onChange={(e) => {
-                    setLookupId(e.target.value);
-                    setError("");
-                  }}
-                />
-              </div>
-              {error ? (
-                <span className="error">
-                  <CircleAlert />
-                  {error}
-                </span>
-              ) : null}
-            </div>
-          </div>
-          <button
-            type="submit"
-            className={`main-button submit-button ${loading ? "is-loading" : ""}`}
-            disabled={loading}
-          >
-            <span className="submit-button-label">{r.load}</span>
-            <span className="submit-button-loader" aria-hidden={!loading}>
-              <span className="loader"></span>
-            </span>
-          </button>
+      {/* Status filters — same look as the orders page */}
+      <div className="review-toolbar">
+        <div className="review-filters" role="tablist">
+          {FILTERS.map((key) => (
+            <button
+              key={key}
+              type="button"
+              role="tab"
+              aria-selected={filter === key}
+              className={`review-filter ${filter === key ? "is-active" : ""}`}
+              onClick={() => setFilter(key)}
+            >
+              {r.filters?.[key] || statusLabel(key)}
+              <span className="review-filter__count">{counts[key] ?? "–"}</span>
+            </button>
+          ))}
         </div>
-        <p className="review-hint">{r.lookupHint}</p>
-      </form>
+        <button type="button" className="refresh-btn" onClick={refreshAll} disabled={loading} title={r.refresh}>
+          <FaRotateRight className={loading ? "spin" : ""} /> {r.refresh}
+        </button>
+      </div>
 
-      {userGame ? (
-        <>
-          <div className="review-summary">
-            <div className="summary-item">
-              <span>{r.game}</span>
-              {game ? (
-                <Link href={`/games/preview/${game.id}`} target="_blank">
-                  {game.title}
-                </Link>
-              ) : (
-                <strong>—</strong>
-              )}
+      {error ? (
+        <div className="review-empty review-error">
+          <FaTriangleExclamation /> {error}
+        </div>
+      ) : loading && !items.length ? (
+        <div className="review-grid">
+          {[0, 1, 2, 3].map((i) => (
+            <div className="review-card skeleton" key={i}>
+              <div className="sk-line w40" />
+              <div className="sk-line w70" />
+              <div className="sk-photos">
+                <div />
+                <div />
+              </div>
             </div>
-            <div className="summary-item">
-              <span>{r.player}</span>
-              <strong>
-                <FaUser /> {player?.username || player?.email || getId(userGame.user) || "—"}
-              </strong>
-            </div>
-            <div className="summary-item">
-              <span>{t.dashboard.tables.status}</span>
-              <strong className={`status-pill ${userGame.status === "completed" ? "correct" : "pending_review"}`}>
-                {statusLabel(userGame.status)}
-              </strong>
-            </div>
-            <div className="summary-item">
-              <span>{r.earned}</span>
-              <strong>
-                <FaCoins /> {userGame.earnedCredits}
-              </strong>
-            </div>
-          </div>
+          ))}
+        </div>
+      ) : items.length === 0 ? (
+        <div className="review-empty">
+          <span className="empty-icon">
+            <FaCheck />
+          </span>
+          {filter === "pending_review" ? r.emptyPending : r.empty}
+        </div>
+      ) : (
+        <div className={`review-grid ${loading ? "is-refreshing" : ""}`}>
+          {items.map((item) => {
+            const userGameId = getId(item.userGame);
+            const stageIndex = item.stage?.index;
+            const isPending = item.status === "pending_review";
+            const canReview = isPending && !item.gameDeleted;
+            const submittedUrl = getPhotoUrl(item.submittedAnswer);
+            const referenceUrl = getPhotoUrl(item.stage?.refrenceImg);
+            const player = item.user || null;
+            const playerName = player?.username || player?.email || r.unknownPlayer;
+            const gameId = getId(item.game);
+            const keyBase = `${userGameId}-${stageIndex}`;
+            const stageName =
+              item.stage?.label ||
+              `${t.dashboard.forms.stage} ${Number.isFinite(Number(stageIndex)) ? Number(stageIndex) + 1 : ""}`;
 
-          {photoEntries.length === 0 ? (
-            <div className="review-empty">{r.noPhotoStages}</div>
-          ) : (
-            <div className="review-list">
-              {photoEntries.map((entry) => {
-                const isPending = entry.status === "pending_review";
-                const submittedUrl = getPhotoUrl(entry.submittedAnswer);
-                const referenceUrl = getPhotoUrl(entry.stage?.refrenceImg);
-                const stageNumber =
-                  gameStages.findIndex((st) => Number(st.index) === Number(entry.index)) + 1;
-
-                return (
-                  <div className={`review-card ${isPending ? "pending" : ""}`} key={entry.index}>
-                    <div className="review-card-head">
-                      <div className="stage-title">
-                        <span className="stage-badge">
-                          {t.dashboard.forms.stage} {stageNumber || entry.index + 1}
-                        </span>
-                        <h4>{entry.stage?.question || "—"}</h4>
-                      </div>
-                      <div className="stage-meta">
-                        <span className={`status-pill ${entry.status}`}>
-                          {STATUS_ICONS[entry.status]} {statusLabel(entry.status)}
-                        </span>
-                        {/* The try this photo was sent on (first / second / last) */}
-                        <span className={`try-chip try-${getTryKey(entry.attempts)}`}>
-                          {getTryLabel(t.games, entry.attempts)}
-                        </span>
-                        <span className="attempt-pill">
-                          <FaCoins /> {entry.earnedCredits}/{entry.stage?.credits ?? "—"}
-                        </span>
-                      </div>
+            return (
+              <article
+                className={`review-card status-${String(item.status).replace(" ", "-")} ${
+                  item.gameDeleted ? "is-deleted" : ""
+                }`}
+                key={keyBase}
+              >
+                <div className="card-top">
+                  <div className="player">
+                    <span className="avatar">{initialOf(playerName)}</span>
+                    <div className="player-copy">
+                      <strong title={playerName}>{playerName}</strong>
+                      <small title={player?.email || ""}>
+                        {[player?.username ? player?.email : null, player?.phoneNumber]
+                          .filter(Boolean)
+                          .join(" · ") || "—"}
+                      </small>
                     </div>
-
-                    <div className="review-photos">
-                      <figure>
-                        <figcaption>{r.submittedPhoto}</figcaption>
-                        {submittedUrl ? (
-                          <a href={submittedUrl} target="_blank" rel="noreferrer">
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src={submittedUrl} alt={r.submittedPhoto} />
-                          </a>
-                        ) : (
-                          <div className="photo-empty">{r.noPhoto}</div>
-                        )}
-                      </figure>
-                      <figure>
-                        <figcaption>{r.referencePhoto}</figcaption>
-                        {referenceUrl ? (
-                          <a href={referenceUrl} target="_blank" rel="noreferrer">
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src={referenceUrl} alt={r.referencePhoto} />
-                          </a>
-                        ) : (
-                          <div className="photo-empty">{r.noPhoto}</div>
-                        )}
-                      </figure>
-                    </div>
-
-                    {isPending ? (
-                      <div className="review-actions">
-                        <button
-                          type="button"
-                          className="main-button approve-btn"
-                          disabled={Boolean(reviewing)}
-                          onClick={() => handleReview(entry.index, true)}
-                        >
-                          <FaCheck />
-                          {reviewing === `${entry.index}-true` ? r.saving : r.approve}
-                        </button>
-                        <button
-                          type="button"
-                          className="main-button reject-btn"
-                          disabled={Boolean(reviewing)}
-                          onClick={() => handleReview(entry.index, false)}
-                        >
-                          <FaXmark />
-                          {reviewing === `${entry.index}-false` ? r.saving : r.reject}
-                        </button>
-                        <p className="reject-note">
-                          {entry.attempts >= 3 ? r.rejectFinalNote : r.rejectRetryNote}
-                        </p>
-                      </div>
-                    ) : null}
                   </div>
-                );
-              })}
-            </div>
-          )}
-        </>
-      ) : null}
+                  <div className="top-end">
+                    <div className="dates">
+                      {item.submittedAt ? (
+                        <span>
+                          <FaRegClock /> {r.submittedAt}: {formatDate(item.submittedAt)}
+                        </span>
+                      ) : null}
+                      {item.reviewedAt ? (
+                        <span>
+                          <FaCheck /> {r.reviewedAt}: {formatDate(item.reviewedAt)}
+                        </span>
+                      ) : null}
+                    </div>
+                    <span className={`status-pill ${item.status}`}>
+                      {STATUS_ICONS[item.status]} {statusLabel(item.status)}
+                    </span>
+                  </div>
+                </div>
 
+                <div className="card-mid">
+                  <div className="card-info">
+                    <div className="card-game">
+                      <FaGamepad />
+                      {gameId && !item.gameDeleted ? (
+                        <Link href={`/games/preview/${gameId}`} target="_blank" title={item.game?.title}>
+                          {item.game?.title || "—"}
+                        </Link>
+                      ) : (
+                        <span className="muted">{item.game?.title || r.deletedGameName}</span>
+                      )}
+                    </div>
+                    <div className="stage-chips">
+                      <span className="stage-badge">{stageName}</span>
+                      {/* The try this photo was sent on (first / second / last) */}
+                      <span className={`try-chip try-${getTryKey(item.attempts)}`}>
+                        {getTryLabel(t.games, item.attempts)}
+                      </span>
+                      <span className="credit-chip">
+                        <FaCoins /> {item.earnedCredits ?? 0}/{item.stage?.credits ?? "—"}
+                      </span>
+                    </div>
+                  </div>
+
+                  {canReview ? (
+                    <div className="review-actions">
+                      <button
+                        type="button"
+                        className="reject-btn"
+                        disabled={Boolean(reviewing)}
+                        onClick={() => handleReview(item, false)}
+                        title={item.attempts >= 3 ? r.rejectFinalNote : r.rejectRetryNote}
+                      >
+                        <FaXmark />
+                        {reviewing === `${keyBase}-false` ? r.saving : r.reject}
+                      </button>
+                      <button
+                        type="button"
+                        className="approve-btn"
+                        disabled={Boolean(reviewing)}
+                        onClick={() => handleReview(item, true)}
+                      >
+                        <FaCheck />
+                        {reviewing === `${keyBase}-true` ? r.saving : r.approve}
+                      </button>
+                    </div>
+                  ) : null}
+                </div>
+
+                {item.stage?.question ? (
+                  <p className="question">{item.stage.question}</p>
+                ) : null}
+
+                {isPending && item.gameDeleted ? (
+                  <div className="card-warning">
+                    <FaTriangleExclamation /> {r.gameDeleted}
+                  </div>
+                ) : null}
+
+                <div className="review-photos">
+                  {[
+                    { url: submittedUrl, label: r.submittedPhoto, tone: "player" },
+                    { url: referenceUrl, label: r.referencePhoto, tone: "ref" },
+                  ].map((ph) => (
+                    <figure key={ph.tone} className={`photo ${ph.tone}`}>
+                      {ph.url ? (
+                        <a href={ph.url} target="_blank" rel="noreferrer" title={r.openFull}>
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={ph.url} alt={ph.label} loading="lazy" />
+                        </a>
+                      ) : (
+                        <div className="photo-empty">{r.noPhoto}</div>
+                      )}
+                      <figcaption>{ph.label}</figcaption>
+                    </figure>
+                  ))}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
+
+      {totalPages > 1 ? (
+        <Pagination
+          pageCount={totalPages}
+          screenSize={screenSize}
+          isDashBoard={true}
+          forcePage={page - 1}
+          onPageChange={(selected) => setPage(selected.selected + 1)}
+        />
+      ) : null}
     </div>
   );
 }

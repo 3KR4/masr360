@@ -16,7 +16,8 @@
   padding: 22px;
   display: flex;
   position: sticky;
-  top: 100px;
+  top: calc(100px + var(--sticky-shift, 0px));
+  transition: top 0.7s var(--ease-out);
   border: 1px solid var(--second-color);
   background: var(--section-color);
 }

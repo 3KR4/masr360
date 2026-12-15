@@ -445,7 +445,8 @@
   background: radial-gradient(black, transparent);
   height: fit-content;
   position: sticky;
-  top: 88px;
+  top: calc(88px + var(--sticky-shift, 0px));
+  transition: top 0.7s var(--ease-out);
 }
 .discover .steps-list {
   display: flex;

@@ -1,253 +1,386 @@
 "use client";
-import { useContext, useState, useEffect } from "react";
+import { useContext, useState, useEffect, useMemo, useRef } from "react";
 import { useParams } from "next/navigation";
-import "@/styles/pages/singel-details.css";
-import Image from "next/image";
-import Navigations from "@/components/Navigations";
+import "@/styles/pages/place-details.css";
 import { mainContext } from "@/Contexts/mainContext";
-import { Swiper, SwiperSlide } from "swiper/react";
-import { Autoplay, EffectFade, Navigation } from "swiper/modules";
-import SwiperCore from "swiper";
-import { IoIosArrowForward, IoIosArrowBack } from "react-icons/io";
-import "swiper/css";
-import "swiper/css/effect-fade";
-import { getOne } from "@/services/events/events.service";
+import { useNotification } from "@/Contexts/NotificationContext";
 import useTranslate from "@/Contexts/useTranslation";
-import CountDown from "@/components/CountDown";
+import { getOne, getAll as getEvents } from "@/services/events/events.service";
+import {
+  pickName,
+  pickDesc,
+  govOf,
+  govIdOf,
+  extractImageList,
+  getMapsUrl,
+  getMapIframe,
+  useShare,
+  useHeaderOffset,
+  useScrollSpy,
+  useRelated,
+  Lightbox,
+  DetailsSkeleton,
+  DetailsEmpty,
+  DetailsHero,
+  SectionTabs,
+  AboutCard,
+  GallerySection,
+  LocationSection,
+  RelatedRail,
+} from "@/components/details/DetailsKit";
+import {
+  FaLocationDot,
+  FaImages,
+  FaDiamondTurnRight,
+  FaCalendarDays,
+  FaCalendarPlus,
+  FaHourglassHalf,
+  FaPlay,
+  FaFlagCheckered,
+  FaClock,
+} from "react-icons/fa6";
 
 function unwrapEventResponse(data) {
   return data?.event || data?.data?.event || data?.data || data;
 }
 
-function formatDateTime(dateStr, locale) {
-  if (!dateStr) return "";
-  try {
-    const d = new Date(dateStr);
-    if (isNaN(d.getTime())) return dateStr;
-    return d.toLocaleDateString(locale === "AR" ? "ar-EG" : "en-US", {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-  } catch {
-    return dateStr;
-  }
-}
-
-function getDurationLabel(startDate, endDate, lang) {
-  if (!startDate || !endDate) return "";
-  const diff = new Date(endDate).getTime() - new Date(startDate).getTime();
-  if (diff <= 0) return "";
-  const totalMinutes = Math.floor(diff / (1000 * 60));
-  const totalHours = Math.floor(diff / (1000 * 60 * 60));
-  const totalDays = Math.floor(diff / (1000 * 60 * 60 * 24));
-  if (totalMinutes < 60) return `${totalMinutes} ${lang === "AR" ? "دقيقة" : "minutes"}`;
-  if (totalHours < 24) return `${totalHours} ${lang === "AR" ? "ساعات" : "hours"}`;
-  if (totalDays < 30) return `${totalDays} ${lang === "AR" ? "أيام" : "days"}`;
-  const months = Math.floor(totalDays / 30);
-  return `${months} ${lang === "AR" ? "أشهر" : "months"}`;
-}
-
-const STATUS_LABELS = {
-  ongoing: { EN: "Ongoing", AR: "جاري" },
-  ended: { EN: "Ended", AR: "منتهي" },
-  upcoming: { EN: "Upcoming", AR: "قادم" },
+const toDate = (v) => {
+  const d = v ? new Date(v) : null;
+  return d && !isNaN(d.getTime()) ? d : null;
 };
+
+function formatDate(d, locale, withTime = true) {
+  if (!d) return "";
+  return d.toLocaleString(locale === "AR" ? "ar-EG" : "en-US", {
+    weekday: withTime ? "short" : undefined,
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    ...(withTime ? { hour: "numeric", minute: "2-digit" } : {}),
+  });
+}
+
+function shortDate(d, locale) {
+  if (!d) return "";
+  const loc = locale === "AR" ? "ar-EG" : "en-US";
+  const day = d.toLocaleDateString(loc, { day: "numeric", month: "short" });
+  const time = d.toLocaleTimeString(loc, { hour: "numeric", minute: "2-digit" });
+  return `${day} · ${time}`;
+}
+
+function durationLabel(start, end, p) {
+  if (!start || !end) return "";
+  const diff = end.getTime() - start.getTime();
+  if (diff <= 0) return "";
+  const mins = Math.floor(diff / 60000);
+  const hours = Math.floor(mins / 60);
+  const days = Math.floor(hours / 24);
+  if (mins < 60) return p.dur.minutes(mins);
+  if (hours < 24) return p.dur.hours(hours);
+  if (days < 30) return p.dur.days(days);
+  return p.dur.months(Math.floor(days / 30));
+}
+
+function deriveStatus(raw, start, end, now) {
+  const s = String(raw || "").toLowerCase();
+  if (s === "upcoming" || s === "ongoing" || s === "ended") {
+    // trust the API, but let the clock move it forward while the page is open
+    if (s === "upcoming" && start && now >= start) return end && now > end ? "ended" : "ongoing";
+    if (s === "ongoing" && end && now > end) return "ended";
+    return s;
+  }
+  if (start && now < start) return "upcoming";
+  if (end && now > end) return "ended";
+  return start ? "ongoing" : "upcoming";
+}
+
+/** Google Calendar "add event" link (no API, just a template URL). */
+function calendarUrl({ name, desc, start, end, where }) {
+  if (!start) return "";
+  const f = (d) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const stop = end || new Date(start.getTime() + 2 * 3600 * 1000);
+  const q = new URLSearchParams({
+    action: "TEMPLATE",
+    text: name || "",
+    dates: `${f(start)}/${f(stop)}`,
+    details: (desc || "").slice(0, 500),
+    location: where || "",
+  });
+  return `https://calendar.google.com/calendar/render?${q.toString()}`;
+}
+
+function useNow(active, every = 1000) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!active) return;
+    const id = setInterval(() => setNow(Date.now()), every);
+    return () => clearInterval(id);
+  }, [active, every]);
+  return now;
+}
+
+function Countdown({ target, p }) {
+  const now = useNow(true);
+  const diff = Math.max(0, target.getTime() - now);
+  const parts = [
+    { key: "d", label: p.days, value: Math.floor(diff / 86400000) },
+    { key: "h", label: p.hours, value: Math.floor(diff / 3600000) % 24 },
+    { key: "m", label: p.minutes, value: Math.floor(diff / 60000) % 60 },
+    { key: "s", label: p.seconds, value: Math.floor(diff / 1000) % 60 },
+  ];
+  return (
+    <div className="pp-countdown" role="timer">
+      {parts.map((part) => (
+        <div key={part.key} className="pp-cd-box">
+          <strong key={part.value}>{String(part.value).padStart(2, "0")}</strong>
+          <small>{part.label}</small>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export default function EventDetailsClient({ slug: propSlug }) {
   const t = useTranslate();
-  const { screenSize, locale } = useContext(mainContext);
+  const p = useMemo(
+    () => ({ ...t.singelPages.placePage, ...t.singelPages.eventPage }),
+    [t]
+  );
+  const { locale } = useContext(mainContext);
+  const { addNotification } = useNotification();
   const params = useParams();
   const slug = propSlug || params?.slug;
-
-  SwiperCore.use([Autoplay, EffectFade, Navigation]);
+  const pageRef = useRef(null);
 
   const [event, setEvent] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [lightbox, setLightbox] = useState(null);
+
+  useHeaderOffset(pageRef, loading);
 
   useEffect(() => {
     if (!slug) return;
     let cancelled = false;
-
-    const fetchEvent = async () => {
-      setLoading(true);
-      try {
-        const res = await getOne(slug);
-        const raw = unwrapEventResponse(res.data);
-        if (!cancelled) setEvent(raw);
-      } catch (err) {
+    setLoading(true);
+    getOne(slug)
+      .then((res) => !cancelled && setEvent(unwrapEventResponse(res?.data) || null))
+      .catch((err) => {
         console.error("Failed to fetch event:", err);
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
+        if (!cancelled) setEvent(null);
+      })
+      .finally(() => !cancelled && setLoading(false));
+    return () => {
+      cancelled = true;
     };
-
-    fetchEvent();
-    return () => { cancelled = true; };
   }, [slug]);
 
-  const localeKey = String(locale || "EN").toUpperCase();
-  const eventName =
-    event?.translations?.[localeKey]?.name || event?.name || "";
-  const eventDesc =
-    event?.translations?.[localeKey]?.desc || event?.desc || event?.description || "";
-  const eventImages = Array.isArray(event?.imgs)
-    ? event.imgs.map((img) => (typeof img === "string" ? img : img?.url)).filter(Boolean)
-    : [];
-  const eventGovName =
-    event?.governorate?.translations?.[localeKey]?.name ||
-    event?.governorate?.name ||
-    "";
-  const locationIframe = event?.locationIframe || event?.location?.iFrame || "";
-  const statusKey = String(event?.status || "").toLowerCase();
-  const statusLabel = STATUS_LABELS[statusKey]?.[localeKey] || STATUS_LABELS[statusKey]?.EN || "";
+  const eventId = event?._id || event?.id;
+  const govId = govIdOf(event);
+  const related = useRelated(getEvents, "events", govId, eventId, locale);
+
+  const name = pickName(event, locale);
+  const desc = pickDesc(event, locale);
+  const gov = pickName(govOf(event), locale) || event?.governorateName || "";
+  const images = useMemo(() => extractImageList(event), [event]);
+  const start = useMemo(() => toDate(event?.startDate), [event]);
+  const end = useMemo(() => toDate(event?.endDate), [event]);
+  const now = useNow(!!event, 15000);
+  const status = deriveStatus(event?.status, start, end, now);
+  const target = status === "upcoming" ? start : status === "ongoing" ? end : null;
+  const duration = durationLabel(start, end, p);
+  const mapsUrl = getMapsUrl(event, name, gov);
+  const calUrl = calendarUrl({ name, desc, start, end, where: [name, gov].filter(Boolean).join(", ") });
+  const handleShare = useShare(name, addNotification, p.linkCopied);
+
+  const tabs = useMemo(
+    () =>
+      [
+        { id: "overview", label: p.overview },
+        { id: "when", label: p.whenTab },
+        images.length > 0 && { id: "photos", label: p.photos },
+        { id: "location", label: p.location },
+      ].filter(Boolean),
+    [p, images.length]
+  );
+  const [activeTab, goTo] = useScrollSpy(tabs, !loading && !!event);
+
+  if (loading) return <DetailsSkeleton />;
+  if (!event) {
+    return (
+      <DetailsEmpty
+        pageRef={pageRef}
+        title={p.notFoundTitle}
+        desc={p.notFoundDesc}
+        backHref="/events"
+        backLabel={p.backTo}
+      />
+    );
+  }
+
+  const StatusIcon = status === "ongoing" ? FaPlay : status === "ended" ? FaFlagCheckered : FaHourglassHalf;
 
   return (
-    <div className="single-page forPlace container">
-      <div className="holder big-holder">
-        {/* HERO */}
-        <div className="hero-image-holder">
-          {eventImages[0] && (
-            <Image src={eventImages[0]} alt={eventName} fill priority />
-          )}
-        </div>
+    <div className="place-page" ref={pageRef}>
+      <DetailsHero
+        images={images}
+        title={name}
+        breadcrumb={[
+          { name: t.sectionsTitles.upcoming_events.title, href: "/events" },
+          { name, href: "" },
+        ]}
+        chips={[
+          gov && { icon: FaLocationDot, label: gov, href: govId ? `/discover/${govId}` : "/discover" },
+          { icon: StatusIcon, label: p.status[status], className: `pp-chip-status is-${status}` },
+        ].filter(Boolean)}
+        pill={
+          start ? (
+            <>
+              <span className={`pp-status-dot is-${status}`} aria-hidden="true" />
+              <FaCalendarDays />
+              <span>
+                <strong>{shortDate(start, locale)}</strong>
+              </span>
+            </>
+          ) : null
+        }
+        primary={
+          status !== "ended" && calUrl
+            ? { href: calUrl, label: p.addToCalendar, icon: <FaCalendarPlus /> }
+            : { href: mapsUrl, label: p.directions, icon: <FaDiamondTurnRight /> }
+        }
+        onShare={handleShare}
+        onOpenGallery={setLightbox}
+        paused={lightbox !== null}
+        p={p}
+      />
 
-        {/* NAV */}
-        <Navigations
-          items={[
-            { name: t.sectionsTitles.upcoming_events.title, href: "/events" },
-            { name: eventName, href: "" },
-          ]}
-          container="main"
+      <SectionTabs tabs={tabs} active={activeTab} onPick={goTo} label={name} />
+
+      <div className="pp-layout container">
+        <AboutCard
+          eyebrow={p.aboutEyebrow}
+          heading={p.aboutTitle}
+          name={name}
+          desc={desc}
+          p={p}
+          facts={[
+            gov && { icon: FaLocationDot, label: p.governorate, value: gov },
+            start && { icon: FaCalendarDays, label: p.dateLabel, value: formatDate(start, locale, false) },
+            duration && { icon: FaClock, label: p.duration, value: duration },
+            images.length > 0 && { icon: FaImages, label: p.photos, value: images.length },
+          ].filter(Boolean)}
         />
 
-        {/* EVENT INFO */}
-        <div className="holds">
-          <div className="details-holder">
-            {!loading && (
-              <div className="details">
-                <h3>{eventName}</h3>
+        <aside id="pp-when" className="pp-aside">
+          <div className="pp-card pp-aside-card">
+            <div className="pp-tickets">
+              <div className="pp-tickets-head">
+                <span className="pp-icon-badge">
+                  <FaCalendarDays />
+                </span>
+                <div>
+                  <h3>{p.whenTitle}</h3>
+                  <span className={`pp-status-badge is-${status}`}>
+                    <span className={`pp-status-dot is-${status}`} aria-hidden="true" />
+                    {p.status[status]}
+                  </span>
+                </div>
               </div>
-            )}
 
-            {statusLabel && (
-              <div className="event-status-badge" style={{
-                display: "inline-block",
-                padding: "5px 16px",
-                borderRadius: "20px",
-                fontSize: "14px",
-                fontWeight: 700,
-                marginBottom: "12px",
-                backgroundColor: statusKey === "ongoing" ? "#e8f5e9" : statusKey === "ended" ? "#fce4ec" : "#e3f2fd",
-                color: statusKey === "ongoing" ? "#2e7d32" : statusKey === "ended" ? "#c62828" : "#1565c0",
-              }}>
-                {statusLabel}
-              </div>
-            )}
+              {target ? (
+                <>
+                  <p className="pp-cd-label">{status === "upcoming" ? p.startsIn : p.endsIn}</p>
+                  <Countdown target={target} p={p} />
+                </>
+              ) : (
+                <p className="pp-ended-note">
+                  <FaFlagCheckered /> {p.endedNote}
+                </p>
+              )}
 
-            <p className="description">{eventDesc}</p>
-
-            <div style={{ marginTop: "16px", display: "flex", flexDirection: "column", gap: "8px" }}>
-              {event?.startDate && (
-                <div style={{ fontSize: "15px", fontWeight: 600 }}>
-                  <span style={{ color: "var(--main-color)" }}>{t.dashboard?.tables?.startingTime || "Starts"}: </span>
-                  {formatDateTime(event.startDate, locale)}
-                </div>
-              )}
-              {event?.endDate && (
-                <div style={{ fontSize: "15px", fontWeight: 600 }}>
-                  <span style={{ color: "var(--main-color)" }}>{t.dashboard?.tables?.endDate || "Ends"}: </span>
-                  {formatDateTime(event.endDate, locale)}
-                </div>
-              )}
-              {event?.startDate && event?.endDate && (
-                <div style={{ fontSize: "15px", fontWeight: 600 }}>
-                  <span style={{ color: "var(--main-color)" }}>{t.dashboard?.tables?.eventLasts || "Duration"}: </span>
-                  {getDurationLabel(event.startDate, event.endDate, locale)}
-                </div>
-              )}
+              <ul className="pp-ticket-rows">
+                {start && (
+                  <li style={{ "--i": 0 }}>
+                    <span className="pp-ticket-label">
+                      <FaPlay />
+                      {p.starts}
+                    </span>
+                    <span className="pp-row-value">{formatDate(start, locale)}</span>
+                  </li>
+                )}
+                {end && (
+                  <li style={{ "--i": 1 }}>
+                    <span className="pp-ticket-label">
+                      <FaFlagCheckered />
+                      {p.ends}
+                    </span>
+                    <span className="pp-row-value">{formatDate(end, locale)}</span>
+                  </li>
+                )}
+                {duration && (
+                  <li style={{ "--i": 2 }}>
+                    <span className="pp-ticket-label">
+                      <FaClock />
+                      {p.duration}
+                    </span>
+                    <span className="pp-row-value">{duration}</span>
+                  </li>
+                )}
+              </ul>
             </div>
 
-            {event?.startDate && (
-              <div style={{ marginTop: "16px" }}>
-                <CountDown eventStartAt={event.startDate} />
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* IMAGES */}
-        {eventImages.length > 1 && (
-          <div className="images-swiper">
-            <div className="top">
-              <h4>{t.singelPages.place_images}</h4>
-              {eventImages.length > 2 && (
-                <div className="navigation">
-                  <button className="custom-prev">
-                    <IoIosArrowBack />
-                  </button>
-                  <button className="custom-next">
-                    <IoIosArrowForward />
-                  </button>
-                </div>
+            <div className="pp-aside-actions">
+              {status !== "ended" && calUrl && (
+                <a href={calUrl} target="_blank" rel="noopener noreferrer" className="main-button pp-btn-primary">
+                  <FaCalendarPlus />
+                  <span>{p.addToCalendar}</span>
+                </a>
               )}
+              <a
+                href={mapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={status !== "ended" && calUrl ? "pp-btn-ghost" : "main-button pp-btn-primary"}
+              >
+                <FaDiamondTurnRight />
+                <span>{p.directions}</span>
+              </a>
             </div>
-
-            <Swiper
-              key={locale}
-              dir={locale === "AR" ? "rtl" : "ltr"}
-              modules={[Autoplay, EffectFade]}
-              slidesPerView={2}
-              spaceBetween={8}
-              loop={true}
-              speed={1000}
-              autoplay={{ delay: 3000, disableOnInteraction: false }}
-              navigation={{
-                nextEl: ".custom-next",
-                prevEl: ".custom-prev",
-              }}
-              className="categories-swiper"
-              breakpoints={{
-                0: { slidesPerView: 1 },
-                630: { slidesPerView: 1.3 },
-                768: { slidesPerView: 1.5 },
-                992: { slidesPerView: 2 },
-              }}
-            >
-              {eventImages.map((img, index) => (
-                <SwiperSlide key={index}>
-                  <Image src={img} alt={`event img - ${index}`} fill />
-                </SwiperSlide>
-              ))}
-            </Swiper>
           </div>
-        )}
+        </aside>
 
-        {/* LOCATION */}
-        <div className="location">
-          <div className="top">
-            <h4>
-              {t.singelPages.locationIn} {eventGovName}
-            </h4>
-          </div>
+        <GallerySection images={images} name={name} onOpen={setLightbox} p={p} />
 
-          {locationIframe && (
-            <div className="i-frame">
-              <iframe
-                width="100%"
-                height="100%"
-                allowFullScreen=""
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                className="map"
-                src={locationIframe}
-              ></iframe>
-            </div>
-          )}
-        </div>
+        <LocationSection
+          name={name}
+          gov={gov}
+          mapsUrl={mapsUrl}
+          iframeSrc={getMapIframe(event, name, gov)}
+          onShare={handleShare}
+          notify={addNotification}
+          p={p}
+        />
       </div>
+
+      <RelatedRail
+        items={related}
+        type="event"
+        eyebrow={p.moreSub}
+        title={p.moreIn(gov)}
+        seeAllHref="/events"
+        p={p}
+      />
+
+      {lightbox !== null && images.length > 0 && (
+        <Lightbox
+          images={images}
+          index={lightbox}
+          onChange={setLightbox}
+          onClose={() => setLightbox(null)}
+          title={name}
+          p={p}
+        />
+      )}
     </div>
   );
 }

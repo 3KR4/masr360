@@ -1,259 +1,295 @@
 "use client";
-import { useContext, useState, useEffect } from "react";
+import { useContext, useState, useEffect, useMemo, useRef } from "react";
 import { useParams } from "next/navigation";
-import "@/styles/pages/singel-details.css";
-import Image from "next/image";
-import Navigations from "@/components/Navigations";
+import Link from "next/link";
+import "@/styles/pages/place-details.css";
 import { mainContext } from "@/Contexts/mainContext";
 import { useNotification } from "@/Contexts/NotificationContext";
-import { Swiper, SwiperSlide } from "swiper/react";
-import { Autoplay, EffectFade, Navigation } from "swiper/modules";
-import SwiperCore from "swiper";
-import { IoIosArrowForward, IoIosArrowBack } from "react-icons/io";
-import { FaCheck } from "react-icons/fa";
-import "swiper/css";
-import "swiper/css/effect-fade";
-import { getOne } from "@/services/nights/nights.service";
 import useTranslate from "@/Contexts/useTranslation";
-import ReviewSection from "@/components/reviews/ReviewSection";
+import { getOne, getAll as getNights } from "@/services/nights/nights.service";
+import {
+  pickName,
+  pickDesc,
+  govOf,
+  govIdOf,
+  extractImageList,
+  getMapsUrl,
+  getMapIframe,
+  useShare,
+  useHeaderOffset,
+  useScrollSpy,
+  useRelated,
+  Lightbox,
+  DetailsSkeleton,
+  DetailsEmpty,
+  DetailsHero,
+  SectionTabs,
+  AboutCard,
+  GallerySection,
+  LocationSection,
+  RelatedRail,
+} from "@/components/details/DetailsKit";
+import {
+  FaLocationDot,
+  FaImages,
+  FaLayerGroup,
+  FaCompass,
+  FaDiamondTurnRight,
+  FaMoon,
+  FaStar,
+  FaRegStar,
+  FaStarHalfStroke,
+} from "react-icons/fa6";
 
 function unwrapNightResponse(data) {
   return data?.night || data?.data?.night || data?.data || data;
 }
 
+function Stars({ value }) {
+  return (
+    <span className="pp-stars" aria-hidden="true">
+      {[1, 2, 3, 4, 5].map((i) =>
+        value >= i ? (
+          <FaStar key={i} />
+        ) : value >= i - 0.5 ? (
+          <FaStarHalfStroke key={i} className="pp-flip-rtl" />
+        ) : (
+          <FaRegStar key={i} />
+        )
+      )}
+    </span>
+  );
+}
+
 export default function NightDetailsClient({ slug: propSlug }) {
   const t = useTranslate();
-  const { screenSize, locale } = useContext(mainContext);
+  const p = useMemo(
+    () => ({ ...t.singelPages.placePage, ...t.singelPages.nightPage }),
+    [t]
+  );
+  const { locale } = useContext(mainContext);
   const { addNotification } = useNotification();
   const params = useParams();
   const slug = propSlug || params?.slug;
-
-  SwiperCore.use([Autoplay, EffectFade, Navigation]);
+  const pageRef = useRef(null);
 
   const [night, setNight] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [copied, setCopied] = useState(false);
+  const [lightbox, setLightbox] = useState(null);
+
+  useHeaderOffset(pageRef, loading);
 
   useEffect(() => {
     if (!slug) return;
     let cancelled = false;
-
-    const fetchNight = async () => {
-      setLoading(true);
-      try {
-        const res = await getOne(slug);
-        const raw = unwrapNightResponse(res.data);
-        if (!cancelled) setNight(raw);
-      } catch (err) {
+    setLoading(true);
+    getOne(slug)
+      .then((res) => !cancelled && setNight(unwrapNightResponse(res?.data) || null))
+      .catch((err) => {
         console.error("Failed to fetch night:", err);
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
+        if (!cancelled) setNight(null);
+      })
+      .finally(() => !cancelled && setLoading(false));
+    return () => {
+      cancelled = true;
     };
-
-    fetchNight();
-    return () => { cancelled = true; };
   }, [slug]);
 
-  const localeKey = String(locale || "EN").toUpperCase();
-  const nightName =
-    night?.translations?.[localeKey]?.name || night?.name || "";
-  const nightDesc =
-    night?.translations?.[localeKey]?.desc || night?.desc || night?.description || "";
-  const nightImages = Array.isArray(night?.imgs)
-    ? night.imgs.map((img) => (typeof img === "string" ? img : img?.url)).filter(Boolean)
-    : [];
-  const nightGovName =
-    night?.governorate?.translations?.[localeKey]?.name ||
-    night?.governorate?.name ||
-    "";
+  const nightId = night?._id || night?.id;
+  const govId = govIdOf(night);
+  const related = useRelated(getNights, "nights", govId, nightId, locale);
 
-  const getGoogleMapsUrl = () => {
-    const directLink =
-      (typeof night?.location === "string" ? night.location : night?.location?.link) ||
-      night?.googleMapsLink ||
-      night?.locationLink;
-    if (directLink && typeof directLink === "string" && directLink.trim()) {
-      return directLink.trim();
-    }
-    const query = [nightName, nightGovName].filter(Boolean).join(" ");
-    return query
-      ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`
-      : "https://maps.google.com";
-  };
+  const name = pickName(night, locale);
+  const desc = pickDesc(night, locale);
+  const gov = pickName(govOf(night), locale) || night?.governorateName || "";
+  const category = night?.category && typeof night.category === "object" ? night.category : null;
+  const categoryName = category ? pickName(category, locale) : "";
+  const categoryEmoji = category?.icon || "";
+  const images = useMemo(() => extractImageList(night), [night]);
+  const rating = Number(night?.avgRating ?? night?.rate ?? 0) || 0;
+  const reviewsCount = Number(night?.reviewsCount ?? 0) || 0;
+  const mapsUrl = getMapsUrl(night, name, gov);
+  const handleShare = useShare(name, addNotification, p.linkCopied);
 
-  const handleOpenMaps = () => {
-    const url = getGoogleMapsUrl();
-    window.open(url, "_blank", "noopener,noreferrer");
-  };
+  const tabs = useMemo(
+    () =>
+      [
+        { id: "overview", label: p.overview },
+        { id: "details", label: p.detailsTab },
+        images.length > 0 && { id: "photos", label: p.photos },
+        { id: "location", label: p.location },
+      ].filter(Boolean),
+    [p, images.length]
+  );
+  const [activeTab, goTo] = useScrollSpy(tabs, !loading && !!night);
 
-  const handleCopyLink = async () => {
-    const url = getGoogleMapsUrl();
-    try {
-      if (navigator?.clipboard?.writeText) {
-        await navigator.clipboard.writeText(url);
-      } else {
-        const textarea = document.createElement("textarea");
-        textarea.value = url;
-        document.body.appendChild(textarea);
-        textarea.select();
-        document.execCommand("copy");
-        document.body.removeChild(textarea);
-      }
-      setCopied(true);
-      if (addNotification) {
-        addNotification({
-          type: "success",
-          message:
-            locale === "AR"
-              ? "تم نسخ رابط خرائط جوجل بنجاح!"
-              : "Google Maps link copied successfully!",
-        });
-      }
-      setTimeout(() => setCopied(false), 2500);
-    } catch (err) {
-      console.error("Failed to copy link:", err);
-    }
-  };
+  if (loading) return <DetailsSkeleton />;
+  if (!night) {
+    return (
+      <DetailsEmpty
+        pageRef={pageRef}
+        title={p.notFoundTitle}
+        desc={p.notFoundDesc}
+        backHref="/nights"
+        backLabel={p.backTo}
+      />
+    );
+  }
 
-  const locationIframe =
-    night?.locationIframe ||
-    night?.location?.iFrame ||
-    (nightName
-      ? `https://maps.google.com/maps?q=${encodeURIComponent(
-          `${nightName} ${nightGovName}`.trim()
-        )}&t=&z=14&ie=UTF8&iwloc=&output=embed`
-      : "");
+  const ratingText = reviewsCount > 0 ? `${rating.toFixed(1)} · ${p.reviews(reviewsCount)}` : p.noReviews;
 
   return (
-    <div className="single-page forPlace container">
-      <div className="holder big-holder">
-        {/* HERO */}
-        <div className="hero-image-holder">
-          {nightImages[0] && (
-            <Image src={nightImages[0]} alt={nightName} fill priority />
-          )}
-        </div>
+    <div className="place-page" ref={pageRef}>
+      <DetailsHero
+        images={images}
+        title={name}
+        breadcrumb={[
+          { name: t.sectionsTitles.masr_nights.title, href: "/nights" },
+          { name, href: "" },
+        ]}
+        chips={[
+          gov && { icon: FaLocationDot, label: gov, href: govId ? `/discover/${govId}` : "/discover" },
+          categoryName && { emoji: categoryEmoji, icon: categoryEmoji ? null : FaLayerGroup, label: categoryName },
+        ].filter(Boolean)}
+        pill={
+          reviewsCount > 0 ? (
+            <>
+              <FaStar />
+              <span>
+                <strong>{rating.toFixed(1)}</strong> ({reviewsCount})
+              </span>
+            </>
+          ) : categoryName ? (
+            <>
+              {categoryEmoji ? <span aria-hidden="true">{categoryEmoji}</span> : <FaMoon />}
+              <span>{categoryName}</span>
+            </>
+          ) : (
+            <>
+              <FaMoon />
+              <span>{p.nightOut}</span>
+            </>
+          )
+        }
+        primary={{ href: mapsUrl, label: p.directions, icon: <FaDiamondTurnRight /> }}
+        onShare={handleShare}
+        onOpenGallery={setLightbox}
+        paused={lightbox !== null}
+        p={p}
+      />
 
-        {/* NAV */}
-        <Navigations
-          items={[
-            { name: t.sectionsTitles.masr_nights.title, href: "/nights" },
-            { name: nightName, href: "" },
-          ]}
-          container="main"
+      <SectionTabs tabs={tabs} active={activeTab} onPick={goTo} label={name} />
+
+      <div className="pp-layout container">
+        <AboutCard
+          eyebrow={p.aboutEyebrow}
+          heading={p.aboutTitle}
+          name={name}
+          desc={desc}
+          p={p}
+          facts={[
+            gov && { icon: FaLocationDot, label: p.governorate, value: gov },
+            categoryName && {
+              emoji: categoryEmoji,
+              icon: categoryEmoji ? null : FaLayerGroup,
+              label: p.type,
+              value: categoryName,
+            },
+            { icon: FaStar, label: p.rating, value: reviewsCount > 0 ? rating.toFixed(1) : "—" },
+            images.length > 0 && { icon: FaImages, label: p.photos, value: images.length },
+          ].filter(Boolean)}
         />
 
-        {/* DETAILS */}
-        <div className="holds">
-          <div className="details-holder">
-            {!loading && (
-              <div className="details">
-                <h3>{nightName}</h3>
-              </div>
-            )}
-            <p className="description">{nightDesc}</p>
-          </div>
-        </div>
-
-        {/* IMAGES */}
-        {nightImages.length > 0 && (
-          <div className="images-swiper">
-            <div className="top">
-              <h4>{t.singelPages.place_images}</h4>
-              {nightImages.length > 2 && (
-                <div className="navigation">
-                  <button className="custom-prev" aria-label="Previous image">
-                    <IoIosArrowBack />
-                  </button>
-                  <button className="custom-next" aria-label="Next image">
-                    <IoIosArrowForward />
-                  </button>
+        <aside id="pp-details" className="pp-aside">
+          <div className="pp-card pp-aside-card">
+            <div className="pp-tickets">
+              <div className="pp-tickets-head">
+                <span className="pp-icon-badge">
+                  <FaMoon />
+                </span>
+                <div>
+                  <h3>{p.glanceTitle}</h3>
+                  <span className="pp-muted">{p.glanceSub}</span>
                 </div>
-              )}
-            </div>
-
-            <Swiper
-              key={locale}
-              dir={locale === "AR" ? "rtl" : "ltr"}
-              modules={[Autoplay, EffectFade]}
-              slidesPerView={2}
-              spaceBetween={8}
-              loop={true}
-              speed={1000}
-              autoplay={{ delay: 3000, disableOnInteraction: false }}
-              navigation={{
-                nextEl: ".custom-next",
-                prevEl: ".custom-prev",
-              }}
-              className="categories-swiper"
-              breakpoints={{
-                0: { slidesPerView: 1 },
-                630: { slidesPerView: 1.3 },
-                768: { slidesPerView: 1.5 },
-                992: { slidesPerView: 2 },
-              }}
-            >
-              {nightImages.map((img, index) => (
-                <SwiperSlide key={index}>
-                  <Image src={img} alt={`night img - ${index}`} fill />
-                </SwiperSlide>
-              ))}
-            </Swiper>
-          </div>
-        )}
-
-        {/* LOCATION */}
-        <div className="location">
-          <div className="top">
-            <h4>
-              {t.singelPages.locationIn} {nightGovName}
-            </h4>
-            <div className="actions">
-              <div className="hold">
-                <button
-                  type="button"
-                  className="main-button forFavoriet"
-                  onClick={handleOpenMaps}
-                  title={t.singelPages.view_in_google_maps}
-                >
-                  {t.singelPages.view_in_google_maps}
-                </button>
-                <button
-                  type="button"
-                  className="main-button forFavoriet"
-                  onClick={handleCopyLink}
-                  title={t.actions.copy_link}
-                >
-                  {copied ? (
-                    <>
-                      <FaCheck style={{ marginInlineEnd: 6 }} />
-                      {locale === "AR" ? "تم النسخ!" : "Copied!"}
-                    </>
-                  ) : (
-                    t.actions.copy_link
-                  )}
-                </button>
               </div>
+
+              <div className="pp-rating-box">
+                <strong>{reviewsCount > 0 ? rating.toFixed(1) : "—"}</strong>
+                <div>
+                  <Stars value={rating} />
+                  <span className="pp-muted">{ratingText}</span>
+                </div>
+              </div>
+
+              <ul className="pp-ticket-rows">
+                {categoryName && (
+                  <li style={{ "--i": 0 }}>
+                    <span className="pp-ticket-label">
+                      <FaLayerGroup />
+                      {p.type}
+                    </span>
+                    <span className="pp-row-value">
+                      {categoryEmoji && <span aria-hidden="true">{categoryEmoji}</span>} {categoryName}
+                    </span>
+                  </li>
+                )}
+                {gov && (
+                  <li style={{ "--i": 1 }}>
+                    <span className="pp-ticket-label">
+                      <FaLocationDot />
+                      {p.governorate}
+                    </span>
+                    <span className="pp-row-value">{gov}</span>
+                  </li>
+                )}
+              </ul>
+            </div>
+
+            <div className="pp-aside-actions">
+              <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className="main-button pp-btn-primary">
+                <FaDiamondTurnRight />
+                <span>{p.directions}</span>
+              </a>
+              <Link href="/nights" className="pp-btn-ghost">
+                <FaCompass />
+                <span>{p.exploreAll}</span>
+              </Link>
             </div>
           </div>
+        </aside>
 
-          {locationIframe && (
-            <div className="i-frame">
-              <iframe
-                width="100%"
-                height="100%"
-                allowFullScreen=""
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                className="map"
-                src={locationIframe}
-                title={nightName || "Location Map"}
-              ></iframe>
-            </div>
-          )}
-        </div>
+        <GallerySection images={images} name={name} onOpen={setLightbox} p={p} />
+
+        <LocationSection
+          name={name}
+          gov={gov}
+          mapsUrl={mapsUrl}
+          iframeSrc={getMapIframe(night, name, gov)}
+          onShare={handleShare}
+          notify={addNotification}
+          p={p}
+        />
       </div>
+
+      <RelatedRail
+        items={related}
+        type="night"
+        eyebrow={p.moreSub}
+        title={p.moreIn(gov)}
+        seeAllHref="/nights"
+        p={p}
+      />
+
+      {lightbox !== null && images.length > 0 && (
+        <Lightbox
+          images={images}
+          index={lightbox}
+          onChange={setLightbox}
+          onClose={() => setLightbox(null)}
+          title={name}
+          p={p}
+        />
+      )}
     </div>
   );
 }

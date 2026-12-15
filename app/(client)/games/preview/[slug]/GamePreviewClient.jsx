@@ -235,10 +235,11 @@ export default function GamePreviewClient({ slug: propSlug }) {
     ? stageStates.map((s, idx) => ({ ...s, isNext: runMode === "resume" && idx === nextIdx }))
     : null;
 
+  // Shown only before the first play (no progress yet), so the
+  // "win up to" credits sit with the other briefing cards.
   const stats = [
     {
       key: "fee",
-      wide: true,
       icon: <FaTicket />,
       label: g.entry_fee,
       value:
@@ -247,6 +248,17 @@ export default function GamePreviewClient({ slug: propSlug }) {
         ) : (
           <span className="gp-free">{g.free_to_play}</span>
         ),
+    },
+    {
+      key: "prize",
+      accent: true,
+      icon: <FaCoins />,
+      label: g.up_to,
+      value: (
+        <>
+          {totalCredits} <small>{g.credits_to_win}</small>
+        </>
+      ),
     },
     {
       key: "stages",
@@ -281,7 +293,8 @@ export default function GamePreviewClient({ slug: propSlug }) {
         ) : null}
       </div>
 
-      <div className="container">
+      {/* Hero is wider than the rest of the page */}
+      <div className="fluid-container">
         {/* ================= HERO ================= */}
         <section className="gp-hero">
           <div className="gp-media">
@@ -294,26 +307,6 @@ export default function GamePreviewClient({ slug: propSlug }) {
               className="gp-media-img"
             />
             <span className="gp-media-shade" />
-
-            {game.placeName ? (
-              <Link href={`/places/${game.placeId}`} className="gp-glass-chip">
-                <FaLocationDot /> {game.placeName}
-              </Link>
-            ) : null}
-
-            {/* Nothing left to win once the quest is finished */}
-            {!checking && runMode !== "completed" ? (
-              <div className="gp-prize">
-                <span className="gp-prize-coin">
-                  <FaCoins />
-                </span>
-                <span className="gp-prize-text">
-                  <small>{g.up_to}</small>
-                  <strong>{totalCredits}</strong>
-                  <small>{g.credits_to_win}</small>
-                </span>
-              </div>
-            ) : null}
           </div>
 
           <div className="gp-info">
@@ -333,7 +326,7 @@ export default function GamePreviewClient({ slug: propSlug }) {
             ) : runMode === "resume" || runMode === "completed" ? null : (
               <div className="gp-stats">
                 {stats.map((stat) => (
-                  <div className={`gp-stat ${stat.wide ? "wide" : ""}`} key={stat.key}>
+                  <div className={`gp-stat ${stat.wide ? "wide" : ""} ${stat.accent ? "accent" : ""}`} key={stat.key}>
                     <span className="gp-stat-icon">{stat.icon}</span>
                     <span className="gp-stat-label">{stat.label}</span>
                     <span className="gp-stat-value">{stat.value}</span>
@@ -391,7 +384,9 @@ export default function GamePreviewClient({ slug: propSlug }) {
             </div>
           </div>
         </section>
+      </div>
 
+      <div className="container">
         {/* ================= ROADMAP ================= */}
         <section className="gp-roadmap-section">
           <div className="gp-section-head">

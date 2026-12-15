@@ -44,14 +44,15 @@
 /* Media side */
 .gp-media {
   position: relative;
-  min-height: 460px;
+  align-self: center;
+  aspect-ratio: 16 / 9;
   margin: 14px;
   border-radius: 30px;
   overflow: hidden;
   isolation: isolate;
 }
 .gp-media-img {
-  object-fit: fill;
+  object-fit: cover;
   transform: scale(1.04);
   transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
   animation: gp-kenburns 18s ease-in-out infinite alternate;
@@ -95,61 +96,6 @@
 }
 .gp-glass-chip:hover svg {
   color: inherit;
-}
-
-.gp-prize {
-  position: absolute;
-  z-index: 2;
-  bottom: 22px;
-  inset-inline-start: 22px;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 12px 22px 12px 12px;
-  border-radius: 26px;
-  background: rgba(20, 8, 3, 0.55);
-  border: 1px solid rgba(249, 172, 38, 0.4);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  color: #fff1e6;
-  box-shadow: 0 16px 34px -14px rgba(0, 0, 0, 0.8);
-}
-[dir="rtl"] .gp-prize {
-  padding: 12px 12px 12px 22px;
-}
-.gp-prize-coin {
-  width: 54px;
-  height: 54px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 22px;
-  color: #6b3206;
-  background: linear-gradient(145deg, #ffd27a, #f9ac26 55%, #d98b0f);
-  box-shadow: 0 0 22px rgba(249, 172, 38, 0.7), inset 0 -3px 0 rgba(0, 0, 0, 0.18);
-  animation: gp-coin 4s ease-in-out infinite;
-}
-.gp-prize-text {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.1;
-}
-.gp-prize-text small {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  opacity: 0.8;
-}
-[lang="AR"] .gp-prize-text small {
-  letter-spacing: 0;
-}
-.gp-prize-text strong {
-  font-family: var(--font-display, inherit);
-  font-size: 34px;
-  font-weight: 900;
-  color: var(--brand-yellow, #f9ac26);
 }
 
 /* Info side */
@@ -426,7 +372,6 @@
     border-radius: 32px;
   }
   .gp-media {
-    min-height: 300px;
     border-radius: 24px;
   }
   .gp-info,
@@ -451,9 +396,6 @@
   .gp-start {
     width: 100%;
     justify-content: flex-start;
-  }
-  .gp-prize-text strong {
-    font-size: 28px;
   }
 }
 
@@ -935,6 +877,10 @@
   color: #fff;
   background: var(--try-c);
   box-shadow: 0 8px 16px -8px var(--try-c);
+}
+/* amber tier: dark text in dark mode like every other orange fill */
+.gp-tier.try-second .gp-tier-num {
+  color: var(--on-accent);
 }
 .gp-tier[class*="try-"] .gp-tier-text small {
   font-size: 12.5px;

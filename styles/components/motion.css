@@ -112,6 +112,16 @@ header {
   translate: 0 calc(-100% - 30px);
 }
 
+/* sticky side panels (filters, summaries, legal nav, details...) follow the
+   header: while it is tucked away they slide up by its height so no empty
+   gap is left above them. Each panel uses top: calc(<offset> + var(--sticky-shift)). */
+:root {
+  --sticky-shift: 0px;
+}
+.header-tucked:not(:has(header .routs-menu:hover)):not(:has(header .menu.active)) {
+  --sticky-shift: calc(-1 * (var(--header-h, 70px) + 10px));
+}
+
 /* ---------- 3D tilt ---------- */
 .is-tilting {
   transition:
@@ -223,6 +233,9 @@ header {
   .header-tucked header {
     translate: none !important;
   }
+  .header-tucked {
+    --sticky-shift: 0px !important;
+  }
 }
 
 /* ---------- "See All" buttons: reveal on top of their looping sunset glow ---------- */
@@ -262,6 +275,9 @@ header {
   }
   .header-tucked header:not(:has(.routs-menu:hover)):not(:has(.menu.active)) {
     translate: none;
+  }
+  .header-tucked:not(:has(header .routs-menu:hover)):not(:has(header .menu.active)) {
+    --sticky-shift: 0px;
   }
 
   /* progress bar runs along the bottom edge of the header */

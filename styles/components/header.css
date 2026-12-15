@@ -203,7 +203,7 @@ header .routs-menu .container > div:hover svg {
 }
 header .routs-menu .container > div .main-button,
 header .routs-menu .container > div .main-button:hover {
-  color: white;
+  color: var(--on-accent);
   font-weight: 700;
 }
 

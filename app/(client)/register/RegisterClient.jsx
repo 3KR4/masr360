@@ -23,6 +23,12 @@ import {
   UserRound,
   EyeOff,
   CircleAlert,
+  ArrowRight,
+  ArrowLeft,
+  Sparkles,
+  Gamepad2,
+  Award,
+  ShoppingBag,
 } from "lucide-react";
 import { IoIosArrowDown, IoMdClose } from "react-icons/io";
 import {
@@ -32,6 +38,27 @@ import {
   verefyOtp,
 } from "@/services/auth/auth.service";
 import Link from "next/link";
+
+// Governorate badges orbiting the mascot on the auth showcase panel
+const AUTH_BADGES = [
+  "cairo",
+  "giza",
+  "alexandria",
+  "luxor",
+  "aswan",
+  "port-said",
+];
+
+// Rough password strength (visual hint only; validation rules are unchanged)
+const passwordScore = (value = "") => {
+  if (!value) return 0;
+  let score = 0;
+  if (value.length >= 8) score++;
+  if (/[A-Z]/.test(value) && /[a-z]/.test(value)) score++;
+  if (/\d/.test(value)) score++;
+  if (/[^A-Za-z0-9]/.test(value)) score++;
+  return Math.max(1, Math.min(score, 4));
+};
 
 const STEPS = {
   ACCOUNT: 1,
@@ -214,9 +241,111 @@ function RegisterForm() {
       : auth.login,
   };
 
+  const sc = auth.showcase || {};
+  const isEntry = step === STEPS.ACCOUNT || step === STEPS.LOGIN;
+  const hasErrors = Object.keys(errors || {}).length > 0;
+  const mascot = hasErrors
+    ? "falcon-thinking"
+    : step === STEPS.LOGIN
+      ? "falcon"
+      : step === STEPS.ACCOUNT
+        ? "falcon-happy"
+        : "falcon-thinking";
+  const strength = passwordScore(password);
+  const strengthLabels = [
+    "",
+    sc.weak || "Weak",
+    sc.fair || "Fair",
+    sc.good || "Good",
+    sc.strong || "Strong",
+  ];
+  const switchTo = (target) => {
+    if (target === step) return;
+    setStep(target);
+    reset();
+  };
+
   return (
-    <div className="form-holder">
-      <form onSubmit={handleSubmit(onSubmit)}>
+    <div className="form-holder auth-page">
+      <div className="auth-bg" aria-hidden="true">
+        <span className="auth-blob auth-blob--1" />
+        <span className="auth-blob auth-blob--2" />
+        <span className="auth-blob auth-blob--3" />
+        <span className="auth-grid" />
+      </div>
+
+      <div className={`auth-shell step-${step}`}>
+        <aside className="auth-showcase">
+          <Link href="/" className="auth-back">
+            <ArrowLeft className="ltr-only" />
+            <ArrowRight className="rtl-only" />
+            {sc.backHome || "Back to home"}
+          </Link>
+
+          <div className="auth-stage" aria-hidden="true">
+            <span className="auth-sun" />
+            <span className="auth-rays" />
+            <div className="auth-orbit">
+              {AUTH_BADGES.map((b, i) => (
+                <span
+                  key={b}
+                  className="auth-orbit__item"
+                  style={{ "--i": i, "--n": AUTH_BADGES.length }}
+                >
+                  <Image
+                    src={`/brand/badges/${b}.webp`}
+                    width={96}
+                    height={96}
+                    alt=""
+                  />
+                </span>
+              ))}
+            </div>
+            <Image
+              key={mascot}
+              src={`/brand/mascot/${mascot}.webp`}
+              width={320}
+              height={320}
+              alt=""
+              className="auth-mascot"
+              priority
+            />
+          </div>
+
+          <div className="auth-copy" key={`copy-${step}`}>
+            <span className="auth-eyebrow">
+              <Sparkles />
+              {sc.eyebrow || "Egypt, gamified"}
+            </span>
+            <h2>
+              {step === STEPS.LOGIN
+                ? sc.loginTitle || "Welcome back, explorer"
+                : step === STEPS.ACCOUNT
+                  ? sc.registerTitle || "Your journey across Egypt starts here"
+                  : sc.verifyTitle || "One last step"}
+            </h2>
+            <p>
+              {sc.subtitle ||
+                "Play quests, collect governorate badges and unlock real experiences."}
+            </p>
+            <ul className="auth-perks">
+              <li>
+                <Gamepad2 />
+                {sc.perkQuests || "Quests & games"}
+              </li>
+              <li>
+                <Award />
+                {sc.perkBadges || "Governorate badges"}
+              </li>
+              <li>
+                <ShoppingBag />
+                {sc.perkShop || "Local crafts & experiences"}
+              </li>
+            </ul>
+          </div>
+        </aside>
+
+      <form onSubmit={handleSubmit(onSubmit)} className="auth-card">
         {[STEPS.EMAIL_VERIFY, STEPS.FORGET_PASS_VERIFY].includes(step) && (
           <MdMarkEmailUnread className="big-ico" />
         )}
@@ -233,9 +362,37 @@ function RegisterForm() {
         )}
         <div className="top">
           <h1>{titles[step]}</h1>
-          <p>{descriptions[step]}</p>
+          {descriptions[step] ? <p>{descriptions[step]}</p> : null}
         </div>
 
+        {isEntry && (
+          <div
+            className={`auth-tabs ${step === STEPS.LOGIN ? "is-login" : "is-register"}`}
+            role="tablist"
+          >
+            <span className="auth-tabs__pill" aria-hidden="true" />
+            <button
+              type="button"
+              role="tab"
+              aria-selected={step === STEPS.LOGIN}
+              className={step === STEPS.LOGIN ? "active" : ""}
+              onClick={() => switchTo(STEPS.LOGIN)}
+            >
+              {auth.login}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={step === STEPS.ACCOUNT}
+              className={step === STEPS.ACCOUNT ? "active" : ""}
+              onClick={() => switchTo(STEPS.ACCOUNT)}
+            >
+              {auth.createAccountBtn}
+            </button>
+          </div>
+        )}
+
+        <div className="auth-fields" key={`fields-${step}`}>
         {step === STEPS.LOGIN && (
           <>
             <div className="box forInput">
@@ -504,6 +661,22 @@ function RegisterForm() {
                   </span>
                 )}
               </div>
+              {password ? (
+                <div
+                  className={`auth-strength s-${strength}`}
+                  aria-live="polite"
+                >
+                  <span className="auth-strength__bars">
+                    <i />
+                    <i />
+                    <i />
+                    <i />
+                  </span>
+                  <span className="auth-strength__label">
+                    {strengthLabels[strength]}
+                  </span>
+                </div>
+              ) : null}
             </div>
 
             <div className="box forInput">
@@ -627,8 +800,22 @@ function RegisterForm() {
           <OtpInputs length={OTP_LENGTH} value={otp} onChange={setOtp} />
         )}
 
-        <button type="submit" className="main-button" disabled={loading}>
-          {loading ? <span className="loader"></span> : buttonLabels[step]}
+        </div>
+
+        <button
+          type="submit"
+          className="main-button auth-submit"
+          disabled={loading}
+        >
+          {loading ? (
+            <span className="loader"></span>
+          ) : (
+            <>
+              <span>{buttonLabels[step]}</span>
+              <ArrowRight className="auth-submit__arrow ltr-only" />
+              <ArrowLeft className="auth-submit__arrow rtl-only" />
+            </>
+          )}
         </button>
 
         {(step === STEPS.ACCOUNT || step === STEPS.LOGIN) && (
@@ -678,6 +865,7 @@ function RegisterForm() {
           </div>
         )}
       </form>
+      </div>
     </div>
   );
 }

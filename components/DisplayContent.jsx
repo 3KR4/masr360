@@ -128,7 +128,14 @@ const getSortOptions = (locale, type) => {
 const getLimitOptions = () =>
   LIMIT_OPTIONS.map((n) => ({ id: n, name: String(n) }));
 
-export default function DisplayContent({ type, isSharedData = false, shared }) {
+export default function DisplayContent({
+  type,
+  isSharedData = false,
+  shared,
+  // Hide sorting / limit / "Selected Filters" and keep only the grid/list
+  // toggle (full width). Used when there are only a few items to show.
+  compactToolbar = false,
+}) {
   const { screenSize, locale } = useContext(mainContext);
   const t = useTranslate();
   const router = useRouter();
@@ -342,7 +349,7 @@ export default function DisplayContent({ type, isSharedData = false, shared }) {
 
       <div className="holder">
         {(isProduct || isPlace || isNight || isEvent) && (
-          <div className="sort-bar">
+          <div className={`sort-bar${compactToolbar ? " sort-bar--compact" : ""}`}>
             <div className="sort-bar-left">
               <div className="view-toggle">
                 <button
@@ -361,6 +368,7 @@ export default function DisplayContent({ type, isSharedData = false, shared }) {
                 </button>
               </div>
             </div>
+            {!compactToolbar && (
             <div className="sort-bar-right">
               <SelectOptions
                 className="marketplace-sort-select marketplace-limit-select"
@@ -380,10 +388,11 @@ export default function DisplayContent({ type, isSharedData = false, shared }) {
                 valuePrefix="Sort by: "
               />
             </div>
+            )}
           </div>
         )}
 
-        {type !== "gov" && (screenSize !== "large" || hasActiveFilters) && (
+        {type !== "gov" && !compactToolbar && (screenSize !== "large" || hasActiveFilters) && (
           <div className="selected-filters">
             <strong
               onClick={() => screenSize !== "large" && setOpenFilters(true)}
