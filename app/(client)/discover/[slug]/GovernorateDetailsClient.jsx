@@ -1,5 +1,5 @@
 "use client";
-import Image from "next/image";
+import Image from "@/components/ui/AppImage";
 import Link from "next/link";
 import "@/styles/pages/discover.css";
 import DisplayContent from "@/components/DisplayContent";
@@ -176,7 +176,7 @@ export default function GovernorateDetailsClient({ slug: propSlug }) {
             <>
               <Image
                 src={governorate?.image || "/images/dashboard-product-placeholder.svg"}
-                fill
+                fill sizes="100vw"
                 alt={govName}
               />
               <div className="details column">

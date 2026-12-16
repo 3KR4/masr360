@@ -2,7 +2,7 @@
 import "@/styles/components/header.css";
 import React, { useState, useEffect, useContext, useRef } from "react";
 import { createPortal } from "react-dom";
-import Image from "next/image";
+import Image from "@/components/ui/AppImage";
 import BrandLogo from "@/components/brand/BrandLogo";
 import Link from "next/link";
 import * as MdIcons from "react-icons/md";
@@ -34,7 +34,7 @@ function Header() {
   const { toggleLocale, toggleTheme, screenSize, locale, theme } =
     useContext(mainContext);
   const t = useTranslate();
-  const { user, logout, loading: authLoading } = useAuth();
+  const { user, logout, loading: authLoading, ready: authReady } = useAuth();
   const router = useRouter();
   const { carts } = useCart();
 
@@ -619,7 +619,9 @@ function Header() {
       onMouseLeave={() => {
         setActiveNav(null);
       }}
-      className="backdrop-blur"
+      // account buttons stay invisible until the saved session is read, so a
+      // signed-in visitor never sees "Sign up" flash in the server HTML
+      className={`backdrop-blur ${authReady ? "" : "auth-pending"}`}
     >
       <div className="container">
         <Link href="/" className="logo">

@@ -377,11 +377,17 @@ a {
 
 .discover:not(:has(.hero-image-holder)),
 body > .about,
+main:where(#main-content) > .about,
 body > .cart,
+main:where(#main-content) > .cart,
 body > .booking,
+main:where(#main-content) > .booking,
 body > .orders,
+main:where(#main-content) > .orders,
 body > .favorites,
+main:where(#main-content) > .favorites,
 body > .support,
+main:where(#main-content) > .support,
 .single-page.for-product,
 .legal-page-container {
   padding-top: 85px;

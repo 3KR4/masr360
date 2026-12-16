@@ -1,6 +1,6 @@
 "use client";
 import React, { useCallback, useContext, useEffect, useRef, useState } from "react";
-import Image from "next/image";
+import Image from "@/components/ui/AppImage";
 import {
   FaArrowRight,
   FaArrowLeft,
@@ -777,7 +777,7 @@ export default function GameComingSoon() {
               </div>
               <button className="slab" ref={doorRef} onClick={knock} aria-label={c.doorLabel}>
                 <span className="seal" aria-hidden="true">
-                  <Image src="/eye of hours.png" alt="" width={160} height={96} />
+                  <Image src="/eye of hours.webp" alt="" width={160} height={96} />
                 </span>
                 <span className="glyphrow" aria-hidden="true">
                   𓋹𓆣𓋹
@@ -884,7 +884,7 @@ export default function GameComingSoon() {
             <button className="close" onClick={closeModal} aria-label={c.later}>
               <FaXmark />
             </button>
-            <Image className="eye" src="/eye of hours.png" alt="" width={220} height={132} />
+            <Image className="eye" src="/eye of hours.webp" alt="" width={220} height={132} />
             <div className="top-tag">
               <hr />
               <span>{modal === "all" ? c.modalPreAll : c.modalPre}</span>

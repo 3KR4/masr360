@@ -100,18 +100,26 @@ export default function MotionFX() {
     tagRef.current = tag;
     tag();
 
-    // content from the API arrives later — tag it as it lands
-    let raf = 0;
+    // content from the API arrives later — tag it as it lands, in idle time
+    // so it never competes with scrolling or an animation frame
+    const idle = window.requestIdleCallback
+      ? (fn) => window.requestIdleCallback(fn, { timeout: 250 })
+      : (fn) => window.setTimeout(fn, 60);
+    const cancelIdle = window.cancelIdleCallback || window.clearTimeout;
+    let pending = 0;
     const mo = new MutationObserver(() => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(tag);
+      if (pending) return;
+      pending = idle(() => {
+        pending = 0;
+        tag();
+      });
     });
     mo.observe(document.body, { childList: true, subtree: true });
 
     return () => {
       mo.disconnect();
       io.disconnect();
-      cancelAnimationFrame(raf);
+      if (pending) cancelIdle(pending);
       root.classList.remove("fx-ready");
     };
   }, []);
@@ -134,8 +142,9 @@ export default function MotionFX() {
       const max = root.scrollHeight - window.innerHeight;
       const p = max > 0 ? Math.min(1, y / max) : 0;
       if (barRef.current) barRef.current.style.transform = `scaleX(${p})`;
-      // shared with the scroll-to-top ring in the footer
-      root.style.setProperty("--scroll-p", p.toFixed(4));
+      // (no CSS variable on <html> here: changing one every scroll frame made
+      // the browser recalculate styles for the whole page — the footer ring
+      // updates itself)
       root.classList.toggle("is-scrolled", y > 40);
       // hide only on a real downward scroll, well past the hero
       if (Math.abs(y - lastY) > 6) {
@@ -176,13 +185,23 @@ export default function MotionFX() {
   useEffect(() => {
     if (reducedMotion() || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     let active = null;
+    let frame = 0;
+    let lastEvent = null;
 
     const reset = (el) => {
       if (!el) return;
       el.style.transform = "";
       el.classList.remove("is-tilting");
     };
+    // at most once per frame (pointermove can fire far more often)
     const onMove = (e) => {
+      lastEvent = e;
+      if (!frame) frame = requestAnimationFrame(applyTilt);
+    };
+    const applyTilt = () => {
+      frame = 0;
+      const e = lastEvent;
+      if (!e) return;
       const el = e.target.closest?.(TILT_SELECTOR);
       if (el !== active) {
         reset(active);
@@ -196,6 +215,9 @@ export default function MotionFX() {
       el.style.transform = `perspective(900px) rotateX(${(-py * 9).toFixed(2)}deg) rotateY(${(px * 11).toFixed(2)}deg) translateY(-6px)`;
     };
     const onLeave = () => {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      lastEvent = null;
       reset(active);
       active = null;
     };

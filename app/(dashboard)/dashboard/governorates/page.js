@@ -2,7 +2,7 @@
 import React, { useCallback, useContext, useState, useEffect } from "react";
 import Rating from "@mui/material/Rating";
 import Pagination from "@/components/settings/Pagination";
-import Image from "next/image";
+import Image from "@/components/ui/AppImage";
 import "@/styles/pages/cart.css";
 import "@/styles/pages/tables.css";
 import { FaTrashAlt, FaEye } from "react-icons/fa";
@@ -119,7 +119,7 @@ export default function Governorates() {
                       <Image
                         src={imageUrl || DASHBOARD_LIST_IMAGE_PLACEHOLDER}
                         alt={govName || "Governorate image"}
-                        fill
+                        fill sizes="120px"
                         className="product-image"
                       />
                     </Link>

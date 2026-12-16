@@ -1,6 +1,6 @@
 "use client";
 import React, { useContext, useRef, useEffect, useState } from "react";
-import Image from "next/image";
+import Image from "@/components/ui/AppImage";
 import Link from "next/link";
 import { FaArrowRight, FaArrowLeft } from "react-icons/fa6";
 import { mainContext } from "@/Contexts/mainContext";
@@ -77,38 +77,38 @@ const FALLBACK_CATEGORIES = [
 
 const CATEGORY_IMAGES_MAP = {
   // By ID
-  "6984eec0888f9d5d903f3a5a": "/categories/Religious.jpg",
-  "6984eec0888f9d5d903f3a56": "/categories/Ancient Egypt.jpg",
+  "6984eec0888f9d5d903f3a5a": "/categories/Religious.webp",
+  "6984eec0888f9d5d903f3a56": "/categories/Ancient Egypt.webp",
   "6984eec0888f9d5d903f3a57": "/categories/beaches.jpg",
-  "6984eec0888f9d5d903f3a5d": "/categories/Shopping.jpg",
-  "6a7f5fe9869e39f77392685e": "/categories/Nature.jpg",
-  "6a7f67ae869e39f773926ab3": "/categories/Museums.jpg",
+  "6984eec0888f9d5d903f3a5d": "/categories/Shopping.webp",
+  "6a7f5fe9869e39f77392685e": "/categories/Nature.webp",
+  "6a7f67ae869e39f773926ab3": "/categories/Museums.webp",
 
   // By Name (English lowercase)
-  "religious": "/categories/Religious.jpg",
-  "ancient egypt": "/categories/Ancient Egypt.jpg",
+  "religious": "/categories/Religious.webp",
+  "ancient egypt": "/categories/Ancient Egypt.webp",
   "beaches": "/categories/beaches.jpg",
   "beach": "/categories/beaches.jpg",
-  "shopping": "/categories/Shopping.jpg",
-  "nature": "/categories/Nature.jpg",
-  "art & culture": "/categories/Museums.jpg",
-  "art and culture": "/categories/Museums.jpg",
-  "museums": "/categories/Museums.jpg",
+  "shopping": "/categories/Shopping.webp",
+  "nature": "/categories/Nature.webp",
+  "art & culture": "/categories/Museums.webp",
+  "art and culture": "/categories/Museums.webp",
+  "museums": "/categories/Museums.webp",
 
   // By Arabic Name
-  "سياحة دينية": "/categories/Religious.jpg",
-  "مصر القديمة": "/categories/Ancient Egypt.jpg",
+  "سياحة دينية": "/categories/Religious.webp",
+  "مصر القديمة": "/categories/Ancient Egypt.webp",
   "الشواطئ": "/categories/beaches.jpg",
   "شواطئ": "/categories/beaches.jpg",
-  "التسوق": "/categories/Shopping.jpg",
-  "تسوق": "/categories/Shopping.jpg",
-  "طبيعة": "/categories/Nature.jpg",
-  "الفنون والثقافة": "/categories/Museums.jpg",
-  "فنون وثقافة": "/categories/Museums.jpg",
+  "التسوق": "/categories/Shopping.webp",
+  "تسوق": "/categories/Shopping.webp",
+  "طبيعة": "/categories/Nature.webp",
+  "الفنون والثقافة": "/categories/Museums.webp",
+  "فنون وثقافة": "/categories/Museums.webp",
 };
 
 const getCategoryImage = (cat) => {
-  if (!cat) return "/categories/Nature.jpg";
+  if (!cat) return "/categories/Nature.webp";
   const id = cat._id || cat.id;
   if (id && CATEGORY_IMAGES_MAP[id]) return CATEGORY_IMAGES_MAP[id];
 
@@ -123,15 +123,15 @@ const getCategoryImage = (cat) => {
 
   // Fallback checks by partial keyword
   if (enName.includes("beach")) return "/categories/beaches.jpg";
-  if (enName.includes("egypt")) return "/categories/Ancient Egypt.jpg";
-  if (enName.includes("relig")) return "/categories/Religious.jpg";
-  if (enName.includes("shop")) return "/categories/Shopping.jpg";
-  if (enName.includes("nature")) return "/categories/Nature.jpg";
+  if (enName.includes("egypt")) return "/categories/Ancient Egypt.webp";
+  if (enName.includes("relig")) return "/categories/Religious.webp";
+  if (enName.includes("shop")) return "/categories/Shopping.webp";
+  if (enName.includes("nature")) return "/categories/Nature.webp";
   if (enName.includes("art") || enName.includes("culture") || enName.includes("museum")) {
-    return "/categories/Museums.jpg";
+    return "/categories/Museums.webp";
   }
 
-  return "/categories/Nature.jpg";
+  return "/categories/Nature.webp";
 };
 
 function Categories() {
@@ -271,20 +271,19 @@ function Categories() {
         })}
       </Swiper>
 
-      <ul className="swiper-pagination custom-pagination backhome" role="tablist">
+      <div className="swiper-pagination custom-pagination backhome" role="tablist">
         {items.map((cat, i) => (
-          <li key={cat._id || cat.id || i}>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={active === i}
-              aria-label={getCategoryName(cat)}
-              className={`swiper-pagination-bullet ${active === i ? "swiper-pagination-bullet-active" : ""}`}
-              onClick={() => goTo(i)}
-            />
-          </li>
+          <button
+            key={cat._id || cat.id || i}
+            type="button"
+            role="tab"
+            aria-selected={active === i}
+            aria-label={getCategoryName(cat)}
+            className={`swiper-pagination-bullet ${active === i ? "swiper-pagination-bullet-active" : ""}`}
+            onClick={() => goTo(i)}
+          />
         ))}
-      </ul>
+      </div>
     </div>
   );
 }

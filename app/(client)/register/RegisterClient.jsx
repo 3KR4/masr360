@@ -1,7 +1,7 @@
 "use client";
 
 import "@/styles/forms.css";
-import Image from "next/image";
+import Image from "@/components/ui/AppImage";
 import BrandLogo from "@/components/brand/BrandLogo";
 import countryList from "react-select-country-list";
 import React, { useState, useEffect, useMemo, Suspense } from "react";

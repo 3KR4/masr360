@@ -2,7 +2,7 @@
 import { useEffect, useState, useContext, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
 import "@/styles/pages/singel-details.css";
-import Image from "next/image";
+import Image from "@/components/ui/AppImage";
 import Link from "next/link";
 import { IoCloseCircleSharp } from "react-icons/io5";
 import { FaCircleCheck } from "react-icons/fa6";
@@ -13,7 +13,7 @@ import {
   IoHeart,
 } from "react-icons/io5";
 import Navigations from "@/components/Navigations";
-import Rating from "@mui/material/Rating";
+import StarRating from "@/components/ui/StarRating";
 import DisplayPrice from "@/components/DisplayPrice";
 import ReviewSection from "@/components/reviews/ReviewSection";
 import useTranslate from "@/Contexts/useTranslation";
@@ -154,7 +154,7 @@ export default function MarketplaceDetailsClient({ slug: propSlug }) {
       <div className="holder big-holder">
         <div className="images-holder">
           {product.images?.[0] && (
-            <Image src={product.images[currentImg]} alt={productName} fill />
+            <Image src={product.images[currentImg]} alt={productName} fill sizes="(max-width: 900px) 100vw, 50vw" />
           )}
           <div className="imgs">
             {product.images?.map((x, index) => (
@@ -162,7 +162,7 @@ export default function MarketplaceDetailsClient({ slug: propSlug }) {
                 <Image
                   src={x}
                   alt={productName}
-                  fill
+                  fill sizes="120px"
                   className={`${index === currentImg ? "active" : ""}`}
                   onClick={() => setCurrentImg(index)}
                 />
@@ -188,13 +188,7 @@ export default function MarketplaceDetailsClient({ slug: propSlug }) {
           <p className="description">{productDesc}</p>
           {product.rate > 0 && (
             <div className="reviews">
-              <Rating
-                name="read-only"
-                value={product.rate}
-                precision={0.1}
-                readOnly
-                sx={{ color: "var(--main-color)", fontSize: "18px" }}
-              />
+              <StarRating value={product.rate} size={18} />
               <span className="count">
                 {product.reviewsCount} {t.mainCard.reviews}
               </span>

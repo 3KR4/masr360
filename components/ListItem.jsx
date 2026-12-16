@@ -1,11 +1,11 @@
 "use client";
 import React, { useState, useContext, useEffect } from "react";
-import Image from "next/image";
+import Image from "@/components/ui/AppImage";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation, Pagination } from "swiper/modules";
-import Rating from "@mui/material/Rating";
+import StarRating from "@/components/ui/StarRating";
 import DisplayPrice from "@/components/DisplayPrice";
 import { FaLocationDot, FaEye } from "react-icons/fa6";
 import { IoCartOutline, IoHeartOutline, IoCartSharp, IoHeart } from "react-icons/io5";
@@ -134,14 +134,14 @@ export default function ListItem({ item, type }) {
             {images.map((img, index) => (
               <SwiperSlide key={index}>
                 <div className="swiper-image-wrapper">
-                  <Image src={img} alt={itemName} fill className="swiper-image" />
+                  <Image src={img} alt={itemName} fill sizes="(max-width: 600px) 92vw, (max-width: 1100px) 46vw, 30vw" className="swiper-image" />
                 </div>
               </SwiperSlide>
             ))}
           </Swiper>
         ) : (
           <div className="single-image-wrapper">
-            <Image src={images[0]} alt={itemName} fill />
+            <Image src={images[0]} alt={itemName} fill sizes="(max-width: 600px) 92vw, (max-width: 1100px) 46vw, 30vw" />
           </div>
         )}
       </div>
@@ -170,13 +170,7 @@ export default function ListItem({ item, type }) {
 
         {(isProduct || isNight) && item?.rate > 0 && (
           <div className="list-item-rating">
-            <Rating
-              name="read-only"
-              value={item?.rate}
-              precision={0.1}
-              readOnly
-              sx={{ color: "var(--main-color)", fontSize: "16px" }}
-            />
+            <StarRating value={item?.rate} size={16} />
             <span className="count">
               ({item?.reviewsCount || 0}) {t.mainCard.reviews}
             </span>

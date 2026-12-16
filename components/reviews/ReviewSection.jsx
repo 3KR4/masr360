@@ -1,6 +1,7 @@
 "use client";
 import React, { useContext, useMemo, useState, useCallback, useEffect } from "react";
 import Rating from "@mui/material/Rating";
+import StarRating from "@/components/ui/StarRating";
 import "@/styles/components/reviews.css";
 import { FaStar } from "react-icons/fa";
 import { MdEdit } from "react-icons/md";
@@ -145,13 +146,7 @@ export default function ReviewSection({ productId, onReviewAdded }) {
                 <div className="overview">
                   <h3>{t.sideNav.overview}</h3>
                   <div className="hold">
-                    <Rating
-                      name="read-only"
-                      value={overview.finalRate}
-                      precision={0.1}
-                      readOnly
-                      sx={{ color: "var(--main-color)", fontSize: "20px" }}
-                    />
+                    <StarRating value={overview.finalRate} size={20} />
                     <span className="count">
                       {overview.finalRate}{" "}
                       {locale === "EN"

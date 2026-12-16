@@ -1,5 +1,5 @@
 "use client";
-import Image from "next/image";
+import Image from "@/components/ui/AppImage";
 import React from "react";
 import "@/styles/pages/tables.css";
 import { useContext } from "react";
@@ -84,7 +84,7 @@ export default function BookingClient() {
                           <Image
                             src={place.images[0]}
                             alt={place.name}
-                            fill
+                            fill sizes="120px"
                             className="product-image"
                           />
                         </Link>

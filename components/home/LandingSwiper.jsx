@@ -2,7 +2,7 @@
 import React, { useContext, useState, useEffect, useRef, useMemo } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay, EffectFade } from "swiper/modules";
-import Image from "next/image";
+import Image from "@/components/ui/AppImage";
 import Link from "next/link";
 import { slides as fallbackSlides } from "@/data";
 import { mainContext } from "@/Contexts/mainContext";
@@ -83,13 +83,13 @@ function resolveSlide(slide, locale = "EN") {
     (typeof slide?.img === "object" && slide?.img?.url) ||
     (typeof slide?.image === "string" && slide.image) ||
     (typeof slide?.img === "string" && slide.img) ||
-    "/Slides/slide-001.jpg";
+    "/Slides/slide-001.webp";
 
   const link =
     (typeof slide?.link === "string" && slide.link.trim()) || "/discover";
 
   return {
-    id: slide?._id || slide?.id || Math.random(),
+    id: slide?._id || slide?.id || imageUrl,
     title,
     smallTitle,
     desc,
@@ -98,14 +98,17 @@ function resolveSlide(slide, locale = "EN") {
   };
 }
 
-function LandingSwiper() {
+function LandingSwiper({ initialSlides = null }) {
   const { locale } = useContext(mainContext);
   const landingRef = useRef(null);
   const [overlayHeight, setOverlayHeight] = useState(0);
-  const [slidesData, setSlidesData] = useState([]);
-  const [loading, setLoading] = useState(true);
+  // Server-fetched slides (app/(client)/page.js) render straight away; the
+  // browser only fetches them itself when the server couldn't.
+  const [slidesData, setSlidesData] = useState(initialSlides || []);
+  const [loading, setLoading] = useState(!initialSlides);
 
   useEffect(() => {
+    if (initialSlides) return undefined;
     let isMounted = true;
 
     const fetchSlides = async () => {
@@ -137,7 +140,7 @@ function LandingSwiper() {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [initialSlides]);
 
   useEffect(() => {
     const el = landingRef.current;
@@ -201,6 +204,7 @@ function LandingSwiper() {
                 fill
                 alt={slide.title || "Slide"}
                 priority={index === 0}
+                sizes="100vw"
               />
               <div className="slide-content">
                 {slide.smallTitle ? <span>{slide.smallTitle}</span> : null}

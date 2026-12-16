@@ -29,7 +29,7 @@ import {
   FaHourglassEnd,
   FaRotateRight,
 } from "react-icons/fa6";
-import Image from "next/image";
+import Image from "@/components/ui/AppImage";
 import Link from "next/link";
 import DisplayPrice from "@/components/DisplayPrice";
 import QuestRoadmap from "@/components/games/QuestRoadmap";
@@ -299,7 +299,7 @@ export default function GamePreviewClient({ slug: propSlug }) {
         <section className="gp-hero">
           <div className="gp-media">
             <Image
-              src={game.image || game.placeImgs?.[0] || "/governorates/cairo.jpg"}
+              src={game.image || game.placeImgs?.[0] || "/governorates/cairo.webp"}
               alt={game.title || "Game"}
               fill
               priority

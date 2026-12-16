@@ -1,16 +1,16 @@
 "use client";
 import "@/styles/components/quests-hero.css";
 import React from "react";
-import Image from "next/image";
+import Image from "@/components/ui/AppImage";
 import Link from "next/link";
 import { FaCoins, FaTrophy, FaCompass, FaCamera, FaBolt } from "react-icons/fa6";
 import useTranslate from "@/Contexts/useTranslation";
 import { useAuth } from "@/Contexts/AuthContext";
 
 const ARTIFACTS = [
-  { src: "/ankh.png", className: "qh-artifact ankh" },
-  { src: "/khonfsa.png", className: "qh-artifact scarab" },
-  { src: encodeURI("/eye of hours.png"), className: "qh-artifact eye" },
+  { src: "/ankh.webp", className: "qh-artifact ankh" },
+  { src: "/khonfsa.webp", className: "qh-artifact scarab" },
+  { src: encodeURI("/eye of hours.webp"), className: "qh-artifact eye" },
 ];
 
 const formatCredits = (value) => {

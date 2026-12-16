@@ -1,8 +1,17 @@
 "use client";
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import { getAll as getCategories } from "@/services/categories/categories.service";
 import { getAll as getGovernorates } from "@/services/govenorates/govenorates.service";
+import {
+  LOCALE_COOKIE,
+  THEME_COOKIE,
+  SCREEN_COOKIE,
+  normalizeLocale,
+  normalizeTheme,
+  screenSizeFromWidth,
+  writePreferenceCookie,
+} from "@/utils/preferences";
 
 export const mainContext = createContext();
 
@@ -13,57 +22,45 @@ const EMPTY_CATEGORIES = {
   product: [],
 };
 
-export const MainProvider = ({ children }) => {
+const subscribeToResize = (callback) => {
+  window.addEventListener("resize", callback);
+  return () => window.removeEventListener("resize", callback);
+};
+const measureScreenSize = () => screenSizeFromWidth(window.innerWidth);
+
+/**
+ * initialLocale / initialTheme / initialScreenSize come from the request
+ * (app layouts → utils/preferences), so the server renders the page exactly
+ * as this provider's first render in the browser: no empty first page, no
+ * hydration mismatch.
+ */
+export const MainProvider = ({
+  children,
+  initialLocale = "EN",
+  initialTheme = "light",
+  initialScreenSize = "large",
+}) => {
   const pathname = usePathname();
-  const [screenSize, setScreenSize] = useState(null);
-  const [isReady, setIsReady] = useState(false);
 
-  // Default locale is "EN" unless user explicitly chose otherwise
-  const [locale, setLocaleState] = useState(() => {
-    if (typeof window !== "undefined") {
-      const isChosen = localStorage.getItem("locale_chosen") === "true";
-      if (isChosen) {
-        return localStorage.getItem("locale") || "EN";
-      }
-      return localStorage.getItem("locale") || "EN";
-    }
-    return "EN";
-  });
+  // "small" | "med" | "large". While hydrating, the server's value; then the
+  // real width (and on every resize).
+  const screenSize = useSyncExternalStore(
+    subscribeToResize,
+    measureScreenSize,
+    () => initialScreenSize,
+  );
 
-  // Default theme is "light" unless user explicitly chose otherwise
-  const [theme, setThemeState] = useState(() => {
-    if (typeof window !== "undefined") {
-      const isChosen = localStorage.getItem("theme_chosen") === "true";
-      if (isChosen) {
-        return localStorage.getItem("theme") || "light";
-      }
-      return "light";
-    }
-    return "light";
-  });
+  const [locale, setLocaleState] = useState(() => normalizeLocale(initialLocale));
+  const [theme, setThemeState] = useState(() => normalizeTheme(initialTheme));
 
   const [referenceDataLoading, setReferenceDataLoading] = useState(true);
   const [governorates, setGovernorates] = useState([]);
   const [categoriesByType, setCategoriesByType] = useState(EMPTY_CATEGORIES);
 
+  // remember the measured size, so the next page is rendered for it
   useEffect(() => {
-    function getScreenSize() {
-      const width = window.innerWidth;
-      if (width < 768) return "small";
-      if (width < 992) return "med";
-      return "large";
-    }
-
-    setScreenSize(getScreenSize());
-    setIsReady(true);
-
-    const handleResize = () => {
-      setScreenSize(getScreenSize());
-    };
-
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
+    writePreferenceCookie(SCREEN_COOKIE, screenSize);
+  }, [screenSize]);
 
   // Update HTML attributes when locale changes
   useEffect(() => {
@@ -86,6 +83,7 @@ export const MainProvider = ({ children }) => {
       if (typeof window !== "undefined") {
         localStorage.setItem("locale", val);
         localStorage.setItem("locale_chosen", "true");
+        writePreferenceCookie(LOCALE_COOKIE, val);
       }
       return val;
     });
@@ -97,6 +95,7 @@ export const MainProvider = ({ children }) => {
       if (typeof window !== "undefined") {
         localStorage.setItem("theme", val);
         localStorage.setItem("theme_chosen", "true");
+        writePreferenceCookie(THEME_COOKIE, val);
       }
       return val;
     });
@@ -195,10 +194,6 @@ export const MainProvider = ({ children }) => {
       setReferenceDataLoading(false);
     }
   };
-
-  if (!isReady) {
-    return null;
-  }
 
   return (
     <mainContext.Provider

@@ -1,5 +1,5 @@
 "use client";
-import Image from "next/image";
+import Image from "@/components/ui/AppImage";
 import React, {
   useState,
   useContext,
@@ -425,7 +425,7 @@ function Cart() {
                   <Image
                     src={item.images[0]}
                     alt={item.name}
-                    fill
+                    fill sizes="120px"
                     className="product-image"
                   />
                 </Link>

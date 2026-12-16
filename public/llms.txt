@@ -1,0 +1,21 @@
+# M360 (Masr360)
+
+> M360 is a bilingual (English / Arabic) platform for discovering Egypt: its 27 governorates, historic and natural places, night experiences, events, a marketplace of local Egyptian products, and location-based quest games that reward travellers with credits.
+
+## Explore
+- [Home](https://www.m360travel.com/): overview of everything on M360
+- [Discover governorates](https://www.m360travel.com/discover): all 27 Egyptian governorates, each with its places, nights and events
+- [Places](https://www.m360travel.com/places): museums, ancient sites, nature and landmarks, with visitor tickets
+- [Nights](https://www.m360travel.com/nights): evening experiences such as desert safaris and Nile nights
+- [Events](https://www.m360travel.com/events): upcoming cultural events
+- [Marketplace](https://www.m360travel.com/marketplace): authentic Egyptian products
+- [Games](https://www.m360travel.com/games): on-site quest games: answer questions and submit verified photos at real locations to earn credits
+
+## About
+- [About M360](https://www.m360travel.com/about)
+- [Support](https://www.m360travel.com/support)
+- [Privacy policy](https://www.m360travel.com/privacy)
+- [Terms of use](https://www.m360travel.com/terms)
+
+## Optional
+- [Sitemap](https://www.m360travel.com/sitemap.xml)

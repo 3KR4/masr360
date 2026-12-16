@@ -173,7 +173,7 @@ const legacyNavLinks = [
 ];
 export const slides = [
   {
-    image: "/Slides/slide-003.jpg",
+    image: "/Slides/slide-003.webp",
     small: {
       EN: "Discover Egypt",
       AR: "اكتشف مصر",
@@ -193,7 +193,7 @@ export const slides = [
     link: "/discover",
   },
   {
-    image: "/Slides/slide-005.jpg",
+    image: "/Slides/slide-005.webp",
     small: {
       EN: "Play • Explore • Win",
       AR: "العب • استكشف • اكسب",
@@ -213,7 +213,7 @@ export const slides = [
     link: "/nights",
   },
   {
-    image: "/Slides/slide-001.jpg",
+    image: "/Slides/slide-001.webp",
     small: {
       EN: "Explore Egypt Differently",
       AR: "اكتشف مصر بشكل مختلف",
@@ -238,7 +238,7 @@ export const categories = [
     id: 1,
     name: "Ancient Egypt",
     count: 48,
-    image: "/categories/Ancient Egypt.jpg",
+    image: "/categories/Ancient Egypt.webp",
   },
   {
     id: 2,
@@ -274,7 +274,7 @@ export const categories = [
     id: 7,
     name: "Museums",
     count: 18,
-    image: "/categories/Museums.jpg",
+    image: "/categories/Museums.webp",
   },
   {
     id: 8,
@@ -286,7 +286,7 @@ export const categories = [
     id: 9,
     name: "Shopping",
     count: 30,
-    image: "/categories/Shopping.jpg",
+    image: "/categories/Shopping.webp",
   },
 ];
 export const governoratesEn = [
@@ -294,7 +294,7 @@ export const governoratesEn = [
     id: 1,
     name: "Cairo",
     count: 120,
-    image: "/governorates/cairo.jpg",
+    image: "/governorates/cairo.webp",
     description:
       "Egypt's bustling capital, home to historic mosques, Coptic churches, and the Egyptian Museum. A vibrant metropolis where ancient and modern coexist.",
   },
@@ -318,7 +318,7 @@ export const governoratesEn = [
     id: 4,
     name: "Luxor",
     count: 110,
-    image: "/governorates/Luxor.png",
+    image: "/governorates/Luxor.webp",
     description:
       "The world's greatest open-air museum with Karnak Temple, Valley of the Kings, and Luxor Temple. Ancient Thebes at its finest.",
   },
@@ -326,7 +326,7 @@ export const governoratesEn = [
     id: 5,
     name: "Aswan",
     count: 75,
-    image: "/governorates/aswan.jpg",
+    image: "/governorates/aswan.webp",
     description:
       "Nubian cultural heart with Philae Temple, High Dam, and Elephantine Island. Known for beautiful Nile scenery and granite quarries.",
   },
@@ -334,7 +334,7 @@ export const governoratesEn = [
     id: 6,
     name: "Red Sea",
     count: 90,
-    image: "/governorates/redsea.jpeg",
+    image: "/governorates/redsea.webp",
     description:
       "Diving paradise with Hurghada, Marsa Alam, and Giftun Islands. Crystal-clear waters, coral reefs, and desert mountains.",
   },
@@ -342,7 +342,7 @@ export const governoratesEn = [
     id: 7,
     name: "South Sinai",
     count: 65,
-    image: "/governorates/south-sinai.jpg",
+    image: "/governorates/south-sinai.webp",
     description:
       "Features Saint Catherine's Monastery, Mount Sinai, and coastal resorts like Sharm El Sheikh and Dahab.",
   },
@@ -350,7 +350,7 @@ export const governoratesEn = [
     id: 8,
     name: "North Sinai",
     count: 45,
-    image: "/governorates/North_Sinai.jpg",
+    image: "/governorates/North_Sinai.webp",
     description:
       "Mediterranean coastline with Al-Arish city, agricultural lands, and strategic importance connecting Egypt to Asia.",
   },
@@ -358,7 +358,7 @@ export const governoratesEn = [
     id: 9,
     name: "Port Said",
     count: 50,
-    image: "/governorates/port-said.png",
+    image: "/governorates/port-said.webp",
     description:
       "Important Suez Canal port city with unique architecture, maritime history, and free zone commercial activity.",
   },
@@ -366,7 +366,7 @@ export const governoratesEn = [
     id: 10,
     name: "Suez",
     count: 48,
-    image: "/governorates/suez.jpeg",
+    image: "/governorates/suez.webp",
     description:
       "Southern gateway to the Suez Canal with petroleum refineries, industrial zones, and strategic maritime importance.",
   },
@@ -374,7 +374,7 @@ export const governoratesEn = [
     id: 11,
     name: "Ismailia",
     count: 55,
-    image: "/governorates/ismailia.jpg",
+    image: "/governorates/ismailia.webp",
     description:
       "Canal city with beautiful gardens, Lake Timsah, and the Suez Canal Authority headquarters. Known as 'City of Beauty and Charm'.",
   },
@@ -390,7 +390,7 @@ export const governoratesEn = [
     id: 13,
     name: "Dakahlia",
     count: 70,
-    image: "/governorates/Dakahlia.jpeg",
+    image: "/governorates/Dakahlia.webp",
     description:
       "Agricultural governorate with Mansoura city, Talkha, and Mit Ghamr. Major contributor to Egypt's food production.",
   },
@@ -398,7 +398,7 @@ export const governoratesEn = [
     id: 14,
     name: "Gharbia",
     count: 65,
-    image: "/governorates/gharbia.jpeg",
+    image: "/governorates/gharbia.webp",
     description:
       "Delta governorate with Tanta city, famous for its annual mulid (festival) and Al-Sayeda Zeinab Mosque in Tanta.",
   },
@@ -406,7 +406,7 @@ export const governoratesEn = [
     id: 15,
     name: "Monufia",
     count: 58,
-    image: "/governorates/monufia.jpg",
+    image: "/governorates/monufia.webp",
     description:
       "Agricultural region known for cotton production. Birthplace of former presidents Sadat and Mubarak.",
   },
@@ -414,7 +414,7 @@ export const governoratesEn = [
     id: 16,
     name: "Qalyubia",
     count: 72,
-    image: "/governorates/Qalyubia.jpg",
+    image: "/governorates/Qalyubia.webp",
     description:
       "Industrial and agricultural governorate containing Shubra El-Kheima and Banha. Part of Greater Cairo region.",
   },
@@ -422,7 +422,7 @@ export const governoratesEn = [
     id: 17,
     name: "Beheira",
     count: 68,
-    image: "/governorates/beheira.jpg",
+    image: "/governorates/beheira.webp",
     description:
       "Coastal governorate with Damanhur, Rashid (Rosetta), and the Rosetta Stone discovery site. Rich agricultural lands.",
   },
@@ -430,7 +430,7 @@ export const governoratesEn = [
     id: 18,
     name: "Kafr El Sheikh",
     count: 62,
-    image: "/governorates/kafr-el-sheikh.jpg",
+    image: "/governorates/kafr-el-sheikh.webp",
     description:
       "Northern Delta governorate with rice cultivation, Desouk city, and important fishing ports on the Mediterranean.",
   },
@@ -438,7 +438,7 @@ export const governoratesEn = [
     id: 19,
     name: "Sharqia",
     count: 80,
-    image: "/governorates/sharqia.jpg",
+    image: "/governorates/sharqia.webp",
     description:
       "Largest Delta governorate with Zagazig city, Tanis archaeological site, and significant agricultural output.",
   },
@@ -446,7 +446,7 @@ export const governoratesEn = [
     id: 20,
     name: "Faiyum",
     count: 52,
-    image: "/governorates/faiyum.jpeg",
+    image: "/governorates/faiyum.webp",
     description:
       "Oasis depression with Lake Qarun, Wadi El-Rayan waterfalls, and ancient sites like Hawara Pyramid.",
   },
@@ -478,7 +478,7 @@ export const governoratesEn = [
     id: 24,
     name: "Sohag",
     count: 59,
-    image: "/governorates/Sohag.jpeg",
+    image: "/governorates/Sohag.webp",
     description:
       "Home to the White and Red Monasteries, Akhmim archaeological site, and Sohag University.",
   },
@@ -495,7 +495,7 @@ export const governoratesEn = [
     id: 26,
     name: "New Valley",
     count: 40,
-    image: "/governorates/new-valley.jpg",
+    image: "/governorates/new-valley.webp",
     description:
       "Egypt's largest governorate containing Kharga, Dakhla, Farafra oases, and White Desert natural wonders.",
   },
@@ -513,7 +513,7 @@ export const governoratesAr = [
     id: 1,
     name: "القاهرة",
     count: 120,
-    image: "/governorates/cairo.jpg",
+    image: "/governorates/cairo.webp",
     description:
       "عاصمة مصر الصاخبة، موطن المساجد التاريخية والكنائس القبطية والمتحف المصري. عاصمة نابضة حيث يتعايش القديم والحديث.",
   },
@@ -537,7 +537,7 @@ export const governoratesAr = [
     id: 4,
     name: "الأقصر",
     count: 110,
-    image: "/governorates/Luxor.png",
+    image: "/governorates/Luxor.webp",
     description:
       "أعظم متحف مفتوح في العالم مع معبد الكرنك ووادي الملوك ومعبد الأقصر. طيبة القديمة في أبهى صورها.",
   },
@@ -545,7 +545,7 @@ export const governoratesAr = [
     id: 5,
     name: "أسوان",
     count: 75,
-    image: "/governorates/aswan.jpg",
+    image: "/governorates/aswan.webp",
     description:
       "قلب الثقافة النوبية مع معبد فيلة والسد العالي وجزيرة إلفنتين. تشتهر بمناظر النيل الخلابة ومحاجر الجرانيت.",
   },
@@ -553,7 +553,7 @@ export const governoratesAr = [
     id: 6,
     name: "البحر الأحمر",
     count: 90,
-    image: "/governorates/redsea.jpeg",
+    image: "/governorates/redsea.webp",
     description:
       "جنة الغوص مع الغردقة ومرسى علم وجزر الجفتون. مياه صافية، شعاب مرجانية، وجبال صحراوية.",
   },
@@ -561,7 +561,7 @@ export const governoratesAr = [
     id: 7,
     name: "جنوب سيناء",
     count: 65,
-    image: "/governorates/south-sinai.jpg",
+    image: "/governorates/south-sinai.webp",
     description:
       "تضم دير سانت كاترين وجبل موسى ومنتجعات ساحلية مثل شرم الشيخ ودهب.",
   },
@@ -569,7 +569,7 @@ export const governoratesAr = [
     id: 8,
     name: "شمال سيناء",
     count: 45,
-    image: "/governorates/North_Sinai.jpg",
+    image: "/governorates/North_Sinai.webp",
     description:
       "ساحل البحر المتوسط مع مدينة العريش والأراضي الزراعية وأهمية استراتيجية تربط مصر بآسيا.",
   },
@@ -577,7 +577,7 @@ export const governoratesAr = [
     id: 9,
     name: "بورسعيد",
     count: 50,
-    image: "/governorates/port-said.png",
+    image: "/governorates/port-said.webp",
     description:
       "مدينة القناة الهامة مع هندسة معمارية فريدة وتاريخ بحري ونشاط تجاري في المنطقة الحرة.",
   },
@@ -585,7 +585,7 @@ export const governoratesAr = [
     id: 10,
     name: "السويس",
     count: 48,
-    image: "/governorates/suez.jpeg",
+    image: "/governorates/suez.webp",
     description:
       "البوابة الجنوبية لقناة السويس مع مصافي البترول والمناطق الصناعية والأهمية البحرية الاستراتيجية.",
   },
@@ -593,7 +593,7 @@ export const governoratesAr = [
     id: 11,
     name: "الإسماعيلية",
     count: 55,
-    image: "/governorates/ismailia.jpg",
+    image: "/governorates/ismailia.webp",
     description:
       "مدينة القناة بحدائق جميلة وبحيرة التمساح ومقر هيئة قناة السويس. تعرف بـ'مدينة الورود والجمال'.",
   },
@@ -609,7 +609,7 @@ export const governoratesAr = [
     id: 13,
     name: "الدقهلية",
     count: 70,
-    image: "/governorates/Dakahlia.jpeg",
+    image: "/governorates/Dakahlia.webp",
     description:
       "محافظة زراعية مع مدينة المنصورة وطلخا وميت غمر. مساهم رئيسي في الإنتاج الغذائي لمصر.",
   },
@@ -617,7 +617,7 @@ export const governoratesAr = [
     id: 14,
     name: "الغربية",
     count: 65,
-    image: "/governorates/gharbia.jpeg",
+    image: "/governorates/gharbia.webp",
     description:
       "محافظة الدلتا مع مدينة طنطا، المشهورة بمولدها السنوي ومسجد السيدة زينب في طنطا.",
   },
@@ -625,7 +625,7 @@ export const governoratesAr = [
     id: 15,
     name: "المنوفية",
     count: 58,
-    image: "/governorates/monufia.jpg",
+    image: "/governorates/monufia.webp",
     description:
       "منطقة زراعية تشتهر بإنتاج القطن. مسقط رأس الرئيسين السادات ومبارك.",
   },
@@ -633,7 +633,7 @@ export const governoratesAr = [
     id: 16,
     name: "القليوبية",
     count: 72,
-    image: "/governorates/Qalyubia.jpg",
+    image: "/governorates/Qalyubia.webp",
     description:
       "محافظة صناعية وزراعية تحتوي على شبرا الخيمة وبنها. جزء من إقليم القاهرة الكبرى.",
   },
@@ -641,7 +641,7 @@ export const governoratesAr = [
     id: 17,
     name: "البحيرة",
     count: 68,
-    image: "/governorates/beheira.jpg",
+    image: "/governorates/beheira.webp",
     description:
       "محافظة ساحلية مع دمنهور، رشيد (روزيتا)، وموقع اكتشاف حجر رشيد. أراضي زراعية غنية.",
   },
@@ -649,7 +649,7 @@ export const governoratesAr = [
     id: 18,
     name: "كفر الشيخ",
     count: 62,
-    image: "/governorates/kafr-el-sheikh.jpg",
+    image: "/governorates/kafr-el-sheikh.webp",
     description:
       "محافظة الدلتا الشمالية مع زراعة الأرز، مدينة دسوق، وموانئ صيد مهمة على البحر المتوسط.",
   },
@@ -657,7 +657,7 @@ export const governoratesAr = [
     id: 19,
     name: "الشرقية",
     count: 80,
-    image: "/governorates/sharqia.jpg",
+    image: "/governorates/sharqia.webp",
     description:
       "أكبر محافظات الدلتا مع مدينة الزقازيق، موقع تانيس الأثري، وإنتاج زراعي كبير.",
   },
@@ -665,7 +665,7 @@ export const governoratesAr = [
     id: 20,
     name: "الفيوم",
     count: 52,
-    image: "/governorates/faiyum.jpeg",
+    image: "/governorates/faiyum.webp",
     description:
       "منخفض واحة مع بحيرة قارون، شلالات وادي الريان، ومواقع أثرية مثل هرم هوارة.",
   },
@@ -697,7 +697,7 @@ export const governoratesAr = [
     id: 24,
     name: "سوهاج",
     count: 59,
-    image: "/governorates/Sohag.jpeg",
+    image: "/governorates/Sohag.webp",
     description:
       "موطن الديرين الأبيض والأحمر، موقع أخميم الأثري، وجامعة سوهاج.",
   },
@@ -714,7 +714,7 @@ export const governoratesAr = [
     id: 26,
     name: "الوادي الجديد",
     count: 40,
-    image: "/governorates/new-valley.jpg",
+    image: "/governorates/new-valley.webp",
     description:
       "أكبر محافظات مصر تحتوي على واحات الخارجة والداخلة والفرفرة وعجائب الصحراء البيضاء الطبيعية.",
   },
@@ -732,9 +732,9 @@ export const placesEn = [
     id: 1,
     name: "The Egyptian Museum",
     images: [
-      "/places/The_Egyptian_Museum.jpg",
-      "/places/The_Egyptian_Museum.jpg",
-      "/places/The_Egyptian_Museum.jpg",
+      "/places/The_Egyptian_Museum.webp",
+      "/places/The_Egyptian_Museum.webp",
+      "/places/The_Egyptian_Museum.webp",
     ],
     location: {
       link: "https://maps.app.goo.gl/E65nvSms4xhVm1ys5",
@@ -759,9 +759,9 @@ export const placesEn = [
     id: 2,
     name: "The Great Pyramid of Giza",
     images: [
-      "/places/Pyramid_of_Giza.jpg",
-      "/places/Pyramid_of_Giza.jpg",
-      "/places/Pyramid_of_Giza.jpg",
+      "/places/Pyramid_of_Giza.webp",
+      "/places/Pyramid_of_Giza.webp",
+      "/places/Pyramid_of_Giza.webp",
     ],
     location: {
       link: "https://maps.app.goo.gl/xxx1",
@@ -786,9 +786,9 @@ export const placesEn = [
     id: 3,
     name: "Karnak Temple",
     images: [
-      "/places/Karnak_Temple.jpg",
-      "/places/Karnak_Temple.jpg",
-      "/places/Karnak_Temple.jpg",
+      "/places/Karnak_Temple.webp",
+      "/places/Karnak_Temple.webp",
+      "/places/Karnak_Temple.webp",
     ],
     location: {
       link: "https://maps.app.goo.gl/xxx2",
@@ -812,9 +812,9 @@ export const placesEn = [
     id: 4,
     name: "Abu Simbel Temples",
     images: [
-      "/places/Abu_Simbel_Temples.jpg",
-      "/places/Abu_Simbel_Temples.jpg",
-      "/places/Abu_Simbel_Temples.jpg",
+      "/places/Abu_Simbel_Temples.webp",
+      "/places/Abu_Simbel_Temples.webp",
+      "/places/Abu_Simbel_Temples.webp",
     ],
     location: {
       link: "https://maps.app.goo.gl/xxx3",
@@ -839,9 +839,9 @@ export const placesEn = [
     id: 5,
     name: "Bibliotheca Alexandrina",
     images: [
-      "/places/Bibliotheca_Alexandrina.jpg",
-      "/places/Bibliotheca_Alexandrina.jpg",
-      "/places/Bibliotheca_Alexandrina.jpg",
+      "/places/Bibliotheca_Alexandrina.webp",
+      "/places/Bibliotheca_Alexandrina.webp",
+      "/places/Bibliotheca_Alexandrina.webp",
     ],
     location: {
       link: "https://maps.app.goo.gl/xxx4",
@@ -905,9 +905,9 @@ export const placesEn = [
     id: 8,
     name: "Suez Canal",
     images: [
-      "/places/Suez_Canal.jpg",
-      "/places/Suez_Canal.jpg",
-      "/places/Suez_Canal.jpg",
+      "/places/Suez_Canal.webp",
+      "/places/Suez_Canal.webp",
+      "/places/Suez_Canal.webp",
     ],
     location: {
       link: "https://maps.app.goo.gl/xxx7",
@@ -965,9 +965,9 @@ export const placesEn = [
     id: 11,
     name: "Siwa Oasis",
     images: [
-      "/places/Siwa_Oasis.jpg",
-      "/places/Siwa_Oasis.jpg",
-      "/places/Siwa_Oasis.jpg",
+      "/places/Siwa_Oasis.webp",
+      "/places/Siwa_Oasis.webp",
+      "/places/Siwa_Oasis.webp",
     ],
     location: {
       link: "https://maps.app.goo.gl/xxx10",
@@ -1011,9 +1011,9 @@ export const placesEn = [
     id: 13,
     name: "Dendera Temple",
     images: [
-      "/places/Dendera_Temple.png",
-      "/places/Dendera_Temple.png",
-      "/places/Dendera_Temple.png",
+      "/places/Dendera_Temple.webp",
+      "/places/Dendera_Temple.webp",
+      "/places/Dendera_Temple.webp",
     ],
     location: {
       link: "https://maps.app.goo.gl/xxx12",
@@ -1037,9 +1037,9 @@ export const placesEn = [
     id: 14,
     name: "Al-Azhar Park",
     images: [
-      "/places/Al-Azhar_Park.jpg",
-      "/places/Al-Azhar_Park.jpg",
-      "/places/Al-Azhar_Park.jpg",
+      "/places/Al-Azhar_Park.webp",
+      "/places/Al-Azhar_Park.webp",
+      "/places/Al-Azhar_Park.webp",
     ],
     location: {
       link: "https://maps.app.goo.gl/xxx13",
@@ -1064,9 +1064,9 @@ export const placesEn = [
     id: 15,
     name: "El Alamein War Museum",
     images: [
-      "/places/El_Alamein_War_Museum.jpg",
-      "/places/El_Alamein_War_Museum.jpg",
-      "/places/El_Alamein_War_Museum.jpg",
+      "/places/El_Alamein_War_Museum.webp",
+      "/places/El_Alamein_War_Museum.webp",
+      "/places/El_Alamein_War_Museum.webp",
     ],
     location: {
       link: "https://maps.app.goo.gl/xxx14",
@@ -1092,9 +1092,9 @@ export const placesAr = [
     id: 1,
     name: "المتحف المصري",
     images: [
-      "/places/The_Egyptian_Museum.jpg",
-      "/places/The_Egyptian_Museum.jpg",
-      "/places/The_Egyptian_Museum.jpg",
+      "/places/The_Egyptian_Museum.webp",
+      "/places/The_Egyptian_Museum.webp",
+      "/places/The_Egyptian_Museum.webp",
     ],
     location: {
       link: "https://maps.app.goo.gl/E65nvSms4xhVm1ys5",
@@ -1119,9 +1119,9 @@ export const placesAr = [
     id: 2,
     name: "هرم خوفو الأكبر",
     images: [
-      "/places/Pyramid_of_Giza.jpg",
-      "/places/Pyramid_of_Giza.jpg",
-      "/places/Pyramid_of_Giza.jpg",
+      "/places/Pyramid_of_Giza.webp",
+      "/places/Pyramid_of_Giza.webp",
+      "/places/Pyramid_of_Giza.webp",
     ],
     location: {
       link: "https://maps.app.goo.gl/xxx1",
@@ -1146,9 +1146,9 @@ export const placesAr = [
     id: 3,
     name: "معبد الكرنك",
     images: [
-      "/places/Karnak_Temple.jpg",
-      "/places/Karnak_Temple.jpg",
-      "/places/Karnak_Temple.jpg",
+      "/places/Karnak_Temple.webp",
+      "/places/Karnak_Temple.webp",
+      "/places/Karnak_Temple.webp",
     ],
     location: {
       link: "https://maps.app.goo.gl/xxx2",
@@ -1172,9 +1172,9 @@ export const placesAr = [
     id: 4,
     name: "معابد أبو سمبل",
     images: [
-      "/places/Abu_Simbel_Temples.jpg",
-      "/places/Abu_Simbel_Temples.jpg",
-      "/places/Abu_Simbel_Temples.jpg",
+      "/places/Abu_Simbel_Temples.webp",
+      "/places/Abu_Simbel_Temples.webp",
+      "/places/Abu_Simbel_Temples.webp",
     ],
     location: {
       link: "https://maps.app.goo.gl/xxx3",
@@ -1199,9 +1199,9 @@ export const placesAr = [
     id: 5,
     name: "مكتبة الإسكندرية",
     images: [
-      "/places/Bibliotheca_Alexandrina.jpg",
-      "/places/Bibliotheca_Alexandrina.jpg",
-      "/places/Bibliotheca_Alexandrina.jpg",
+      "/places/Bibliotheca_Alexandrina.webp",
+      "/places/Bibliotheca_Alexandrina.webp",
+      "/places/Bibliotheca_Alexandrina.webp",
     ],
     location: {
       link: "https://maps.app.goo.gl/xxx4",
@@ -1265,9 +1265,9 @@ export const placesAr = [
     id: 8,
     name: "قناة السويس",
     images: [
-      "/places/Suez_Canal.jpg",
-      "/places/Suez_Canal.jpg",
-      "/places/Suez_Canal.jpg",
+      "/places/Suez_Canal.webp",
+      "/places/Suez_Canal.webp",
+      "/places/Suez_Canal.webp",
     ],
     location: {
       link: "https://maps.app.goo.gl/xxx7",
@@ -1325,9 +1325,9 @@ export const placesAr = [
     id: 11,
     name: "واحة سيوة",
     images: [
-      "/places/Siwa_Oasis.jpg",
-      "/places/Siwa_Oasis.jpg",
-      "/places/Siwa_Oasis.jpg",
+      "/places/Siwa_Oasis.webp",
+      "/places/Siwa_Oasis.webp",
+      "/places/Siwa_Oasis.webp",
     ],
     location: {
       link: "https://maps.app.goo.gl/xxx10",
@@ -1371,9 +1371,9 @@ export const placesAr = [
     id: 13,
     name: "معبد دندرة",
     images: [
-      "/places/Dendera_Temple.png",
-      "/places/Dendera_Temple.png",
-      "/places/Dendera_Temple.png",
+      "/places/Dendera_Temple.webp",
+      "/places/Dendera_Temple.webp",
+      "/places/Dendera_Temple.webp",
     ],
     location: {
       link: "https://maps.app.goo.gl/xxx12",
@@ -1397,9 +1397,9 @@ export const placesAr = [
     id: 14,
     name: "حديقة الأزهر",
     images: [
-      "/places/Al-Azhar_Park.jpg",
-      "/places/Al-Azhar_Park.jpg",
-      "/places/Al-Azhar_Park.jpg",
+      "/places/Al-Azhar_Park.webp",
+      "/places/Al-Azhar_Park.webp",
+      "/places/Al-Azhar_Park.webp",
     ],
     location: {
       link: "https://maps.app.goo.gl/xxx13",
@@ -1424,9 +1424,9 @@ export const placesAr = [
     id: 15,
     name: "متحف العلمين الحربي",
     images: [
-      "/places/El_Alamein_War_Museum.jpg",
-      "/places/El_Alamein_War_Museum.jpg",
-      "/places/El_Alamein_War_Museum.jpg",
+      "/places/El_Alamein_War_Museum.webp",
+      "/places/El_Alamein_War_Museum.webp",
+      "/places/El_Alamein_War_Museum.webp",
     ],
     location: {
       link: "https://maps.app.goo.gl/xxx14",
@@ -1451,7 +1451,7 @@ export const nightsEn = [
   {
     id: 1,
     name: "Nile Maxim Dinner Cruise",
-    images: ["/nights/ff.jpg", "/nights/ff.jpg", "/nights/ff.jpg"],
+    images: ["/nights/ff.webp", "/nights/ff.webp", "/nights/ff.webp"],
 
     rate: 4.8,
     reviewsCount: 16,
@@ -1489,9 +1489,9 @@ export const nightsEn = [
     id: 3,
     name: "Cairo Tower Revolving Restaurant",
     images: [
-      "/nights/revolving-restauarant.jpg",
-      "/nights/revolving-restauarant.jpg",
-      "/nights/revolving-restauarant.jpg",
+      "/nights/revolving-restauarant.webp",
+      "/nights/revolving-restauarant.webp",
+      "/nights/revolving-restauarant.webp",
     ],
     rate: 4.8,
     reviewsCount: 16,
@@ -1509,9 +1509,9 @@ export const nightsEn = [
     id: 4,
     name: "Citadel Sound & Light Show",
     images: [
-      "/nights/f2144e76-f132-4f8f-8183-294df3a70a5b.jpeg",
-      "/nights/f2144e76-f132-4f8f-8183-294df3a70a5b.jpeg",
-      "/nights/f2144e76-f132-4f8f-8183-294df3a70a5b.jpeg",
+      "/nights/f2144e76-f132-4f8f-8183-294df3a70a5b.webp",
+      "/nights/f2144e76-f132-4f8f-8183-294df3a70a5b.webp",
+      "/nights/f2144e76-f132-4f8f-8183-294df3a70a5b.webp",
     ],
     rate: 4.8,
     reviewsCount: 16,
@@ -1584,7 +1584,7 @@ export const nightsEn = [
   {
     id: 9,
     name: "El Sawy Culturewheel Night Concerts",
-    images: ["/nights/af.jpg", "/nights/af.jpg", "/nights/af.jpg"],
+    images: ["/nights/af.webp", "/nights/af.webp", "/nights/af.webp"],
     rate: 4.8,
     reviewsCount: 16,
     location: {
@@ -1622,7 +1622,7 @@ export const nightsAr = [
   {
     id: 1,
     name: "رحلة نيل ماكسيم للعشاء",
-    images: ["/nights/ff.jpg", "/nights/ff.jpg", "/nights/ff.jpg"],
+    images: ["/nights/ff.webp", "/nights/ff.webp", "/nights/ff.webp"],
     rate: 4.8,
     reviewsCount: 16,
     location: {
@@ -1659,9 +1659,9 @@ export const nightsAr = [
     id: 3,
     name: "مطعم برج القاهرة الدوار",
     images: [
-      "/nights/revolving-restauarant.jpg",
-      "/nights/revolving-restauarant.jpg",
-      "/nights/revolving-restauarant.jpg",
+      "/nights/revolving-restauarant.webp",
+      "/nights/revolving-restauarant.webp",
+      "/nights/revolving-restauarant.webp",
     ],
     rate: 4.8,
     reviewsCount: 16,
@@ -1679,9 +1679,9 @@ export const nightsAr = [
     id: 4,
     name: "عروض الصوت والضوء بالقلعة",
     images: [
-      "/nights/f2144e76-f132-4f8f-8183-294df3a70a5b.jpeg",
-      "/nights/f2144e76-f132-4f8f-8183-294df3a70a5b.jpeg",
-      "/nights/f2144e76-f132-4f8f-8183-294df3a70a5b.jpeg",
+      "/nights/f2144e76-f132-4f8f-8183-294df3a70a5b.webp",
+      "/nights/f2144e76-f132-4f8f-8183-294df3a70a5b.webp",
+      "/nights/f2144e76-f132-4f8f-8183-294df3a70a5b.webp",
     ],
     rate: 4.8,
     reviewsCount: 16,
@@ -1755,7 +1755,7 @@ export const nightsAr = [
   {
     id: 9,
     name: "حفلات ساقية الصاوي الليلية",
-    images: ["/nights/af.jpg", "/nights/af.jpg", "/nights/af.jpg"],
+    images: ["/nights/af.webp", "/nights/af.webp", "/nights/af.webp"],
     rate: 4.8,
     reviewsCount: 16,
     location: {
@@ -1794,9 +1794,9 @@ export const eventsEn = [
     id: 1,
     name: "Nile Maxim Dinner Cruise",
     images: [
-      "/nights/ff.jpg",
+      "/nights/ff.webp",
       "/nights/900x600-1-50-04536f10c59e44d9fad22d53ca9bdf95.jpg",
-      "/nights/af.jpg",
+      "/nights/af.webp",
     ],
     location: {
       link: "https://maps.app.goo.gl/2Tz4HV7Uf5FN1cJk8",
@@ -1854,7 +1854,7 @@ export const eventsEn = [
     id: 4,
     name: "El Sawy Culturewheel Poetry Night",
     images: [
-      "/nights/El-Sawy-Culturewheel-Egypt-Tours-Portal.jpg",
+      "/nights/El-Sawy-Culturewheel-Egypt-Tours-Portal.webp",
       "https://images.unsplash.com/photo-1464374270879-6d8971f7a6c8",
       "https://images.unsplash.com/photo-1511192336575-5a79af67aefe",
     ],
@@ -1875,7 +1875,7 @@ export const eventsAr = [
   {
     id: 1,
     name: "رحلة نيل ماكسيم للعشاء",
-    images: ["/nights/ff.jpg", "/nights/ff.jpg", "/nights/ff.jpg"],
+    images: ["/nights/ff.webp", "/nights/ff.webp", "/nights/ff.webp"],
     location: {
       link: "https://maps.app.goo.gl/2Tz4HV7Uf5FN1cJk8",
       iFrame:
@@ -1912,9 +1912,9 @@ export const eventsAr = [
     id: 3,
     name: "ليلة الجاز بساقية الصاوي",
     images: [
-      "/nights/El-Sawy-Culturewheel-Egypt-Tours-Portal.jpg",
-      "/nights/El-Sawy-Culturewheel-Egypt-Tours-Portal.jpg",
-      "/nights/El-Sawy-Culturewheel-Egypt-Tours-Portal.jpg",
+      "/nights/El-Sawy-Culturewheel-Egypt-Tours-Portal.webp",
+      "/nights/El-Sawy-Culturewheel-Egypt-Tours-Portal.webp",
+      "/nights/El-Sawy-Culturewheel-Egypt-Tours-Portal.webp",
     ],
     eventStartAt: "2025-03-02T18:30:00.000Z",
     eventLasts: "يوم واحد",
@@ -1974,8 +1974,8 @@ export const productsEn = [
     id: 1,
     name: "Papyrus Painting of Nefertiti",
     images: [
-      "/products/papyrus-nefertiti.jpg",
-      "/products/siwa-bag.jpg",
+      "/products/papyrus-nefertiti.webp",
+      "/products/siwa-bag.webp",
       "/products/brass-camel.webp",
       "/products/palm-basket.webp",
       "/products/alabaster-lamp.webp",
@@ -2067,7 +2067,7 @@ export const productsEn = [
   {
     id: 5,
     name: "Clay Pottery Vase",
-    images: ["/products/pottery-vase.jpg"],
+    images: ["/products/pottery-vase.webp"],
     price: 12,
     sale: 5,
     category: 2, // Local Crafts
@@ -2087,7 +2087,7 @@ export const productsEn = [
   {
     id: 6,
     name: "Copper Coffee Set",
-    images: ["/products/copper-coffee-set.jpeg"],
+    images: ["/products/copper-coffee-set.webp"],
     price: 14,
     sale: 10,
     category: 2, // Local Crafts
@@ -2127,7 +2127,7 @@ export const productsEn = [
   {
     id: 8,
     name: "Hand-Painted Ceramic Plate",
-    images: ["/products/ceramic-plate.jpeg"],
+    images: ["/products/ceramic-plate.webp"],
     price: 9,
     sale: 0,
     category: 3, // Art & Decor
@@ -2187,7 +2187,7 @@ export const productsEn = [
   {
     id: 11,
     name: "Galabeya (Traditional Dress)",
-    images: ["/products/galabeya.jpg"],
+    images: ["/products/galabeya.webp"],
     price: 16,
     sale: 5,
     category: 4, // Traditional Clothes
@@ -2207,7 +2207,7 @@ export const productsEn = [
   {
     id: 12,
     name: "Bedouin Embroidered Shawl",
-    images: ["/products/bedouin-shawl.jpg"],
+    images: ["/products/bedouin-shawl.webp"],
     price: 12,
     sale: 10,
     category: 4, // Traditional Clothes
@@ -2227,7 +2227,7 @@ export const productsEn = [
   {
     id: 13,
     name: "Siwan Embroidered Bag",
-    images: ["/products/siwa-bag.jpg"],
+    images: ["/products/siwa-bag.webp"],
     price: 6,
     sale: 0,
     category: 4, // Traditional Clothes
@@ -2290,8 +2290,8 @@ export const productsAr = [
     id: 1,
     name: "لوحة ورق البردي للملكة نفرتيتي",
     images: [
-      "/products/papyrus-nefertiti.jpg",
-      "/products/siwa-bag.jpg",
+      "/products/papyrus-nefertiti.webp",
+      "/products/siwa-bag.webp",
       "/products/brass-camel.webp",
       "/products/palm-basket.webp",
       "/products/alabaster-lamp.webp",
@@ -2379,7 +2379,7 @@ export const productsAr = [
   {
     id: 5,
     name: "مزهرية فخارية",
-    images: ["/products/pottery-vase.jpg"],
+    images: ["/products/pottery-vase.webp"],
     price: 12,
     sale: 5,
     category: 2, // حرف محلية
@@ -2399,7 +2399,7 @@ export const productsAr = [
   {
     id: 6,
     name: "مجموعة قهوة نحاسية",
-    images: ["/products/copper-coffee-set.jpeg"],
+    images: ["/products/copper-coffee-set.webp"],
     price: 14,
     sale: 10,
     category: 2, // حرف محلية
@@ -2439,7 +2439,7 @@ export const productsAr = [
   {
     id: 8,
     name: "طبق خزفي مرسوم يدوياً",
-    images: ["/products/ceramic-plate.jpeg"],
+    images: ["/products/ceramic-plate.webp"],
     price: 9,
     sale: 0,
     category: 3, // فن وديكور
@@ -2498,7 +2498,7 @@ export const productsAr = [
   {
     id: 11,
     name: "جلابية (ملابس تقليدية)",
-    images: ["/products/galabeya.jpg"],
+    images: ["/products/galabeya.webp"],
     price: 16,
     sale: 5,
     category: 4, // ملابس تقليدية
@@ -2518,7 +2518,7 @@ export const productsAr = [
   {
     id: 12,
     name: "شال بدوي مطرز",
-    images: ["/products/bedouin-shawl.jpg"],
+    images: ["/products/bedouin-shawl.webp"],
     price: 12,
     sale: 10,
     category: 4, // ملابس تقليدية
@@ -2537,7 +2537,7 @@ export const productsAr = [
   {
     id: 13,
     name: "حقيبة سيوة المطرزة",
-    images: ["/products/siwa-bag.jpg"],
+    images: ["/products/siwa-bag.webp"],
     price: 6,
     sale: 0,
     category: 4, // ملابس تقليدية
@@ -3562,7 +3562,7 @@ export const gamesEn = [
   {
     id: "cairo_adventure",
     name: "Cairo Time Traveler",
-    image: "/governorates/cairo.jpg",
+    image: "/governorates/cairo.webp",
     description:
       "Embark on a journey through Cairo's rich history, from the Pyramids to Islamic Cairo. Explore ancient wonders, vibrant bazaars, and modern attractions.",
     totalSteps: 17,
@@ -4156,7 +4156,7 @@ export const gamesAr = [
   {
     id: "cairo_adventure",
     name: "رحلة عبر زمن القاهرة",
-    image: "/governorates/cairo.jpg",
+    image: "/governorates/cairo.webp",
     description:
       "انطلق في رحلة عبر تاريخ القاهرة الغني، من الأهرامات إلى القاهرة الإسلامية. استكشف العجائب القديمة، الأسواق النابضة بالحياة، والمعالم الحديثة.",
     totalSteps: 17,

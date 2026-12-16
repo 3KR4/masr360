@@ -436,7 +436,8 @@ a.fav-chip:hover {
   font-weight: 600;
   color: var(--paragraph);
 }
-.fav-card__rating .MuiRating-root {
+.fav-card__rating .MuiRating-root,
+.fav-card__rating .star-rating {
   display: inline-flex;
   flex-direction: row;
   flex-shrink: 0;
@@ -703,7 +704,7 @@ a.fav-chip:hover {
   .fav-chip {
     max-width: 100%;
   }
-  .fav-card__rating > span:not(.is-muted):not(.MuiRating-root) {
+  .fav-card__rating > span:not(.is-muted):not(.MuiRating-root):not(.star-rating) {
     display: none;
   }
   .fav-card__price .new-price,
@@ -763,7 +764,7 @@ a.fav-chip:hover {
   .fav-go {
     display: grid;
   }
-  .fav-card__rating > span:not(.is-muted):not(.MuiRating-root) {
+  .fav-card__rating > span:not(.is-muted):not(.MuiRating-root):not(.star-rating) {
     display: inline;
   }
 }

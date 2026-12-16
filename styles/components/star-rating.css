@@ -1,0 +1,33 @@
+/* components/ui/StarRating.jsx — matches MUI's read-only Rating */
+.star-rating {
+  display: inline-flex;
+  position: relative;
+  color: var(--star-color, var(--main-color));
+  line-height: 1;
+  vertical-align: middle;
+  /* stars always fill left → right, as the MUI version did (globals.css) */
+  direction: ltr;
+}
+.star-rating__star {
+  position: relative;
+  display: flex;
+}
+.star-rating svg {
+  display: block;
+  width: 1em;
+  height: 1em;
+  fill: currentColor;
+  flex-shrink: 0;
+}
+/* empty stars: same colour the site forced on MUI's (.MuiRating-iconEmpty) */
+.star-rating__empty {
+  display: flex;
+  color: var(--border-color);
+}
+.star-rating__fill {
+  position: absolute;
+  top: 0;
+  inset-inline-start: 0;
+  display: flex;
+  overflow: hidden;
+}

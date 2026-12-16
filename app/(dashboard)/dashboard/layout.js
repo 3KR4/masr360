@@ -1,6 +1,12 @@
 import { fontVariables } from "@/app/fonts";
 import SideNav from "@/components/dashboard/SideNav";
+import { cookies, headers } from "next/headers";
+import { AppRouterCacheProvider } from "@mui/material-nextjs/v16-appRouter";
 import { MainProvider } from "@/Contexts/mainContext";
+import {
+  PREFERENCES_SCRIPT,
+  readRequestPreferences,
+} from "@/utils/preferences";
 import { DashBoardProvider } from "@/Contexts/dashboard";
 import "@/styles/globals.css";
 import "@/styles/components/brand.css";
@@ -20,7 +26,7 @@ export const metadata = {
   openGraph: {
     title: "M360 DashBoard",
     description: "",
-    url: "https://M360.vercel.app/dashboard",
+    url: "https://www.m360travel.com/dashboard",
     siteName: "M360 DashBoard",
     images: [
       {
@@ -39,39 +45,53 @@ export const metadata = {
     apple: "/brand/favicon-180.png",
   },
 };
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+  // language, theme and screen size from the request, so the server renders
+  // the page exactly as the visitor will see it (utils/preferences.js)
+  const { locale, theme, screenSize } = readRequestPreferences(
+    await cookies(),
+    await headers(),
+  );
   return (
-    <html lang="EN" className={fontVariables} suppressHydrationWarning>
+    <html
+      lang={locale}
+      dir={locale === "AR" ? "rtl" : "ltr"}
+      data-theme={theme}
+      className={fontVariables}
+      suppressHydrationWarning
+    >
       <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `try{var d=document.documentElement,c=localStorage.getItem("theme_chosen")==="true",t=c?(localStorage.getItem("theme")||"light"):"light",l=localStorage.getItem("locale")||"EN";d.setAttribute("data-theme",t);d.setAttribute("lang",l);d.setAttribute("dir",l==="AR"?"rtl":"ltr")}catch(e){}`,
-          }}
-        />
+        <script dangerouslySetInnerHTML={{ __html: PREFERENCES_SCRIPT }} />
       </head>
       <body>
-        <MainProvider>
-          <NotificationProvider>
-            <AuthProvider>
-              <DashBoardProvider>
-                <FormsCompsProvider>
-                  <AdminGuard>
-                    <div className="dashboard">
-                      <SideNav />
+        <AppRouterCacheProvider options={{ key: "mui" }}>
+          <MainProvider
+            initialLocale={locale}
+            initialTheme={theme}
+            initialScreenSize={screenSize}
+          >
+            <NotificationProvider>
+              <AuthProvider>
+                <DashBoardProvider>
+                  <FormsCompsProvider>
+                    <AdminGuard>
+                      <div className="dashboard">
+                        <SideNav />
 
-                      <div className="dash-holder">
-                        <Head />
-                        <Toolbar />
-                        {children}
+                        <div className="dash-holder">
+                          <Head />
+                          <Toolbar />
+                          {children}
+                        </div>
                       </div>
-                    </div>
-                  </AdminGuard>
-                  <NotificationHolder />
-                </FormsCompsProvider>
-              </DashBoardProvider>
-            </AuthProvider>
-          </NotificationProvider>
-        </MainProvider>
+                    </AdminGuard>
+                    <NotificationHolder />
+                  </FormsCompsProvider>
+                </DashBoardProvider>
+              </AuthProvider>
+            </NotificationProvider>
+          </MainProvider>
+        </AppRouterCacheProvider>
       </body>
     </html>
   );

@@ -1,6 +1,6 @@
 "use client";
 import React, { useContext, useEffect, useState, useRef } from "react";
-import Image from "next/image";
+import Image from "@/components/ui/AppImage";
 import Link from "next/link";
 import useTranslate from "@/Contexts/useTranslation";
 import { mainContext } from "@/Contexts/mainContext";
@@ -340,7 +340,7 @@ function WhatIsM360() {
     <div className="what-is-m360-main-wrapper back-light">
       {/* Background Eye of Horus */}
       <Image
-        src="/eye of hours.png"
+        src="/eye of hours.webp"
         alt="Eye of Horus"
         width={1000}
         height={600}

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useContext, useEffect, useState } from "react";
-import Image from "next/image";
+import Image from "@/components/ui/AppImage";
 import Link from "next/link";
 import { FaEye, FaTrashAlt } from "react-icons/fa";
 import { FaCoins, FaLocationDot, FaListCheck } from "react-icons/fa6";
@@ -132,7 +132,7 @@ export default function DashboardGames() {
                       <Image
                         src={imageUrl || DASHBOARD_LIST_IMAGE_PLACEHOLDER}
                         alt={itemName || "Game image"}
-                        fill
+                        fill sizes="120px"
                         className="product-image"
                       />
                     </Link>

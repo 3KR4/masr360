@@ -1,5 +1,5 @@
 "use client";
-import Image from "next/image";
+import Image from "@/components/ui/AppImage";
 import Link from "next/link";
 import {
   FaHeart,
@@ -13,7 +13,7 @@ import React, { useContext, useEffect, useState } from "react";
 import { mainContext } from "@/Contexts/mainContext";
 import { PiStepsDuotone } from "react-icons/pi";
 
-import Rating from "@mui/material/Rating";
+import StarRating from "@/components/ui/StarRating";
 import DisplayPrice from "@/components/DisplayPrice";
 import CountDown from "@/components/CountDown";
 import useTranslate from "@/Contexts/useTranslation";
@@ -222,9 +222,10 @@ export default function CardItem({ item, type, previewGame = false }) {
         className="image-holder"
       >
         <Image
-          src={isGov || isGame ? (item?.image || item?.placeImgs?.[0] || "/governorates/cairo.jpg") : (item?.images?.[0] || "/governorates/cairo.jpg")}
+          src={isGov || isGame ? (item?.image || item?.placeImgs?.[0] || "/governorates/cairo.webp") : (item?.images?.[0] || "/governorates/cairo.webp")}
           alt={itemName}
           fill
+          sizes="(max-width: 600px) 92vw, (max-width: 1100px) 46vw, 30vw"
         />
         {!isGov && !previewGame && (
           <button className="main-button">{getButtonText()}</button>
@@ -289,18 +290,9 @@ export default function CardItem({ item, type, previewGame = false }) {
           <div className="reviews">
             {item?.rate > 0 ? (
               <>
-                <Rating
-                  name="read-only"
+                <StarRating
                   value={item?.rate || 0}
-                  precision={0.1}
-                  readOnly
-                  sx={{
-                    color: "var(--main-color)",
-                    fontSize: "18px",
-                    "& .MuiRating-iconEmpty": {
-                      color: "var(--second-color)",
-                    },
-                  }}
+                  size={18}
                 />
                 <span className="count">
                   {item?.reviewsCount || 0} {t.mainCard.reviews}

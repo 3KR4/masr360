@@ -8,7 +8,7 @@ import { normalizeProduct } from "@/services/normalizers/productNormalizer";
 import { gamesEn } from "@/data";
 
 export const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL || "https://M360.vercel.app";
+  process.env.NEXT_PUBLIC_SITE_URL || "https://www.m360travel.com";
 
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/brand/og-image.jpg`;
 

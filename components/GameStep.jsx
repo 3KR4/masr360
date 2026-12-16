@@ -3,7 +3,7 @@ import { useState, useRef, useEffect } from "react";
 import { FaMoneyBillWave } from "react-icons/fa";
 import Images from "@/components/dashboard/forms/Images";
 import { FormsCompsProvider } from "@/Contexts/forms";
-import Image from "next/image";
+import Image from "@/components/ui/AppImage";
 import "@/styles/dashboard/forms.css";
 import useTranslate from "@/Contexts/useTranslation";
 

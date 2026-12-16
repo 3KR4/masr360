@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useContext, useEffect, useState } from "react";
-import Image from "next/image";
+import Image from "@/components/ui/AppImage";
 import { FaEye, FaTrashAlt, FaBoxOpen } from "react-icons/fa";
 import { MdEdit } from "react-icons/md";
 import { mainContext } from "@/Contexts/mainContext";

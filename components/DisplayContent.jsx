@@ -1,6 +1,7 @@
 "use client";
 import React, { useState, useEffect, useContext, useCallback, useMemo } from "react";
 import CardItem from "@/components/CardItem";
+import useHydrated from "@/hooks/client/useHydrated";
 import ListItem from "@/components/ListItem";
 import Filters from "@/components/settings/Filters";
 import Pagination from "@/components/settings/Pagination";
@@ -149,12 +150,19 @@ export default function DisplayContent({
   const [page, setPage] = useState(() => Number(searchParams.get("page")) || 1);
   const [limit, setLimit] = useState(() => Number(searchParams.get("limit")) || 12);
   const [sortBy, setSortBy] = useState(() => searchParams.get("sort") || "createdAt,desc");
-  const [viewMode, setViewMode] = useState(() => {
-    if (typeof window !== "undefined") {
-      return localStorage.getItem("marketplace_viewMode") || "grid";
-    }
-    return "grid";
-  });
+  // grid / list: the saved choice is read once hydrated (the server always
+  // renders the grid), and saved when the visitor switches
+  const hydrated = useHydrated();
+  const [viewModeChoice, setViewModeChoice] = useState(null);
+  const savedViewMode = useMemo(
+    () => (hydrated ? localStorage.getItem("marketplace_viewMode") || "grid" : "grid"),
+    [hydrated],
+  );
+  const viewMode = viewModeChoice || savedViewMode;
+  const setViewMode = (mode) => {
+    setViewModeChoice(mode);
+    localStorage.setItem("marketplace_viewMode", mode);
+  };
   const [availability, setAvailability] = useState(() => {
     const stock = searchParams.get("stock");
     if (stock === "in") return "inStock";
@@ -204,10 +212,6 @@ export default function DisplayContent({
     const qs = buildUrlParams();
     router.replace(`?${qs}`, { scroll: false });
   }, [buildUrlParams, router, isGov]);
-
-  useEffect(() => {
-    localStorage.setItem("marketplace_viewMode", viewMode);
-  }, [viewMode]);
 
   const fetchData = useCallback(async () => {
     setLoading(true);

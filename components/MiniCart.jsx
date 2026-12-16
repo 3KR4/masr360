@@ -1,5 +1,5 @@
 "use client";
-import Image from "next/image";
+import Image from "@/components/ui/AppImage";
 import Link from "next/link";
 import React, { useContext } from "react";
 import useCart from "@/hooks/client/useCart";

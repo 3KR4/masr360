@@ -19,10 +19,32 @@ export const metadata = buildSEO({
   image: "/brand/og-image.jpg",
 });
 
-export default function Home() {
+const API_BASE =
+  process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.m360travel.com/api/v1";
+
+// Hero slides are fetched here, on the server, so the first slide's image is
+// in the HTML and preloaded — fetching them in the browser delayed the LCP
+// image until after hydration + the API call. Cached for 5 minutes.
+async function getHeroSlides() {
+  try {
+    const res = await fetch(`${API_BASE}/slides?page=1&limit=20`, {
+      next: { revalidate: 300 },
+    });
+    if (!res.ok) return null;
+    const json = await res.json();
+    const list = Array.isArray(json?.data) ? json.data : Array.isArray(json) ? json : [];
+    const active = list.filter((s) => s?.isActive !== false);
+    return active.length ? active : null;
+  } catch {
+    return null;
+  }
+}
+
+export default async function Home() {
+  const heroSlides = await getHeroSlides();
   return (
     <>
-      <LandingSwiper />
+      <LandingSwiper initialSlides={heroSlides} />
       <WhatIsM360 />
       <BadgeQuest />
       <Games />

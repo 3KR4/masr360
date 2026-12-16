@@ -3,7 +3,7 @@ import React, { useEffect, useState, useContext, useRef } from "react";
 import Link from "next/link";
 import "@/styles/pages/games.css";
 
-import Image from "next/image";
+import Image from "@/components/ui/AppImage";
 import CardItem from "@/components/CardItem";
 import useTranslate from "@/Contexts/useTranslation";
 import { mainContext } from "@/Contexts/mainContext";
@@ -56,7 +56,7 @@ function Games() {
   const renderExploreMoreCard = () => (
     <div className="card explore-more-card">
       <div className="image-side">
-        <Image src="/more-games.png" alt="More Adventures" fill />
+        <Image src="/more-games.webp" alt="More Adventures" fill sizes="(max-width: 600px) 92vw, 30vw" />
       </div>
 
       <div className="content-side">

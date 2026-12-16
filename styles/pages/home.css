@@ -2025,7 +2025,8 @@
   border: 0 !important;
   box-shadow: none !important;
   padding: 0;
-  gap: 8px;
+  /* 9px dots on a 24px pitch: the minimum spacing for a comfortable tap */
+  gap: 15px;
   margin-top: 6px;
   align-items: center;
 }
@@ -2089,9 +2090,6 @@
 }
 
 /* custom bullets (one per real category) */
-.swiper-pagination.backhome > li {
-  display: flex;
-}
 .swiper-pagination.backhome button.swiper-pagination-bullet {
   border: 0;
   padding: 0;

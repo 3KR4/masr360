@@ -5,7 +5,7 @@
  * everything scoped under the .place-page root.
  */
 import { useState, useEffect, useRef, useCallback } from "react";
-import Image from "next/image";
+import Image from "@/components/ui/AppImage";
 import Link from "next/link";
 import Navigations from "@/components/Navigations";
 import CardItem from "@/components/CardItem";

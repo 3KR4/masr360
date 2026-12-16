@@ -1,8 +1,8 @@
 "use client";
-import Image from "next/image";
+import Image from "@/components/ui/AppImage";
 import Link from "next/link";
 import React, { useContext, useEffect, useMemo, useState } from "react";
-import Rating from "@mui/material/Rating";
+import StarRating from "@/components/ui/StarRating";
 import {
   FaHeart,
   FaHeartCrack,
@@ -294,15 +294,9 @@ export default function FavoritesClient() {
                           <div className="fav-card__rating">
                             {item?.rate > 0 ? (
                               <>
-                                <Rating
+                                <StarRating
                                   value={item?.rate || 0}
-                                  precision={0.1}
-                                  readOnly
-                                  sx={{
-                                    color: "var(--main-color)",
-                                    fontSize: "17px",
-                                    "& .MuiRating-iconEmpty": { color: "var(--second-color)" },
-                                  }}
+                                  size={17}
                                 />
                                 <span>
                                   {Number(item.rate).toFixed(1)} · {item?.reviewsCount || 0}{" "}

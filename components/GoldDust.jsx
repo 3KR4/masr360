@@ -1,6 +1,5 @@
 "use client";
-import React, { useEffect, useMemo, useRef, useState } from "react";
-import { usePathname } from "next/navigation";
+import React, { useMemo } from "react";
 import "@/styles/components/gold-dust.css";
 
 function mulberry32(seed) {
@@ -13,85 +12,37 @@ function mulberry32(seed) {
   };
 }
 
-function GoldDust({ particleCount: customCount }) {
-  const containerRef = useRef(null);
-  const [riseDistance, setRiseDistance] = useState(0);
-  const pathname = usePathname();
+// Roughly the density one screen used to show. The layer is fixed to the
+// viewport, so a handful of particles fill it at every scroll position
+// (previously up to 220 particles were spread over the whole page height).
+// Phones hide the last ones (gold-dust.css).
+const COUNT = 28;
 
-  // Dynamically calculate particle count based on page height (1 particle per ~30px, capped between 25 and 220)
-  const activeParticleCount = useMemo(() => {
-    if (customCount) return customCount;
-    if (riseDistance > 0) {
-      return Math.min(220, Math.max(25, Math.round(riseDistance / 30)));
-    }
-    return 120;
-  }, [customCount, riseDistance]);
-
+/**
+ * Floating gold dust over the whole site. Cheap by design: one fixed layer,
+ * transform/opacity-only animations, the soft glow baked into each
+ * particle's gradient (no filter / box-shadow), no measuring or listeners.
+ */
+function GoldDust({ particleCount = COUNT }) {
   const particles = useMemo(() => {
     const rand = mulberry32(0x9e3779b9);
-    return Array.from({ length: activeParticleCount }, (_, i) => {
-      const left = (rand() * 97 + 1.5).toFixed(1);
-      // Smaller particle size (2.2px to 5.0px for fine gold dust)
-      const size = (2.2 + rand() * 2.8).toFixed(1);
-      const opacity = (0.2 + rand() * 0.55).toFixed(2);
-      // Speed slowed down by 15% (duration increased to 82s - 141s)
-      const duration = (82 + rand() * 59).toFixed(1);
-      const delay = (-rand() * 82).toFixed(1);
-      // Angled movement (-80px to +80px horizontal drift)
-      const drift = (rand() * 160 - 80).toFixed(1);
-      const rise = (rand() * 0.95).toFixed(2);
-      const scale = (0.7 + rand() * 0.6).toFixed(2);
-      const blur = rand() > 0.5 ? (0.3 + rand() * 0.6).toFixed(2) : 0;
-      const isFalling = i % 3 === 0; // 1/3 of total particles fall top-to-bottom
+    return Array.from({ length: particleCount }, (_, i) => {
       const style = {
-        "--left": `${left}%`,
-        "--size": `${size}px`,
-        "--opacity": opacity,
-        "--duration": `${duration}s`,
-        "--delay": `${delay}s`,
-        "--drift-x": `${drift}px`,
-        "--rise-pct": rise,
-        "--scale": scale,
-        "--blur": blur ? `${blur}px` : "0px",
+        "--left": `${(rand() * 97 + 1.5).toFixed(1)}%`,
+        "--size": `${(3 + rand() * 3.4).toFixed(1)}px`,
+        "--opacity": (0.25 + rand() * 0.5).toFixed(2),
+        // one trip across the screen: 14–26s
+        "--duration": `${(14 + rand() * 12).toFixed(1)}s`,
+        "--delay": `${(-rand() * 26).toFixed(1)}s`,
+        "--drift-x": `${(rand() * 120 - 60).toFixed(1)}px`,
+        "--scale": (0.7 + rand() * 0.6).toFixed(2),
       };
-      return { id: i, style, isFalling };
+      return { id: i, style, isFalling: i % 3 === 0 };
     });
-  }, [activeParticleCount]);
-
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-
-    const update = () => {
-      const h = Math.max(
-        document.body?.scrollHeight || 0,
-        document.documentElement?.scrollHeight || 0,
-        el.clientHeight || 0
-      );
-      setRiseDistance(h);
-    };
-
-    update();
-    const timer = setTimeout(update, 200);
-
-    const ro = new ResizeObserver(update);
-    if (document.body) ro.observe(document.body);
-    window.addEventListener("resize", update);
-
-    return () => {
-      clearTimeout(timer);
-      ro.disconnect();
-      window.removeEventListener("resize", update);
-    };
-  }, [pathname]);
+  }, [particleCount]);
 
   return (
-    <div
-      ref={containerRef}
-      className={`gold-dust ${riseDistance > 0 ? "is-ready" : ""}`}
-      style={{ "--rise-distance": `${riseDistance}px` }}
-      aria-hidden="true"
-    >
+    <div className="gold-dust" aria-hidden="true">
       {particles.map((p) => (
         <span
           key={p.id}

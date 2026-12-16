@@ -3,7 +3,13 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import PreFooterCTA from "@/components/PreFooterCTA";
 import MotionFX from "@/components/brand/MotionFX";
+import { cookies, headers } from "next/headers";
+import { AppRouterCacheProvider } from "@mui/material-nextjs/v16-appRouter";
 import { MainProvider } from "@/Contexts/mainContext";
+import {
+  PREFERENCES_SCRIPT,
+  readRequestPreferences,
+} from "@/utils/preferences";
 import "@/styles/globals.css";
 import "@/styles/components/brand.css";
 import { AuthProvider } from "@/Contexts/AuthContext";
@@ -12,7 +18,6 @@ import { FavouritesProvider } from "@/Contexts/FavouritesContext";
 import { NotificationProvider } from "@/Contexts/NotificationContext";
 import NotificationHolder from "@/components/settings/NotificationHolder";
 import GoldDust from "@/components/GoldDust";
-import AOSInit from "@/components/AOSInit";
 import ScrollToTop from "@/components/ScrollToTop";
 import CreditsWidget from "@/components/CreditsWidget";
 
@@ -25,7 +30,7 @@ export const viewport = {
 
 export const metadata = {
   metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL || "https://M360.vercel.app",
+    process.env.NEXT_PUBLIC_SITE_URL || "https://www.m360travel.com",
   ),
   title: {
     default: "M360 - Explore Egypt | Places, Culture, Events & Marketplace",
@@ -42,7 +47,7 @@ export const metadata = {
     title: "M360 - Explore Egypt | Places, Culture, Events & Marketplace",
     description:
       "Explore hidden gems, exciting night spots, authentic crafts, and real Egyptian culture with M360. Your journey starts here — fun, local, and unforgettable.",
-    url: "https://M360.vercel.app",
+    url: "https://www.m360travel.com",
     siteName: "M360",
     images: [
       {
@@ -72,39 +77,51 @@ export const metadata = {
   },
 };
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+  // language, theme and screen size from the request, so the server renders
+  // the page exactly as the visitor will see it (utils/preferences.js)
+  const { locale, theme, screenSize } = readRequestPreferences(
+    await cookies(),
+    await headers(),
+  );
   return (
-    <html lang="EN" className={fontVariables} suppressHydrationWarning>
+    <html
+      lang={locale}
+      dir={locale === "AR" ? "rtl" : "ltr"}
+      data-theme={theme}
+      className={fontVariables}
+      suppressHydrationWarning
+    >
       <head>
-        {/* Apply saved theme + language before first paint (no theme flash) */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `try{var d=document.documentElement,c=localStorage.getItem("theme_chosen")==="true",t=c?(localStorage.getItem("theme")||"light"):"light",l=localStorage.getItem("locale")||"EN";d.setAttribute("data-theme",t);d.setAttribute("lang",l);d.setAttribute("dir",l==="AR"?"rtl":"ltr")}catch(e){}`,
-          }}
-        />
+        {/* one-time move of older saved preferences into cookies */}
+        <script dangerouslySetInnerHTML={{ __html: PREFERENCES_SCRIPT }} />
       </head>
       <body>
         <ScrollToTop />
-        <AOSInit />
         <MotionFX />
         <GoldDust />
-        <MainProvider>
-          <NotificationProvider>
-            <AuthProvider>
-              <CartProvider>
-                <FavouritesProvider>
-                  <Header />
-
-                  {children}
-                  <PreFooterCTA />
-                  <Footer />
-                  <CreditsWidget />
-                  <NotificationHolder />
-                </FavouritesProvider>
-              </CartProvider>
-            </AuthProvider>
-          </NotificationProvider>
-        </MainProvider>
+        <AppRouterCacheProvider options={{ key: "mui" }}>
+          <MainProvider
+            initialLocale={locale}
+            initialTheme={theme}
+            initialScreenSize={screenSize}
+          >
+            <NotificationProvider>
+              <AuthProvider>
+                <CartProvider>
+                  <FavouritesProvider>
+                    <Header />
+                    <main id="main-content">{children}</main>
+                    <PreFooterCTA />
+                    <Footer />
+                    <CreditsWidget />
+                    <NotificationHolder />
+                  </FavouritesProvider>
+                </CartProvider>
+              </AuthProvider>
+            </NotificationProvider>
+          </MainProvider>
+        </AppRouterCacheProvider>
       </body>
     </html>
   );

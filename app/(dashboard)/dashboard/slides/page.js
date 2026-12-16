@@ -2,7 +2,7 @@
 
 import React, { useCallback, useContext, useState, useEffect } from "react";
 import Pagination from "@/components/settings/Pagination";
-import Image from "next/image";
+import Image from "@/components/ui/AppImage";
 import Link from "next/link";
 import { FaTrashAlt, FaEye, FaExternalLinkAlt, FaCheckCircle, FaTimesCircle } from "react-icons/fa";
 import { MdEdit } from "react-icons/md";
@@ -213,7 +213,7 @@ export default function Slides() {
                       <Image
                         src={imageUrl || DASHBOARD_LIST_IMAGE_PLACEHOLDER}
                         alt={slideTitle || "Slide image"}
-                        fill
+                        fill sizes="120px"
                         className="product-image"
                       />
                     </Link>

@@ -2248,3 +2248,12 @@ header .actions-btns .btn.pref-theme > svg {
     height: 100dvh;
   }
 }
+
+/* until the saved session is read (Header.jsx), hold the account slot */
+header.auth-pending .signup-btn,
+header.auth-pending .pref-lang,
+header.auth-pending .pref-theme,
+header.auth-pending .btn.cart,
+header.auth-pending .btn.user {
+  visibility: hidden;
+}

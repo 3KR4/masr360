@@ -3,7 +3,7 @@
 import React, { useCallback, useContext, useEffect, useMemo, useState } from "react";
 import Rating from "@mui/material/Rating";
 import Pagination from "@/components/settings/Pagination";
-import Image from "next/image";
+import Image from "@/components/ui/AppImage";
 import Link from "next/link";
 import { FaEye, FaTrashAlt } from "react-icons/fa";
 import { FaLocationDot } from "react-icons/fa6";
@@ -261,7 +261,7 @@ export default function Nights() {
                       <Image
                         src={imageUrl || DASHBOARD_LIST_IMAGE_PLACEHOLDER}
                         alt={itemName || "Night image"}
-                        fill
+                        fill sizes="120px"
                         className="product-image"
                       />
                     </Link>

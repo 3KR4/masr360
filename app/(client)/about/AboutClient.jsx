@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
-import Image from "next/image";
+import Image from "@/components/ui/AppImage";
 import Navigations from "@/components/Navigations";
 import BrandLogo from "@/components/brand/BrandLogo";
 import "@/styles/pages/discover.css";

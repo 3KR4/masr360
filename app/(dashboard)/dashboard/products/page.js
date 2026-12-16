@@ -11,7 +11,7 @@ import Rating from "@mui/material/Rating";
 import Pagination from "@/components/settings/Pagination";
 import useTranslate from "@/Contexts/useTranslation";
 import { useNotification } from "@/Contexts/NotificationContext";
-import Image from "next/image";
+import Image from "@/components/ui/AppImage";
 import Link from "next/link";
 import { FaEye, FaTrashAlt } from "react-icons/fa";
 import { BiSolidPurchaseTagAlt } from "react-icons/bi";
@@ -186,7 +186,7 @@ export default function Products() {
                       <Image
                         src={imageUrl || DASHBOARD_LIST_IMAGE_PLACEHOLDER}
                         alt={productName || "Product image"}
-                        fill
+                        fill sizes="120px"
                         className="product-image"
                       />
                     </Link>

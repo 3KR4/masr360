@@ -1,6 +1,7 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import useHydrated from "@/hooks/client/useHydrated";
 import api, { clearAuth, setAccessToken } from "@/services/axios";
 import {
   getCurentUser,
@@ -23,9 +24,31 @@ const getStoredUser = () => {
   }
 };
 
+// unset = "nothing decided in this session yet": fall back to the user saved
+// in localStorage. That fallback is only read once hydrated, so the server
+// HTML (always signed out) and the first browser render match.
+const UNSET = Symbol("unset");
+
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(getStoredUser);
-  const [loading, setLoading] = useState(() => !getStoredUser());
+  const hydrated = useHydrated();
+  const storedUser = useMemo(() => (hydrated ? getStoredUser() : null), [hydrated]);
+
+  const [userState, setUserState] = useState(UNSET);
+  const [loadingState, setLoading] = useState(UNSET);
+  const user = userState === UNSET ? storedUser : userState;
+  // with a saved user the UI is usable straight away (refreshed in the background)
+  const loading = loadingState === UNSET ? !storedUser : loadingState;
+  // false until the saved session has been read (server render included)
+  const ready = hydrated;
+
+  const setUser = useCallback(
+    (next) =>
+      setUserState((prev) => {
+        const current = prev === UNSET ? getStoredUser() : prev;
+        return typeof next === "function" ? next(current) : next;
+      }),
+    [],
+  );
 
 
   const logout = async () => {
@@ -55,7 +78,7 @@ export const AuthProvider = ({ children }) => {
     }
 
     return currentUser;
-  }, []);
+  }, [setUser]);
 
   // The login / verify responses only carry { id, email, username } — no role
   // or credits — so the full profile is fetched right away. Until then the
@@ -71,7 +94,7 @@ export const AuthProvider = ({ children }) => {
         return loggedInUser;
       });
     },
-    [fetchUser],
+    [fetchUser, setUser],
   );
 
   const refreshCurrentUser = useCallback(async () => {
@@ -85,7 +108,7 @@ export const AuthProvider = ({ children }) => {
       localStorage.removeItem("user");
       return null;
     }
-  }, [fetchUser]);
+  }, [fetchUser, setUser]);
 
   useEffect(() => {
     const initAuth = async () => {
@@ -114,7 +137,7 @@ export const AuthProvider = ({ children }) => {
       }
       return updated;
     });
-  }, []);
+  }, [setUser]);
 
   return (
     <AuthContext.Provider
@@ -125,6 +148,7 @@ export const AuthProvider = ({ children }) => {
         login,
         logout,
         loading,
+        ready,
         isAuthenticated: !!user,
         refreshCurrentUser,
         refreshUser: fetchUser,

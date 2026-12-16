@@ -2,7 +2,7 @@ import React, { useState, useContext, useRef, useMemo, useEffect } from "react";
 import { IoClose } from "react-icons/io5";
 import { CircleAlert } from "lucide-react";
 import { FaCloudUploadAlt } from "react-icons/fa";
-import Image from "next/image";
+import Image from "@/components/ui/AppImage";
 import { forms } from "@/Contexts/forms";
 import useTranslate from "@/Contexts/useTranslation";
 

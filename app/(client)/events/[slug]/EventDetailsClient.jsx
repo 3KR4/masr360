@@ -132,7 +132,10 @@ function Countdown({ target, p }) {
     <div className="pp-countdown" role="timer">
       {parts.map((part) => (
         <div key={part.key} className="pp-cd-box">
-          <strong key={part.value}>{String(part.value).padStart(2, "0")}</strong>
+          {/* ticks every second: the server's value may be a second behind */}
+          <strong key={part.value} suppressHydrationWarning>
+            {String(part.value).padStart(2, "0")}
+          </strong>
           <small>{part.label}</small>
         </div>
       ))}

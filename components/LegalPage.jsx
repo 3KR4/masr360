@@ -540,7 +540,7 @@ export default function LegalPage({ activeTab = "privacy" }) {
           </div>
 
           {/* Right Main Content Card */}
-          <main className="legal-content-card">
+          <article className="legal-content-card">
             <p className="last-updated">
               <strong>{isArabic ? "آخر تحديث:" : "Last updated:"}</strong>{" "}
               {currentData.lastUpdated}
@@ -569,7 +569,7 @@ export default function LegalPage({ activeTab = "privacy" }) {
                 )}
               </section>
             ))}
-          </main>
+          </article>
         </div>
       </div>
     </div>
