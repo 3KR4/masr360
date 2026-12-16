@@ -762,3 +762,114 @@
 [dir="rtl"] .quest-roadmap.is-visible .qr-stop .qr-card {
   translate: 0 0;
 }
+
+/* ==========================================================================
+   Narrow screens: thinner road, smaller stops, wider cards, short tab label
+   ========================================================================== */
+.qr-tab-short {
+  display: none;
+}
+.qr-tab {
+  max-width: calc(100% - 32px);
+}
+.qr-tab-full,
+.qr-tab-short {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 600px) {
+  .qr-tab-full {
+    display: none;
+  }
+  .qr-tab-short {
+    display: inline;
+  }
+  .qr-tab,
+  .qr-stop.right .qr-tab {
+    inset-inline-start: 18px;
+    inset-inline-end: auto;
+    padding: 6px 12px 5px;
+    gap: 6px;
+  }
+  .qr-tab svg {
+    font-size: 13px;
+  }
+  .qr-card {
+    margin-top: 26px;
+    padding: 16px;
+  }
+
+  /* road */
+  .qr-road-shadow {
+    stroke-width: 26;
+  }
+  .qr-road-edge {
+    stroke-width: 22;
+  }
+  .qr-road-base {
+    stroke-width: 17;
+  }
+  .qr-road-dash {
+    stroke-width: 2;
+    stroke-dasharray: 8 12;
+  }
+
+  /* stops */
+  .qr-stop {
+    grid-template-columns: 54px minmax(0, 1fr);
+    gap: 12px;
+  }
+  .qr-stop.right .qr-node-wrap {
+    transform: translateX(6px);
+  }
+  [dir="rtl"] .qr-stop.right .qr-node-wrap {
+    transform: translateX(-6px);
+  }
+  .qr-node {
+    width: 50px;
+    height: 50px;
+    padding: 3px;
+    box-shadow:
+      0 0 0 5px rgba(239, 99, 38, 0.14),
+      0 10px 22px -10px rgba(239, 99, 38, 0.95);
+  }
+  .qr-node::before {
+    inset: 3px;
+  }
+  .qr-node-num {
+    font-size: 15px;
+  }
+  .qr-node-type {
+    width: 26px;
+    height: 26px;
+    bottom: -6px;
+    inset-inline-end: -6px;
+    font-size: 12px;
+  }
+  .qr-node-state {
+    width: 22px;
+    height: 22px;
+    top: -5px;
+    inset-inline-start: -5px;
+    font-size: 10px;
+    border-width: 2px;
+  }
+
+  /* start / finish markers */
+  .qr-terminal {
+    padding-inline-start: 0;
+  }
+  .qr-terminal-pin {
+    width: 46px;
+    height: 46px;
+    font-size: 18px;
+  }
+  .qr-terminal.finish .qr-terminal-pin {
+    width: 58px;
+    height: 58px;
+    font-size: 24px;
+  }
+  .qr-terminal-label strong {
+    font-size: 15px;
+  }
+}

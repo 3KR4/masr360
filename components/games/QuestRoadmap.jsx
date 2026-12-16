@@ -188,7 +188,11 @@ export default function QuestRoadmap({ stages = [], progress = null }) {
                 {/* Type tab sticking out of the card's top edge */}
                 <span className="qr-tab">
                   {isPhoto ? <FaCamera /> : <FaListCheck />}
-                  {isPhoto ? g.photo_type : g.choose_type}
+                  {/* full label on wide screens, a short one when the card is narrow */}
+                  <span className="qr-tab-full">{isPhoto ? g.photo_type : g.choose_type}</span>
+                  <span className="qr-tab-short">
+                    {isPhoto ? g.photo_type_short : g.choose_type_short}
+                  </span>
                 </span>
 
                 <div className="qr-card-body">

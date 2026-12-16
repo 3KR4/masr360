@@ -1,0 +1,235 @@
+/* ==========================================================================
+   Shared modal shell — .order-details-* classes
+   Used by the support ticket modals (view / edit) and the dashboard
+   "edit order" modal. Same look as the order details modal (.odm): dimmed,
+   blurred backdrop, centred card with a sunset hairline, sticky header and a
+   scrolling body.
+   ========================================================================== */
+
+/* No page scroll behind an open modal */
+body:has(.order-details-overlay) {
+  overflow: hidden;
+}
+
+.order-details-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(20, 8, 4, 0.62);
+  backdrop-filter: blur(10px) saturate(1.1);
+  -webkit-backdrop-filter: blur(10px) saturate(1.1);
+  animation: mshell-fade 0.28s ease both;
+}
+[data-theme="dark"] .order-details-overlay {
+  background: rgba(0, 0, 0, 0.72);
+}
+
+.order-details-modal {
+  position: relative;
+  width: min(620px, 100%);
+  max-height: min(90vh, 900px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: var(--paragraph);
+  background: var(--section-color);
+  border: 1px solid var(--border-color);
+  border-radius: 28px;
+  box-shadow:
+    0 30px 80px -20px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(239, 99, 38, 0.06);
+  animation: mshell-rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+/* sunset hairline on top */
+.order-details-modal::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  z-index: 2;
+  background: var(--brand-sunset, var(--main-gradient));
+}
+/* the form fills the card so its body can scroll and the footer stays put */
+.order-details-modal > form {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1 1 auto;
+}
+
+/* ---------- header ---------- */
+.order-details-header {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 24px 24px 18px;
+  border-bottom: 1px solid var(--border-color);
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgba(249, 172, 38, 0.14), transparent 55%),
+    var(--section-color);
+}
+[dir="rtl"] .order-details-header {
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgba(249, 172, 38, 0.14), transparent 55%),
+    var(--section-color);
+}
+.order-details-header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.order-details-tag {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 50px;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--on-accent, #fff);
+  background: var(--brand-sunset, var(--main-gradient));
+  direction: ltr;
+}
+.order-details-title-wrap {
+  min-width: 0;
+}
+.order-details-title {
+  margin: 0;
+  font-family: var(--font-display, inherit);
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 1.3;
+  color: var(--title-color);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  word-break: break-word;
+}
+.order-details-close-btn {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  color: var(--paragraph);
+  background: var(--surface-color);
+  border: 1px solid var(--border-color);
+  transition:
+    color 0.2s ease,
+    background 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.25s ease;
+}
+.order-details-close-btn:hover:not(:disabled) {
+  color: var(--on-accent, #fff);
+  background: var(--main-gradient);
+  border-color: transparent;
+  transform: rotate(90deg);
+}
+.order-details-close-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ---------- body ---------- */
+.order-details-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--main-color) 45%, transparent) transparent;
+}
+.order-details-body::-webkit-scrollbar {
+  width: 6px;
+}
+.order-details-body::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--main-color) 45%, transparent);
+  border-radius: 6px;
+}
+/* footer row (inline-styled in the components) stays at the bottom */
+.order-details-body + div,
+.order-details-modal > form > .order-details-body + div {
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+/* ---------- small screens: bottom sheet ---------- */
+@media (max-width: 600px) {
+  .order-details-overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+  .order-details-modal {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: 92vh;
+    border-radius: 26px 26px 0 0;
+    border-bottom: 0;
+    animation-name: mshell-sheet;
+  }
+  .order-details-header {
+    padding: 20px 18px 14px;
+  }
+  .order-details-title {
+    font-size: 17px;
+  }
+  .order-details-body {
+    padding: 18px !important;
+    max-height: none !important;
+  }
+  .order-details-body + div {
+    padding: 14px 18px calc(14px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .order-details-body + div > button {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+}
+
+@keyframes mshell-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes mshell-rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes mshell-sheet {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .order-details-overlay,
+  .order-details-modal {
+    animation: none;
+  }
+}

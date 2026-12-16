@@ -22,6 +22,7 @@ import { getOrder, updateOrder } from "@/services/orders/orders.service";
 import SelectOptions from "@/components/dashboard/forms/SelectOptions";
 import { EGYPT_CITIES } from "@/constants/egyptCities";
 import "@/styles/components/order-details-modal.css";
+import "@/styles/components/modal-shell.css";
 import "@/styles/dashboard/edit-order-modal.css";
 
 const STATUS_RAW = [

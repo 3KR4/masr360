@@ -1133,3 +1133,18 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Closing: the official M360 lockup instead of typed text */
+.ab-closing__brand.ab-closing__logo {
+  display: flex;
+  justify-content: center;
+  margin: 0 auto 28px;
+  background: none;
+  color: inherit;
+  animation: none;
+  filter: drop-shadow(0 14px 30px rgba(239, 99, 38, 0.3));
+}
+.ab-closing__logo .brand-logo img {
+  width: clamp(240px, 46vw, 520px) !important;
+  height: auto !important;
+}

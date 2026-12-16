@@ -321,3 +321,112 @@
     top: 68px;
   }
 }
+
+/* ==========================================================================
+   Mobile quick navigation
+   - .legal-sidebar: the full box, in the page (all sections visible)
+   - .legal-quicknav-strip: one swipeable line under the header, shown once
+     the box has been scrolled past; the active section stays centred
+     (LegalPage.jsx)
+   ========================================================================== */
+.legal-quicknav-strip {
+  display: none;
+}
+@media (max-width: 768px) {
+  .legal-sidebar {
+    position: relative;
+    top: auto;
+    z-index: 1;
+    background: var(--section-color);
+    border: 1px solid var(--second-color);
+    border-radius: 24px;
+    margin-bottom: 0;
+  }
+
+  .legal-quicknav-strip {
+    display: block;
+    position: fixed;
+    top: 71px;
+    left: 12px;
+    right: 12px;
+    z-index: 900;
+    padding: 8px 0;
+    border-radius: 50px;
+    background: color-mix(in srgb, var(--section-color) 92%, transparent);
+    border: 1px solid var(--second-color);
+    box-shadow: 0 14px 30px -16px rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(-14px) scale(0.97);
+    transition:
+      opacity 0.3s ease,
+      transform 0.45s cubic-bezier(0.34, 1.4, 0.64, 1),
+      visibility 0s linear 0.45s;
+  }
+  .legal-quicknav-strip.show {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: none;
+    transition:
+      opacity 0.3s ease,
+      transform 0.45s cubic-bezier(0.34, 1.4, 0.64, 1),
+      visibility 0s;
+  }
+  .legal-quicknav-strip .sidebar-list {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0 10px;
+    list-style: none;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 10px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%);
+  }
+  .legal-quicknav-strip .sidebar-list::-webkit-scrollbar {
+    display: none;
+  }
+  .legal-quicknav-strip li {
+    flex: 0 0 auto;
+    scroll-snap-align: center;
+  }
+  .legal-quicknav-strip .sidebar-item {
+    display: block;
+    white-space: nowrap;
+    padding: 7px 14px;
+    border-radius: 50px;
+    font-size: 12.5px;
+    font-weight: 600;
+    text-decoration: none;
+    color: var(--paragraph);
+    border: 1px solid var(--border-color);
+    transition: color 0.25s ease, background 0.25s ease, border-color 0.25s ease;
+  }
+  .legal-quicknav-strip .sidebar-item.active {
+    font-weight: 700;
+    color: var(--on-accent, #fff);
+    background: var(--main-gradient);
+    border-color: transparent;
+  }
+}
+@media (max-width: 500px) {
+  .legal-quicknav-strip {
+    top: 68px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .legal-quicknav-strip,
+  .legal-quicknav-strip.show {
+    transition: none;
+  }
+}

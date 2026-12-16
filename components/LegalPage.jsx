@@ -401,6 +401,40 @@ export default function LegalPage({ activeTab = "privacy" }) {
     return () => observer.disconnect();
   }, [sections, activeTab]);
 
+  // Mobile: the full quick-nav box sits in the page. Once it has been
+  // scrolled past, a compact one-line strip slides in under the header.
+  const sidebarRef = useRef(null);
+  const [stripShown, setStripShown] = useState(false);
+  useEffect(() => {
+    const box = sidebarRef.current;
+    if (!box || !("IntersectionObserver" in window)) return undefined;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        // gone above the header = scrolled past it
+        setStripShown(!entry.isIntersecting && entry.boundingClientRect.top < 0);
+      },
+      { rootMargin: "-72px 0px 0px 0px", threshold: 0 },
+    );
+    io.observe(box);
+    return () => io.disconnect();
+  }, []);
+
+  // Keep the active item centred in the strip (only the strip scrolls)
+  const navListRef = useRef(null);
+  useEffect(() => {
+    if (!stripShown) return;
+    const list = navListRef.current;
+    if (!list || list.scrollWidth <= list.clientWidth + 1) return;
+    const item = list.querySelector(".sidebar-item.active");
+    if (!item) return;
+    const listBox = list.getBoundingClientRect();
+    const itemBox = item.getBoundingClientRect();
+    const delta =
+      itemBox.left + itemBox.width / 2 - (listBox.left + listBox.width / 2);
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    list.scrollBy({ left: delta, behavior: reduce ? "auto" : "smooth" });
+  }, [activeId, stripShown]);
+
   const handleNavClick = (e, id) => {
     e.preventDefault();
     setActiveId(id);
@@ -457,6 +491,7 @@ export default function LegalPage({ activeTab = "privacy" }) {
         <div className="legal-layout">
           {/* Left Sticky Sidebar */}
           <aside
+            ref={sidebarRef}
             className="legal-sidebar"
             aria-label={isArabic ? "التنقل في هذه الصفحة" : "On this page navigation"}
           >
@@ -482,6 +517,27 @@ export default function LegalPage({ activeTab = "privacy" }) {
               </ul>
             </nav>
           </aside>
+
+          {/* Mobile only: compact strip shown after the box above is scrolled past */}
+          <div
+            className={`legal-quicknav-strip ${stripShown ? "show" : ""}`}
+            aria-hidden={!stripShown}
+          >
+            <ul className="sidebar-list" ref={navListRef}>
+              {sections.map((sec) => (
+                <li key={sec.id}>
+                  <a
+                    href={`#${sec.id}`}
+                    tabIndex={stripShown ? 0 : -1}
+                    className={`sidebar-item ${activeId === sec.id ? "active" : ""}`}
+                    onClick={(e) => handleNavClick(e, sec.id)}
+                  >
+                    {sec.title}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
 
           {/* Right Main Content Card */}
           <main className="legal-content-card">

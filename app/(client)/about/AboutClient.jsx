@@ -2,6 +2,7 @@
 import { useEffect, useRef } from "react";
 import Image from "next/image";
 import Navigations from "@/components/Navigations";
+import BrandLogo from "@/components/brand/BrandLogo";
 import "@/styles/pages/discover.css";
 import "@/styles/pages/about.css";
 import useTranslate from "@/Contexts/useTranslation";
@@ -305,8 +306,9 @@ export default function AboutClient() {
 
         {/* ================= CLOSING ================= */}
         <section className="ab-closing" data-ab>
-          <h2 className="ab-closing__brand" dir="ltr">
-            M360
+          {/* Official lockup (same as the footer), theme-aware */}
+          <h2 className="ab-closing__brand ab-closing__logo" dir="ltr">
+            <BrandLogo variant="lockup" alt="M360" />
           </h2>
           <div className="ab-closing__lines">
             {a.closing.map((line, i) => (

@@ -13,6 +13,7 @@ import { LuLayoutGrid } from "react-icons/lu";
 import { mainContext } from "@/Contexts/mainContext";
 import useTranslate from "@/Contexts/useTranslation";
 import "@/styles/components/order-details-modal.css";
+import "@/styles/components/modal-shell.css";
 
 export default function TicketDetailsModal({
   ticket,

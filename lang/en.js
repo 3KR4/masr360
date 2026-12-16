@@ -656,6 +656,8 @@ const en = {
     stages: "Stages",
     choose_type: "Multiple Choice",
     photo_type: "Photo Verification",
+    choose_type_short: "Quiz",
+    photo_type_short: "Verified photo",
     attempt: "Attempt",
     attempts_left: "attempts left",
     attempt_tier_1: "1st Attempt: 100% Credits",

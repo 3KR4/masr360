@@ -11,6 +11,7 @@ import { useNotification } from "@/Contexts/NotificationContext";
 import { updateTicket } from "@/services/support/support.service";
 import SelectOptions from "@/components/dashboard/forms/SelectOptions";
 import "@/styles/components/order-details-modal.css";
+import "@/styles/components/modal-shell.css";
 
 const STATUS_RAW = [
   { value: "open", labelKey: "open" },
