@@ -42,6 +42,22 @@ export const getLocalizedSpecifications = (specs, locale = "EN") => {
   }));
 };
 
+/** tags arrive as an array, a JSON string or a comma list (used for SEO keywords) */
+export const parseTags = (tags) => {
+  if (Array.isArray(tags)) return tags.map(String).filter(Boolean);
+  if (typeof tags !== "string" || !tags.trim()) return [];
+  try {
+    const parsed = JSON.parse(tags);
+    if (Array.isArray(parsed)) return parsed.map(String).filter(Boolean);
+  } catch {
+    // not JSON: fall through to a plain list
+  }
+  return tags
+    .split(",")
+    .map((x) => x.trim())
+    .filter(Boolean);
+};
+
 export const normalizeProduct = (p) => ({
   id: p._id,
   name: p.name,
@@ -50,6 +66,7 @@ export const normalizeProduct = (p) => ({
   sale: p.discount,
   category: p.category?._id || p.category,
   categoryName: p.category?.name,
+  categoryIcon: p.category?.icon || "",
   categoryTranslations: p.category?.translations || null,
   rate: p.avgRating,
   reviewsCount: p.reviewsCount,

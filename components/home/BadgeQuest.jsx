@@ -80,6 +80,8 @@ export default function BadgeQuest() {
       className={`badge-quest ${inView ? "in-view" : ""}`}
       aria-labelledby="badge-quest-title"
     >
+      {/* the turning sun, in a layer that fades out at the top and bottom */}
+      <div className="badge-quest__bg" aria-hidden="true" />
       <div className="container badge-quest__inner">
         <div className="badge-quest__copy">
           <span className="brand-eyebrow">

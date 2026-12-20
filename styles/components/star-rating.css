@@ -1,6 +1,7 @@
 /* components/ui/StarRating.jsx — matches MUI's read-only Rating */
 .star-rating {
   display: inline-flex;
+  gap: 0.08em;
   position: relative;
   color: var(--star-color, var(--main-color));
   line-height: 1;
@@ -19,10 +20,10 @@
   fill: currentColor;
   flex-shrink: 0;
 }
-/* empty stars: same colour the site forced on MUI's (.MuiRating-iconEmpty) */
+/* empty stars: the same orange, lighter, so every rating reads as one colour */
 .star-rating__empty {
   display: flex;
-  color: var(--border-color);
+  color: color-mix(in srgb, var(--star-color, var(--main-color)) 38%, transparent);
 }
 .star-rating__fill {
   position: absolute;

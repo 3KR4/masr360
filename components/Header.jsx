@@ -719,6 +719,15 @@ function Header() {
             <>
               <button className="btn cart desktop-only-action">
                 <FaCartShopping title={t.header.cart} />
+                {carts?.length > 0 && (
+                  <span
+                    key={carts.length}
+                    className="header-cart-badge"
+                    aria-label={`${carts.length}`}
+                  >
+                    {carts.length > 99 ? "99+" : carts.length}
+                  </span>
+                )}
                 <MiniCart />
               </button>
               <button className="btn user desktop-only-action">

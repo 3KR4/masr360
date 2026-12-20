@@ -7,6 +7,7 @@ export default function Navigations({
   items = [],
   container = "fluid",
   isDashBoard = false,
+  linkLast = false, // keep the last crumb a link (it is not the current page)
 }) {
   const t = useTranslate();
 
@@ -38,7 +39,11 @@ export default function Navigations({
             /{" "}
           </span>
 
-          {index === items.length - 1 ? (
+          {index === items.length - 1 && linkLast && item.href ? (
+            <Link href={item.href} className="active">
+              {item.name}
+            </Link>
+          ) : index === items.length - 1 ? (
             <span className="active">{item.name}</span>
           ) : (
             <Link href={item.href}>{item.name}</Link>

@@ -1,7 +1,7 @@
 "use client";
 /**
  * Shared building blocks for the single "details" pages
- * (places, Masr nights, events). Styles: styles/pages/place-details.css,
+ * (places, Masr nights, events, marketplace products). Styles: styles/pages/place-details.css,
  * everything scoped under the .place-page root.
  */
 import { useState, useEffect, useRef, useCallback } from "react";
@@ -301,12 +301,12 @@ export function DetailsSkeleton() {
   );
 }
 
-export function DetailsEmpty({ pageRef, title, desc, backHref, backLabel }) {
+export function DetailsEmpty({ pageRef, title, desc, backHref, backLabel, icon: Icon = FaMapLocationDot }) {
   return (
     <div className="place-page" ref={pageRef}>
       <div className="pp-empty container">
         <span className="pp-empty-icon">
-          <FaMapLocationDot />
+          <Icon />
         </span>
         <h2>{title}</h2>
         <p>{desc}</p>
@@ -690,8 +690,12 @@ export function LocationSection({ name, gov, mapsUrl, iframeSrc, onShare, notify
 
 /* ---------------------------------------------------------------- related */
 
+/** a row shows up to 4 cards: "See all" only when there is more than that */
+const RAIL_ROW = 4;
+
 export function RelatedRail({ items, type, eyebrow, title, seeAllHref, p }) {
   if (!items?.length) return null;
+  const showSeeAll = Boolean(seeAllHref) && items.length > RAIL_ROW;
   return (
     <section className="pp-more container">
       <div className="pp-section-head">
@@ -699,7 +703,7 @@ export function RelatedRail({ items, type, eyebrow, title, seeAllHref, p }) {
           <span className="pp-eyebrow">{eyebrow}</span>
           <h2 className="pp-h2">{title}</h2>
         </div>
-        {seeAllHref && (
+        {showSeeAll && (
           <Link href={seeAllHref} className="pp-btn-ghost sm">
             <span>{p.seeAll}</span>
             <FaArrowRight className="pp-flip-rtl" />

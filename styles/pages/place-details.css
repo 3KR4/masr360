@@ -8,7 +8,7 @@
   --pp-radius: 28px;
   --pp-gap: 22px;
   --pp-sticky-top: max(10px, calc(var(--pp-header-h, 82px) + 12px + var(--sticky-shift, 0px)));
-  padding-top: calc(var(--pp-header-h, 82px) + 18px);
+  padding-top: calc(var(--pp-header-h, 82px) + 40px);
   padding-bottom: 60px;
   overflow-x: clip;
 }

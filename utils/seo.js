@@ -37,6 +37,7 @@ export function buildSEO({
   noindex = false,
   extraOpenGraph = {},
   extraTwitter = {},
+  keywords,
 }) {
   const formattedTitle = title?.includes("M360")
     ? title
@@ -56,6 +57,7 @@ export function buildSEO({
   return {
     title: formattedTitle,
     description: cleanDescription,
+    ...(Array.isArray(keywords) && keywords.length ? { keywords } : null),
     alternates: {
       canonical: canonicalUrl,
     },

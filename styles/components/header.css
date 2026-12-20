@@ -2257,3 +2257,51 @@ header.auth-pending .btn.cart,
 header.auth-pending .btn.user {
   visibility: hidden;
 }
+
+/* ==========================================================================
+   DESKTOP CART COUNT (same badge as the mobile bottom bar)
+   The button stays unpositioned (its menu is placed against .actions-btns),
+   so the badge sits over the icon's corner with negative margins instead.
+   ========================================================================== */
+header .actions-btns .btn.cart {
+  display: flex;
+  align-items: flex-start;
+}
+header .actions-btns .header-cart-badge {
+  position: relative;
+  z-index: 1;
+  align-self: flex-start;
+  margin-top: -6px;
+  margin-inline-start: -16px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--red-color);
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  border: 2px solid var(--body-color);
+  pointer-events: none;
+  animation: headerBadgePop 0.45s var(--ease-pop) both;
+}
+@keyframes headerBadgePop {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  header .actions-btns .header-cart-badge {
+    animation: none;
+  }
+}

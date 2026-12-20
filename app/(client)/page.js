@@ -5,7 +5,8 @@ import BadgeQuest from "@/components/home/BadgeQuest";
 import Categories from "@/components/home/Categories";
 import Governorates from "@/components/home/Governorates";
 import Places from "@/components/home/Places";
-import Products from "@/components/home/Products";
+import MarketplaceShowcase from "@/components/home/MarketplaceShowcase";
+import { normalizeProduct } from "@/services/normalizers/productNormalizer";
 import Nights from "@/components/home/Nights";
 import Events from "@/components/home/Events";
 import Games from "@/components/home/Games";
@@ -40,18 +41,48 @@ async function getHeroSlides() {
   }
 }
 
+// Newest marketplace pieces for the home showcase, in the first HTML too.
+const SHOWCASE_LIMIT = 3;
+async function getShowcaseProducts() {
+  try {
+    const res = await fetch(
+      `${API_BASE}/products?page=1&limit=${SHOWCASE_LIMIT}&sort=createdAt%2Cdesc`,
+      { next: { revalidate: 300 } },
+    );
+    if (!res.ok) return null;
+    const json = await res.json();
+    const list = Array.isArray(json?.data)
+      ? json.data
+      : Array.isArray(json?.products)
+        ? json.products
+        : [];
+    return {
+      products: list.map(normalizeProduct),
+      total: Number(json?.total) || list.length,
+    };
+  } catch {
+    return null;
+  }
+}
+
 export default async function Home() {
-  const heroSlides = await getHeroSlides();
+  const [heroSlides, showcase] = await Promise.all([
+    getHeroSlides(),
+    getShowcaseProducts(),
+  ]);
   return (
     <>
       <LandingSwiper initialSlides={heroSlides} />
       <WhatIsM360 />
       <BadgeQuest />
       <Games />
+      <MarketplaceShowcase
+        initialProducts={showcase?.products || null}
+        initialTotal={showcase?.total || 0}
+      />
       <Categories />
       <Governorates />
       <Places />
-      <Products />
       <Nights />
       <Events />
     </>

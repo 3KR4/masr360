@@ -1523,14 +1523,9 @@
 .what-is-m360-main-wrapper {
   background: transparent;
 }
+/* no divider line: the intro flows straight into the Badge Quest section */
 .what-is-m360-main-wrapper::before {
-  background: repeating-linear-gradient(
-    90deg,
-    var(--main-color) 0 6px,
-    transparent 6px 14px
-  );
-  opacity: 0.35;
-  height: 2px;
+  display: none;
 }
 .what-is-m360-main-wrapper .bg-eye {
   opacity: 0.035;
@@ -2156,4 +2151,11 @@
     27vw + 60px,
     380px
   ); /* 380 from ~1185px wide, 280 on phones */
+}
+
+/* The "See all" fade under a home grid (.limit-to-show > .overlay-layer) bleeds
+   ~110px past its own section, over the top of the next one: keep the next
+   section's title above it so it is never half hidden. */
+:is(.governorates, .places, .products, .events, .nights) > .title-holder {
+  z-index: 2;
 }

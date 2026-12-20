@@ -142,7 +142,31 @@ a:hover .brand-logo__sun,
   overflow: hidden;
   isolation: isolate;
 }
-.badge-quest::before {
+/* Background layer: clips the sun to the section but fades it in and out
+   at the top and bottom, so the section has no hard edge against the ones
+   above and below it. */
+.badge-quest__bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    transparent 0,
+    #000 180px,
+    #000 calc(100% - 180px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    180deg,
+    transparent 0,
+    #000 180px,
+    #000 calc(100% - 180px),
+    transparent 100%
+  );
+}
+.badge-quest__bg::before {
   /* giant slow-turning sun behind the board */
   content: "";
   position: absolute;
