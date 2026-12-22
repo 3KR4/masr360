@@ -14,6 +14,7 @@ import {
   FaCompass,
   FaArrowRight,
 } from "react-icons/fa";
+import MainTitle from "@/components/ui/MainTitle";
 
 function PlacesComingSoon({ govName, t }) {
   const copy = t.sectionsTitles.governorate_coming_soon(govName);
@@ -191,11 +192,9 @@ export default function GovernorateDetailsClient({ slug: propSlug }) {
       {/* Mobile only: name + description below the image instead of over it */}
       {!loading && governorate && (
         <div className="gov-intro title-holder pages container">
-          <h2 className="main-title">
-            <hr />
+          <MainTitle as="h2">
             {govName}
-            <hr />
-          </h2>
+          </MainTitle>
           {govDesc && <p className="gov-intro-desc">{govDesc}</p>}
         </div>
       )}
@@ -224,16 +223,14 @@ export default function GovernorateDetailsClient({ slug: propSlug }) {
           </div>
 
           <div className="title-holder pages container gov-places-title">
-            <h1 className="main-title">
-              <hr />
+            <MainTitle as="h1">
               <span className="gov-title-full">
                 {t.sectionsTitles.governorate_places(govName).mainTitle}
               </span>
               <span className="gov-title-short">
                 {t.sectionsTitles.governorate_places(govName).shortTitle}
               </span>
-              <hr />
-            </h1>
+            </MainTitle>
             <p className="sub-title">
               {t.sectionsTitles.governorate_places(govName).subTitle}
             </p>

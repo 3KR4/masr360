@@ -789,6 +789,9 @@ header .actions-btns .btn:hover .menu {
   padding-bottom: 0;
   border-top: 1px solid var(--border-color);
 }
+.cartMenu .total strong {
+  color: var(--main-color);
+}
 .cartMenu .total span {
   font-size: 14px;
   font-weight: 700;

@@ -21,7 +21,8 @@ const BADGES = [
 ];
 
 const TOTAL = 27;
-const LOCKED_PREVIEW = 2;
+// the next two badges, shown greyed out behind a lock
+const LOCKED_PREVIEW = ["red-sea", "south-sinai"];
 
 export default function BadgeQuest() {
   const { locale } = useContext(mainContext);
@@ -158,14 +159,21 @@ export default function BadgeQuest() {
                 />
               </li>
             ))}
-            {Array.from({ length: LOCKED_PREVIEW }).map((_, i) => (
+            {LOCKED_PREVIEW.map((key, i) => (
               <li
-                key={`locked-${i}`}
+                key={`locked-${key}`}
                 className="badge-tile locked"
                 style={{ "--i": BADGES.length + i }}
                 aria-label={copy.locked}
               >
                 <span className="locked-disc">
+                  <Image
+                    src={`/brand/badges/${key}-icon.webp`}
+                    alt=""
+                    width={96}
+                    height={96}
+                    className="locked-art"
+                  />
                   <FaLock />
                 </span>
                 <span className="locked-label">{copy.locked}</span>

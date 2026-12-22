@@ -42,7 +42,7 @@ async function getHeroSlides() {
 }
 
 // Newest marketplace pieces for the home showcase, in the first HTML too.
-const SHOWCASE_LIMIT = 3;
+const SHOWCASE_LIMIT = 12; // keep in step with components/home/MarketplaceShowcase.jsx
 async function getShowcaseProducts() {
   try {
     const res = await fetch(

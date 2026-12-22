@@ -74,10 +74,7 @@ export default function CardItem({ item, type, previewGame = false }) {
     event.stopPropagation();
     if ((!isProduct && !isPlace) || togglingFav) return;
     const targetType = isProduct ? "Product" : "Place";
-    if (favorited) {
-      router.push("/favorites");
-      return;
-    }
+    // a filled heart takes the item out again (toggle both ways)
     setTogglingFav(true);
     try {
       await toggleItem(targetType, item?.id);
@@ -172,6 +169,21 @@ export default function CardItem({ item, type, previewGame = false }) {
     return `${months} ${locale === "AR" ? "شهر" : "months"}`;
   };
 
+  // product image badges (top start corner): the sub category (the category
+  // when there is none) + a low-stock warning under it
+  const pickCatName = (tr, name) =>
+    tr?.[activeLocale]?.name || tr?.[activeLocaleLower]?.name || name || "";
+  const subCatName = isProduct
+    ? pickCatName(item?.subCategoryTranslations, item?.subCategoryName)
+    : "";
+  const categoryName = isProduct
+    ? subCatName || pickCatName(item?.categoryTranslations, item?.categoryName)
+    : "";
+  const categoryIcon = subCatName ? item?.subCategoryIcon : item?.categoryIcon;
+  const stockLeft = Number(item?.stock || 0);
+  const lowStock = isProduct && stockLeft > 0 && stockLeft < 5;
+  const AR = activeLocale === "AR";
+
   const eventStartAt = item?.startDate || item?.eventStartAt;
   const eventDuration =
     item?.eventLasts || getEventDuration(item?.startDate, item?.endDate);
@@ -182,20 +194,57 @@ export default function CardItem({ item, type, previewGame = false }) {
         <div className="actions-icon">
           <button
             type="button"
-            className={`wish-icon ${favorited ? "active" : ""}`}
+            className={`wish-icon ${favorited ? "active" : ""}${togglingFav ? " is-busy" : ""}`}
             onClick={handleToggleFavorite}
             disabled={togglingFav}
-            aria-label={favorited ? "Open favorites" : "Add to favorites"}
+            aria-pressed={favorited}
+            aria-label={
+              favorited
+                ? AR
+                  ? "إزالة من المفضلة"
+                  : "Remove from favorites"
+                : AR
+                  ? "أضف للمفضلة"
+                  : "Add to favorites"
+            }
+            title={
+              favorited
+                ? AR
+                  ? "إزالة من المفضلة"
+                  : "Remove from favorites"
+                : AR
+                  ? "أضف للمفضلة"
+                  : "Add to favorites"
+            }
           >
             {favorited ? <FaHeart /> : <FaRegHeart />}
           </button>
           {isProduct && (
             <button
               type="button"
-              className={`cart-icon ${inCart ? "active" : ""}`}
+              className={`cart-icon ${inCart ? "active" : ""}${addingToCart ? " is-busy" : ""}`}
               onClick={handleAddToCart}
               disabled={isOutOfStock || addingToCart}
-              aria-label={inCart ? "Open cart" : "Add to cart"}
+              aria-label={
+                inCart
+                  ? AR
+                    ? "في السلة، افتح السلة"
+                    : "In your cart, open cart"
+                  : AR
+                    ? "أضف للسلة"
+                    : "Add to cart"
+              }
+              title={
+                isOutOfStock
+                  ? t.mainCard.outOfStock
+                  : inCart
+                    ? AR
+                      ? "في السلة"
+                      : "In your cart"
+                    : AR
+                      ? "أضف للسلة"
+                      : "Add to cart"
+              }
             >
               <FaCartShopping />
             </button>
@@ -229,6 +278,25 @@ export default function CardItem({ item, type, previewGame = false }) {
         />
         {!isGov && !previewGame && (
           <button className="main-button">{getButtonText()}</button>
+        )}
+        {isProduct && (categoryName || lowStock) && (
+          <span className="card-badges">
+            {categoryName && (
+              <span className="card-cat">
+                {categoryIcon && <span>{categoryIcon}</span>}
+                {categoryName}
+              </span>
+            )}
+            {lowStock && (
+              <span className="card-low">
+                {t.sectionsTitles?.marketplace_showcase?.lowStock
+                  ? t.sectionsTitles.marketplace_showcase.lowStock(stockLeft)
+                  : AR
+                    ? `باقي ${stockLeft} بس`
+                    : `Only ${stockLeft} left`}
+              </span>
+            )}
+          </span>
         )}
         {/* Steps count, floating on the image's top start corner */}
         {isGame && Number(item?.totalSteps) > 0 && (
@@ -286,21 +354,13 @@ export default function CardItem({ item, type, previewGame = false }) {
         </div>
 
         {/* RATING (game cards don't show reviews) */}
-        {(isProduct || isNight) && !previewGame && (
+        {/* only when there is something to show: no "no reviews yet" line */}
+        {(isProduct || isNight) && !previewGame && item?.rate > 0 && (
           <div className="reviews">
-            {item?.rate > 0 ? (
-              <>
-                <StarRating
-                  value={item?.rate || 0}
-                  size={18}
-                />
-                <span className="count">
-                  {item?.reviewsCount || 0} {t.mainCard.reviews}
-                </span>
-              </>
-            ) : (
-              <p>{locale === "AR" ? "لا توجد تقييمات بعد" : "no reviews yet"}</p>
-            )}
+            <StarRating value={item.rate} size={18} />
+            <span className="count">
+              {item?.reviewsCount || 0} {t.mainCard.reviews}
+            </span>
           </div>
         )}
         {isGame && item?.difficulty && t.games[item.difficulty] && (

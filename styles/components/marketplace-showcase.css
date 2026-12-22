@@ -1,111 +1,63 @@
 /* Home page marketplace section (components/home/MarketplaceShowcase.jsx).
-   Animations use transform/opacity only. */
+   Full width: intro in the container, then a full-bleed row of panels.
+   The open panel widens with flex-grow; everything else animates with
+   transform/opacity only. */
 
 .mkt-showcase {
-  /* the "See all" fade under the grid above (home.css .limit-to-show) bleeds
-     ~110px past its section: sit above it and leave room for it */
   position: relative;
-  z-index: 2;
-  margin: 75px auto;
+  /* 1, not more: enough to sit over the "See all" fade of an earlier
+     section (same level, later in the page), and still under the footer's
+     layer (z-index 1, later still), which holds the scroll-to-top button */
+  z-index: 1;
+  margin: 90px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
 }
+/* the "See all" fade under a home grid (home.css .limit-to-show) bleeds
+   ~110px past its section: leave room for it */
 :where(.governorates, .places, .products, .events, .nights) + .mkt-showcase {
   margin-top: 150px;
 }
 
-.mkt-shell {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
+/* ---------- head ---------- */
+.mkt-head {
   display: grid;
-  grid-template-columns: minmax(300px, 0.78fr) minmax(0, 1.45fr);
-  align-items: stretch;
-  gap: 44px;
-  padding: 48px;
-  border-radius: 36px;
-  background: var(--section-color);
-  border: 1px solid var(--border-color);
-  box-shadow: var(--card-shadow);
+  grid-template-columns: minmax(0, 1.25fr) minmax(280px, 0.75fr);
+  align-items: end;
+  gap: 24px 56px;
 }
-/* warm glow + a faint dotted weave behind the intro */
-.mkt-shell::before,
-.mkt-shell::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  pointer-events: none;
-}
-.mkt-shell::before {
-  inset-inline-start: -160px;
-  top: -180px;
-  width: 520px;
-  height: 520px;
-  border-radius: 50%;
-  background: var(--brand-glow);
-  opacity: 0.9;
-}
-.mkt-shell::after {
-  inset: 0;
-  background-image: radial-gradient(
-    color-mix(in srgb, var(--main-color) 22%, transparent) 1px,
-    transparent 1.5px
-  );
-  background-size: 22px 22px;
-  -webkit-mask-image: linear-gradient(90deg, #000, transparent 45%);
-  mask-image: linear-gradient(90deg, #000, transparent 45%);
-  opacity: 0.55;
-}
-[dir="rtl"] .mkt-shell::after {
-  -webkit-mask-image: linear-gradient(270deg, #000, transparent 45%);
-  mask-image: linear-gradient(270deg, #000, transparent 45%);
-}
-
-/* ---------- intro ---------- */
 .mkt-intro {
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 18px;
+  gap: 16px;
   min-width: 0;
 }
-.mkt-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--main-color);
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-.mkt-eyebrow::before {
-  content: "";
-  width: 28px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--main-gradient);
-}
-[lang="AR"] .mkt-eyebrow {
-  letter-spacing: 0;
-}
+/* a lead line under the section title: brand colour, smaller than it,
+   still clearly above the description */
 .mkt-title {
   margin: 0;
-  color: var(--title-color);
+  color: var(--main-color);
   font-family: var(--font-display);
-  font-weight: 900;
-  font-size: clamp(30px, 3.1vw, 46px);
-  line-height: 1.08;
-  letter-spacing: -0.01em;
+  font-weight: 800;
+  font-size: clamp(20px, 1.7vw, 26px);
+  line-height: 1.25;
 }
 .mkt-sub {
   margin: 0;
   color: var(--paragraph);
   font-size: 15.5px;
   line-height: 1.8;
-  max-width: 46ch;
+  max-width: 62ch;
+}
+.mkt-aside {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 .mkt-points {
   list-style: none;
-  margin: 4px 0 0;
+  margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
@@ -121,19 +73,18 @@
 }
 .mkt-points svg {
   flex: 0 0 auto;
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   padding: 9px;
   border-radius: 12px;
   color: var(--main-color);
   background: color-mix(in srgb, var(--main-color) 13%, transparent);
 }
 .mkt-cta {
-  margin-top: 10px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px 18px;
+  gap: 10px 18px;
 }
 .mkt-browse {
   gap: 10px;
@@ -160,85 +111,139 @@
   opacity: 0.8;
 }
 
-/* ---------- bento grid ---------- */
-.mkt-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  grid-template-rows: repeat(2, minmax(250px, 1fr));
-  gap: 16px;
-  min-width: 0;
-}
-.mkt-grid[data-count="1"] {
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(460px, 1fr);
-}
-.mkt-grid[data-count="2"] {
-  grid-template-rows: minmax(460px, 1fr);
-}
-.mkt-grid[data-count="3"] .mkt-card.is-featured {
-  grid-row: span 2;
+/* ---------- the rail ---------- */
+.mkt-rail {
+  display: flex;
+  gap: 12px;
+  height: clamp(460px, 64vh, 580px);
+  padding-inline: clamp(16px, 3vw, 48px);
 }
 
-/* ---------- card ---------- */
-.mkt-card {
+.mkt-panel {
   position: relative;
   overflow: hidden;
   isolation: isolate;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  min-height: 250px;
-  border-radius: 26px;
+  flex: 1 1 0;
+  min-width: 0;
+  border-radius: 28px;
   color: #fff;
   text-decoration: none;
   background: var(--surface-color);
   border: 1px solid var(--border-color);
-  transform: translateZ(0);
   transition:
-    transform 0.45s var(--ease-pop),
+    flex-grow 0.75s var(--ease-out),
     border-color 0.3s ease;
 }
-.mkt-card:hover {
-  transform: translateY(-4px);
+.mkt-panel.is-active {
+  flex-grow: 4.2;
   border-color: color-mix(in srgb, var(--main-color) 55%, transparent);
 }
-.mkt-card:focus-visible {
+.mkt-panel:focus-visible {
   outline: 3px solid var(--main-color);
   outline-offset: 3px;
 }
-.mkt-card-media {
+
+.mkt-panel-media {
   position: absolute;
   inset: 0;
   z-index: -2;
 }
-.mkt-card-media img {
+.mkt-panel-media img {
   object-fit: cover;
-  transition: transform 0.9s var(--ease-out);
+  transform: scale(1.12);
+  transition: transform 1.1s var(--ease-out);
 }
-.mkt-card:hover .mkt-card-media img {
-  transform: scale(1.06);
+.mkt-panel.is-active .mkt-panel-media img {
+  transform: scale(1);
 }
-.mkt-card.is-sold .mkt-card-media img {
+.mkt-panel.is-sold .mkt-panel-media img {
   filter: grayscale(0.6);
 }
-/* keeps the text readable on any photo */
-.mkt-card-shade {
+.mkt-panel-shade {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background:
-    linear-gradient(180deg, rgba(20, 9, 5, 0.42) 0%, transparent 26%),
-    linear-gradient(0deg, rgba(20, 9, 5, 0.92) 0%, rgba(20, 9, 5, 0.55) 34%, transparent 64%);
   pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(20, 9, 5, 0.45) 0%, transparent 28%),
+    linear-gradient(0deg, rgba(20, 9, 5, 0.94) 0%, rgba(20, 9, 5, 0.55) 36%, transparent 66%);
+}
+/* closed strips sit a little darker so the open one leads */
+.mkt-panel-shade::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(20, 9, 5, 0.38);
+  transition: opacity 0.6s ease;
+}
+.mkt-panel.is-active .mkt-panel-shade::after {
+  opacity: 0;
 }
 
-.mkt-card-top {
+/* open panel content. The details come in one after another — category,
+   number, name, price, discount, stock, arrow — and leave together, quickly. */
+.mkt-panel-top,
+.mkt-panel-body {
+  position: absolute;
+  inset-inline: 0;
+  pointer-events: none;
+}
+.mkt-panel-top {
+  top: 0;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 8px;
-  padding: 16px;
+  padding: 18px;
 }
+.mkt-panel-body {
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 24px;
+}
+.mkt-panel-top > *,
+.mkt-panel-body > :not(.mkt-panel-foot),
+.mkt-panel-foot > * {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 0.3s ease,
+    transform 0.45s var(--ease-out);
+}
+.mkt-panel-top > * {
+  transform: translateY(-10px);
+}
+.mkt-panel.is-active .mkt-panel-top > *,
+.mkt-panel.is-active .mkt-panel-body > :not(.mkt-panel-foot),
+.mkt-panel.is-active .mkt-panel-foot > * {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.6s ease var(--rd, 0s),
+    transform 0.9s var(--ease-out) var(--rd, 0s);
+}
+/* the order they arrive in */
+.mkt-panel-top > * {
+  --rd: 0.3s;
+}
+.mkt-no {
+  --rd: 0.45s;
+}
+.mkt-panel-name {
+  --rd: 0.6s;
+}
+.mkt-price {
+  --rd: 0.78s;
+}
+.mkt-off {
+  --rd: 0.9s;
+}
+.mkt-go {
+  --rd: 1.02s;
+}
+
 .mkt-chip,
 .mkt-flag {
   display: inline-flex;
@@ -271,43 +276,47 @@
   background: rgba(20, 9, 5, 0.7);
 }
 
-.mkt-card-body {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 20px;
+.mkt-no {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  color: var(--main-color-2);
+  font-variant-numeric: tabular-nums;
 }
-.mkt-featured {
-  align-self: flex-start;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: #ffd29a;
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-[lang="AR"] .mkt-featured {
-  letter-spacing: 0;
-}
-.mkt-card-name {
-  max-width: 60%;
+.mkt-panel-name {
   margin: 0;
+  max-width: 60%;
   color: #fff;
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: 16px;
-  line-height: 1.3;
+  font-size: clamp(20px, 1.7vw, 26px);
+  line-height: 1.25;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.mkt-card.is-featured .mkt-card-name {
-  font-size: clamp(22px, 2vw, 28px);
+/* whole name on desktop (no clamp), the shortened one on phones */
+.mkt-name-short {
+  display: none;
 }
-.mkt-card-foot {
+@media (min-width: 769px) {
+  .mkt-panel-name {
+    display: block;
+    -webkit-line-clamp: unset;
+    overflow: visible;
+  }
+}
+@media (max-width: 768px) {
+  .mkt-name-full {
+    display: none;
+  }
+  .mkt-name-short {
+    display: inline;
+  }
+}
+.mkt-panel-foot {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -322,98 +331,333 @@
 }
 .mkt-price strong {
   font-family: var(--font-display);
-  font-size: 19px;
+  font-size: 26px;
   font-weight: 800;
   line-height: 1;
-  color: #fff;
-}
-.mkt-card.is-featured .mkt-price strong {
-  font-size: 28px;
+  /* the price you pay: brand colour, as across the site */
+  background: var(--main-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 .mkt-price small {
   font-size: 12.5px;
   font-weight: 700;
-  color: rgba(255, 255, 255, 0.8);
+  color: var(--main-color-2);
 }
 .mkt-price s {
   margin-inline-start: 4px;
   font-size: 13px;
   color: rgba(255, 255, 255, 0.6);
 }
-.mkt-stock {
+.mkt-off {
   display: inline-flex;
   align-items: center;
   height: 24px;
-  padding: 0 10px;
+  padding: 0 9px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+  background: var(--main-gradient);
+  white-space: nowrap;
+}
+[data-theme="dark"] .mkt-off {
+  color: var(--body-color);
+}
+.mkt-stock {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 12px;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
   border-radius: 20px;
   font-size: 11.5px;
   font-weight: 700;
   line-height: 1;
   color: #ffd29a;
-  background: rgba(249, 172, 38, 0.18);
+  /* on the photo now: a dark glass pill like the category chip */
+  background: rgba(20, 9, 5, 0.5);
+  border: 1px solid rgba(249, 172, 38, 0.45);
   white-space: nowrap;
 }
 .mkt-go {
   margin-inline-start: auto;
   flex: 0 0 auto;
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   display: grid;
   place-items: center;
   color: #fff;
   background: var(--main-gradient);
+}
+/* the hover turn is on the icon, so it never waits for the reveal delay */
+.mkt-go svg {
   transition: transform 0.4s var(--ease-pop);
 }
-.mkt-card:hover .mkt-go {
-  transform: translateX(4px) rotate(-30deg);
+.mkt-panel:hover .mkt-go svg {
+  transform: rotate(-30deg);
+}
+[dir="rtl"] .mkt-go svg {
+  transform: scaleX(-1);
+}
+[dir="rtl"] .mkt-panel:hover .mkt-go svg {
+  transform: scaleX(-1) rotate(-30deg);
 }
 [data-theme="dark"] .mkt-go,
 [data-theme="dark"] .mkt-flag:not(.is-sold) {
   color: var(--body-color);
 }
-[dir="rtl"] .mkt-go svg {
-  transform: scaleX(-1);
+
+/* the panel after the open one: half open, name + price only.
+   Desktop only — phones show every card in full. */
+@media (min-width: 769px) {
+  .mkt-panel.is-next {
+    flex-grow: 2;
+  }
+  .mkt-panel.is-next .mkt-panel-shade::after {
+    opacity: 0.45;
+  }
+  .mkt-panel.is-next .mkt-panel-media img {
+    transform: scale(1.05);
+  }
+  .mkt-panel.is-next .mkt-panel-body {
+    gap: 8px;
+    padding: 20px;
+  }
+  .mkt-panel.is-next .mkt-panel-body > :not(.mkt-panel-foot),
+  .mkt-panel.is-next .mkt-panel-foot > * {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.6s ease var(--rd, 0s),
+      transform 0.9s var(--ease-out) var(--rd, 0s);
+  }
+  .mkt-panel.is-next .mkt-panel-name {
+    max-width: 100%;
+    font-size: clamp(16px, 1.25vw, 19px);
+  }
+  .mkt-panel.is-next .mkt-price strong {
+    font-size: 20px;
+  }
+  .mkt-panel.is-next .mkt-stock {
+    display: none;
+  }
+  .mkt-panel.is-next .mkt-go {
+    width: 38px;
+    height: 38px;
+  }
 }
-[dir="rtl"] .mkt-card:hover .mkt-go {
-  transform: translateX(-4px) rotate(30deg);
+
+/* outside the 5-panel window: folds to nothing, so the row slides along */
+@media (min-width: 769px) {
+  .mkt-panel {
+    transition:
+      flex-grow 0.75s var(--ease-out),
+      margin 0.75s var(--ease-out),
+      opacity 0.45s ease,
+      border-color 0.3s ease;
+  }
+  .mkt-panel.is-out {
+    flex-grow: 0;
+    margin-inline-end: -12px; /* swallow the rail gap */
+    border-width: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+/* ---------- pager: counter, dots (the open one fills up), slow hint ---------- */
+.mkt-pager {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  margin-top: -14px;
+}
+.mkt-pager-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+/* counter + dots are centred as one group (no hidden spacer beside them) */
+.mkt-counter {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.mkt-counter strong {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 900;
+  color: var(--main-color);
+}
+.mkt-counter span {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--paragraph);
+}
+.mkt-dots {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.mkt-dot {
+  position: relative;
+  overflow: hidden;
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  border: none;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--title-color) 22%, transparent);
+  cursor: pointer;
+  transition:
+    width 0.45s var(--ease-out),
+    background 0.3s ease,
+    transform 0.3s ease;
+}
+.mkt-dot:hover {
+  background: color-mix(in srgb, var(--main-color) 55%, transparent);
+}
+.mkt-dot:focus-visible {
+  outline: 2px solid var(--main-color);
+  outline-offset: 3px;
+}
+/* more pieces beyond the window on that side */
+.mkt-dot.is-edge {
+  transform: scale(0.6);
+}
+.mkt-dot.is-on {
+  width: 54px;
+  background: color-mix(in srgb, var(--main-color) 22%, transparent);
+  transform: none;
+}
+.mkt-dot-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--main-gradient);
+  transform: scaleX(0);
+  transform-origin: left center;
+  animation: mktFill linear forwards;
+}
+[dir="rtl"] .mkt-dot-fill {
+  transform-origin: right center;
+}
+.mkt-pager.is-paused .mkt-dot-fill {
+  animation-play-state: paused;
+}
+@keyframes mktFill {
+  to {
+    transform: scaleX(1);
+  }
+}
+/* under the dots, centred, out of the flow: takes no room shown or hidden */
+.mkt-pager-hint {
+  position: absolute;
+  top: calc(100% + 10px);
+  inset-inline: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  pointer-events: none;
+  color: var(--paragraph);
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(4px);
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s ease;
+}
+.mkt-pager-hint svg {
+  color: var(--main-color);
+  font-size: 11px;
+}
+.mkt-pager.is-slow .mkt-pager-hint {
+  opacity: 1;
+  transform: none;
+}
+
+/* "+N more" panel at the end */
+.mkt-panel--more {
+  flex: 0.9 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 18px 10px;
+  text-align: center;
+  color: var(--title-color);
+  background:
+    radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--main-color) 22%, transparent), transparent 70%),
+    var(--section-color);
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--main-color) 45%, transparent);
+}
+.mkt-panel--more strong {
+  font-family: var(--font-display);
+  font-size: 34px;
+  font-weight: 900;
+  line-height: 1;
+  background: var(--main-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.mkt-panel--more > span:not(.mkt-go) {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--paragraph);
+}
+.mkt-panel--more .mkt-go {
+  margin: 0;
 }
 
 /* ---------- responsive ---------- */
-@media (max-width: 1200px) {
-  .mkt-shell {
-    gap: 32px;
-    padding: 36px;
-  }
-}
 @media (max-width: 1100px) {
-  .mkt-shell {
+  .mkt-head {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .mkt-sub {
-    max-width: 62ch;
+    align-items: start;
   }
   .mkt-points {
     flex-direction: row;
     flex-wrap: wrap;
     gap: 10px 22px;
   }
+  .mkt-rail {
+    height: 460px;
+    gap: 10px;
+  }
+  .mkt-panel.is-active {
+    flex-grow: 5;
+  }
+  .mkt-panel-name {
+    max-width: 85%;
+  }
 }
+
+/* phones: a swipe row of full cards (no hover to open strips) */
 @media (max-width: 768px) {
   .mkt-showcase {
-    margin: 50px auto;
+    margin: 50px 0;
+    gap: 24px;
   }
   :where(.governorates, .places, .products, .events, .nights) + .mkt-showcase {
     margin-top: 120px;
   }
-  .mkt-shell {
-    gap: 22px;
-    padding: 24px 18px;
-    border-radius: 28px;
-  }
-  .mkt-shell::after {
-    -webkit-mask-image: linear-gradient(180deg, #000, transparent 40%);
-    mask-image: linear-gradient(180deg, #000, transparent 40%);
+  .mkt-intro {
+    gap: 12px;
   }
   .mkt-sub {
     font-size: 14.5px;
@@ -423,12 +667,6 @@
   }
   .mkt-points li {
     font-size: 13.5px;
-  }
-  .mkt-intro {
-    gap: 14px;
-  }
-  .mkt-title {
-    font-size: 27px;
   }
   .mkt-points svg {
     width: 32px;
@@ -446,40 +684,49 @@
     width: 100%;
     text-align: center;
   }
-  /* swipe row on phones */
-  .mkt-grid,
-  .mkt-grid[data-count] {
-    display: grid;
-    grid-template-columns: none;
-    grid-template-rows: none;
-    grid-auto-flow: column;
-    grid-auto-columns: 82%;
+  .mkt-rail {
+    height: auto;
     gap: 12px;
-    margin-inline: -18px;
-    padding-inline: 18px;
+    padding-inline: 15px;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
-    scroll-padding-inline: 18px;
+    scroll-padding-inline: 15px;
     scrollbar-width: none;
     overscroll-behavior-x: contain;
   }
-  .mkt-grid::-webkit-scrollbar {
+  .mkt-rail::-webkit-scrollbar {
     display: none;
   }
-  .mkt-grid[data-count="1"] {
-    grid-auto-columns: 100%;
+  /* room after the last card so it too can glide to the front of the row
+     (card 80% + this + the gap = the row's width) */
+  .mkt-rail::after {
+    content: "";
+    flex: 0 0 calc(20% - 12px);
   }
-  .mkt-grid[data-count="3"] .mkt-card.is-featured {
-    grid-row: auto;
-  }
-  /* phones: every card the same size (the featured one only keeps its label) */
-  .mkt-card {
-    min-height: 340px;
+  .mkt-panel,
+  .mkt-panel.is-active {
+    flex: 0 0 80%;
+    min-height: 360px;
     border-radius: 22px;
     scroll-snap-align: start;
+    transition: none;
   }
-  .mkt-card-top {
+  .mkt-panel.is-active {
+    border-color: var(--border-color);
+  }
+  .mkt-panel-media img,
+  .mkt-panel.is-active .mkt-panel-media img {
+    transform: none;
+  }
+  /* only the card in front shows its details; the ones peeking in beside
+     it are just the photo, and the details rise in as a card comes to the
+     front (the base open / closed rules) */
+  .mkt-panel-top {
     padding: 12px;
+  }
+  .mkt-panel-body {
+    gap: 8px;
+    padding: 16px;
   }
   .mkt-chip,
   .mkt-flag {
@@ -487,22 +734,13 @@
     padding: 0 10px;
     font-size: 11.5px;
   }
-  .mkt-card-body {
-    gap: 8px;
-    padding: 16px;
-  }
-  .mkt-featured {
-    font-size: 10.5px;
-  }
-  .mkt-card-name,
-  .mkt-card.is-featured .mkt-card-name {
+  .mkt-panel-name {
     max-width: 100%;
     font-size: 15px;
     font-weight: 700;
-    -webkit-line-clamp: 3;
+    -webkit-line-clamp: 2;
   }
-  .mkt-price strong,
-  .mkt-card.is-featured .mkt-price strong {
+  .mkt-price strong {
     font-size: 18px;
   }
   .mkt-price small {
@@ -511,31 +749,75 @@
   .mkt-price s {
     font-size: 12px;
   }
-  .mkt-stock {
+  .mkt-panel-foot {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .mkt-off {
     height: 22px;
     padding: 0 8px;
     font-size: 10.5px;
+  }
+  .mkt-stock {
+    height: 26px;
+    padding: 0 10px;
+    font-size: 11px;
+  }
+  .mkt-title {
+    font-size: 19px;
   }
   .mkt-go {
     width: 36px;
     height: 36px;
     font-size: 13px;
   }
+  .mkt-panel--more {
+    flex: 0 0 46%;
+  }
+  /* phones: the same pager, a little smaller */
+  .mkt-pager {
+    margin-top: -6px;
+  }
+  .mkt-pager-row {
+    gap: 14px;
+  }
+  .mkt-counter strong {
+    font-size: 17px;
+  }
+  .mkt-counter span {
+    font-size: 12px;
+  }
+  .mkt-pager-hint {
+    font-size: 12px;
+  }
+  .mkt-dot {
+    width: 8px;
+    height: 8px;
+  }
+  .mkt-dot.is-on {
+    width: 38px;
+  }
 }
 
 @media (hover: none) {
-  .mkt-card:hover {
+  .mkt-panel:hover .mkt-go svg {
     transform: none;
   }
-  .mkt-card:hover .mkt-card-media img {
-    transform: none;
+  [dir="rtl"] .mkt-panel:hover .mkt-go svg {
+    transform: scaleX(-1);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .mkt-card,
-  .mkt-card-media img,
-  .mkt-go,
-  .mkt-browse svg {
-    transition: none;
+  .mkt-panel,
+  .mkt-panel-media img,
+  .mkt-panel .mkt-panel-top > *,
+  .mkt-panel .mkt-panel-body > *,
+  .mkt-panel .mkt-panel-foot > *,
+  .mkt-panel-shade::after,
+  .mkt-go svg,
+  .mkt-browse svg,
+  .mkt-dot,
+  .mkt-pager-hint {
+    transition: none !important;
   }
 }

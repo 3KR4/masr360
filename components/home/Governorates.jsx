@@ -6,6 +6,7 @@ import useTranslate from "@/Contexts/useTranslation";
 import { getAll as getGovernorates } from "@/services/govenorates/govenorates.service";
 import { mainContext } from "@/Contexts/mainContext";
 import useCardHeight from "@/hooks/client/useCardHeight";
+import MainTitle from "@/components/ui/MainTitle";
 
 function Governorates({ limitToShow = 9 }) {
   const { screenSize, locale } = useContext(mainContext);
@@ -51,11 +52,9 @@ function Governorates({ limitToShow = 9 }) {
   return (
     <div className="governorates">
       <div className="title-holder container">
-        <h1 className="main-title">
-          <hr />
+        <MainTitle as="h1" eyebrow={t.sectionsTitles?.eyebrows?.governorates}>
           {t.sectionsTitles.discover_egypt.title}
-          <hr />
-        </h1>
+        </MainTitle>
         <p className="sub-title">{t.sectionsTitles.discover_egypt.subtitle}</p>
         {!effectiveLimit && (
           <Link href={`/discover`} className="main-button">

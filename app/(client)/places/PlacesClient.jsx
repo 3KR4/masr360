@@ -3,6 +3,7 @@ import Navigations from "@/components/Navigations";
 import "@/styles/pages/discover.css";
 import DisplayContent from "@/components/DisplayContent";
 import useTranslate from "@/Contexts/useTranslation";
+import MainTitle from "@/components/ui/MainTitle";
 
 export default function PlacesClient() {
   const t = useTranslate();
@@ -10,11 +11,9 @@ export default function PlacesClient() {
   return (
     <div className="discover">
       <div className="title-holder pages container">
-        <h1 className="main-title">
-          <hr />
+        <MainTitle as="h1" eyebrow={t.sectionsTitles?.eyebrows?.places}>
           {t.sectionsTitles.discover_places.mainTitle}
-          <hr />
-        </h1>
+        </MainTitle>
         <p className="sub-title">{t.sectionsTitles.discover_places.subTitle}</p>
       </div>
 

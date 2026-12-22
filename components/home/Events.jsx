@@ -12,6 +12,7 @@ import "swiper/css/effect-fade";
 import CardItem from "@/components/CardItem";
 
 import useTranslate from "@/Contexts/useTranslation";
+import MainTitle from "@/components/ui/MainTitle";
 function Events() {
   const { screenSize, locale } = useContext(mainContext);
 
@@ -50,11 +51,9 @@ function Events() {
   return (
     <div className="events">
       <div className="title-holder container">
-        <h1 className="main-title">
-          <hr />
+        <MainTitle as="h1" eyebrow={t.sectionsTitles?.eyebrows?.events}>
           {t.sectionsTitles.upcoming_events.title}
-          <hr />
-        </h1>
+        </MainTitle>
         <p className="sub-title">{t.sectionsTitles.upcoming_events.subtitle}</p>
         <Link href={`/events`} className="main-button">
           {t.sectionsTitles.upcoming_events.btn}

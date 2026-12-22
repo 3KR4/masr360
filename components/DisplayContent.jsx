@@ -1,14 +1,16 @@
 "use client";
 import React, { useState, useEffect, useContext, useCallback, useMemo } from "react";
 import CardItem from "@/components/CardItem";
+import Image from "@/components/ui/AppImage";
 import useHydrated from "@/hooks/client/useHydrated";
 import ListItem from "@/components/ListItem";
 import Filters from "@/components/settings/Filters";
 import Pagination from "@/components/settings/Pagination";
 import "@/styles/pages/discover.css";
 import "@/styles/components/list-item.css";
+import "@/styles/components/no-results.css";
 import { IoIosClose } from "react-icons/io";
-import { MdSearchOff, MdFilterAltOff } from "react-icons/md";
+import { MdFilterAltOff } from "react-icons/md";
 import { mainContext } from "@/Contexts/mainContext";
 import { getAll as getProducts } from "@/services/porducts/products.service";
 import { getAll as getGovernorates } from "@/services/govenorates/govenorates.service";
@@ -52,31 +54,75 @@ function SkeletonList() {
   );
 }
 
-function NoResultsFoundCard({ locale, hasActiveFilters, onResetFilters }) {
-  return (
-    <div className="no-results-card">
-      <div className="icon-wrapper">
-        <MdSearchOff className="search-off-icon" />
-        <div className="glow-aura" />
-      </div>
-      <h3 className="no-results-title">
-        {locale === "AR" ? "لم نجد أي نتائج متطابقة" : "No Results Found"}
-      </h3>
-      <p className="no-results-desc">
-        {locale === "AR"
-          ? "لم يتم العثور على أي عناصر تطابق البحث أو الفلاتر المحددة حالياً."
-          : "We couldn't find any items matching your active search or filters."}
-      </p>
+// what an empty list means, per section, when no filter is narrowing it
+const EMPTY_COPY = {
+  product: {
+    EN: ["New pieces are on the way", "Our artisans are preparing the next pieces. Check back soon."],
+    AR: ["قطع جديدة في الطريق", "الحرفيين بيجهزوا القطع الجاية. ارجع لنا قريب."],
+  },
+  place: {
+    EN: ["No places here yet", "We're adding new places every week."],
+    AR: ["لا توجد أماكن هنا بعد", "بنضيف أماكن جديدة كل أسبوع."],
+  },
+  night: {
+    EN: ["No nights planned yet", "New nights are being prepared. Check back soon."],
+    AR: ["لا توجد ليالي بعد", "بنجهز ليالي جديدة. ارجع لنا قريب."],
+  },
+  event: {
+    EN: ["No upcoming events", "New events are announced regularly. Check back soon."],
+    AR: ["لا توجد فعاليات قادمة", "بنعلن عن فعاليات جديدة باستمرار. ارجع لنا قريب."],
+  },
+};
 
-      {hasActiveFilters && (
-        <button
-          type="button"
-          className="main-button reset-filters-btn"
-          onClick={onResetFilters}
-        >
-          <MdFilterAltOff className="reset-icon" />
-          <span>{locale === "AR" ? "إعادة ضبط الفلاتر" : "Reset All Filters"}</span>
-        </button>
+/**
+ * Empty results. With filters on: say so, offer each filter as a one-tap
+ * removal, and a clear-all. Without filters: a short "coming soon" line.
+ */
+function NoResultsFoundCard({ locale, type, activeFilters = [], onResetFilters }) {
+  const AR = locale === "AR";
+  const filtered = activeFilters.length > 0;
+  const [title, desc] = filtered
+    ? AR
+      ? ["مفيش نتائج للفلاتر دي", "جرّب تشيل فلتر أو أكتر، أو امسحهم كلهم وابدأ من الأول."]
+      : ["Nothing matches these filters", "Try removing a filter or two, or clear them all and start fresh."]
+    : (EMPTY_COPY[type] || EMPTY_COPY.place)[AR ? "AR" : "EN"];
+
+  return (
+    <div className="nr-card" role="status">
+      <div className="nr-art" aria-hidden="true">
+        <span className="nr-halo" />
+        <Image
+          src="/brand/mascot/falcon-thinking.webp"
+          alt=""
+          width={160}
+          height={160}
+          className="nr-mascot"
+        />
+      </div>
+      <h3 className="nr-title">{title}</h3>
+      <p className="nr-desc">{desc}</p>
+
+      {filtered && (
+        <>
+          <div className="nr-chips">
+            {activeFilters.map((f) => (
+              <button
+                key={f.key}
+                type="button"
+                className="nr-chip"
+                onClick={f.onRemove}
+                aria-label={`${AR ? "إزالة" : "Remove"} ${f.label}`}
+              >
+                {f.label}
+                <IoIosClose aria-hidden="true" />
+              </button>
+            ))}
+          </div>
+          <button type="button" className="nr-reset" onClick={onResetFilters}>
+            <MdFilterAltOff aria-hidden="true" />
+            {AR ? "امسح كل الفلاتر" : "Clear all filters"}
+          </button>
+        </>
       )}
     </div>
   );
@@ -180,6 +226,21 @@ export default function DisplayContent({
     catLabel: searchParams.get("catLabel") || null,
     subCatLabel: searchParams.get("subCatLabel") || null,
   }));
+  // a category picked from outside (the header menu) while this page is open:
+  // the URL changes but the state above was only read once, so follow it
+  const urlCatId = searchParams.get("category") || searchParams.get("cat") || null;
+  const [seenUrlCatId, setSeenUrlCatId] = useState(urlCatId);
+  if (urlCatId !== seenUrlCatId) {
+    setSeenUrlCatId(urlCatId);
+    if (urlCatId && urlCatId !== selectedCategory.catId) {
+      setSelectedCategory({
+        catId: urlCatId,
+        subCatId: null,
+        catLabel: searchParams.get("catLabel") || null,
+        subCatLabel: null,
+      });
+    }
+  }
   const isProduct = type === "product";
   const isGov = type === "gov";
   const isPlace = type === "place";
@@ -348,6 +409,8 @@ export default function DisplayContent({
           screenSize={screenSize}
           active={openFilters}
           setActive={setOpenFilters}
+          hasActive={Boolean(hasActiveFilters)}
+          onReset={handleResetAllFilters}
         />
       )}
 
@@ -452,7 +515,29 @@ export default function DisplayContent({
         ) : data.length === 0 ? (
           <NoResultsFoundCard
             locale={locale}
-            hasActiveFilters={hasActiveFilters}
+            type={type}
+            activeFilters={[
+              availability && {
+                key: "availability",
+                label: `${t.marketplace.availability}: ${t.cart[availability]}`,
+                onRemove: () => handleRemoveFilter("availability"),
+              },
+              (priceRange[0] !== 0 || priceRange[1] !== 10000) && {
+                key: "price",
+                label: `${t.dashboard.forms.price}: ${priceRange[0]} - ${priceRange[1]}`,
+                onRemove: () => handleRemoveFilter("price"),
+              },
+              selectedCategory.catLabel && {
+                key: "cat",
+                label: `${t.dashboard.forms.category}: ${selectedCategory.catLabel}`,
+                onRemove: () => handleRemoveFilter("cat"),
+              },
+              selectedCategory.subCatLabel && {
+                key: "subCat",
+                label: `${t.dashboard.forms.subCategory}: ${selectedCategory.subCatLabel}`,
+                onRemove: () => handleRemoveFilter("subCat"),
+              },
+            ].filter(Boolean)}
             onResetFilters={handleResetAllFilters}
           />
         ) : viewMode === "list" && (isProduct || isPlace || isNight || isEvent) ? (

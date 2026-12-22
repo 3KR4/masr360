@@ -16,6 +16,7 @@ import Link from "next/link";
 import { mainContext } from "@/Contexts/mainContext";
 import useTranslate from "@/Contexts/useTranslation";
 import useRequireAuth from "@/hooks/client/useRequireAuth";
+import MainTitle from "@/components/ui/MainTitle";
 
 export default function BookingClient() {
   // Account-only page: guests go to login and come back here afterwards
@@ -29,11 +30,9 @@ export default function BookingClient() {
       {bookings.length > 0 ? (
         <>
           <div className="title-holder pages container">
-            <h1 className="main-title">
-              <hr />
+            <MainTitle as="h1">
               {t.booking.yourBookingsList}
-              <hr />
-            </h1>
+            </MainTitle>
             <p className="sub-title">{t.booking.subtitle}</p>
           </div>
 

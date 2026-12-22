@@ -613,7 +613,7 @@
 
 .summary-item-price {
   font-size: 14px;
-  color: var(--paragraph);
+  color: var(--main-color);
   font-weight: 700;
 }
 .coupon-section {

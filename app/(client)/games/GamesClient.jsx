@@ -10,6 +10,7 @@ import CardItem from "@/components/CardItem";
 import * as gamesService from "@/services/games/games.service";
 import { MdFilterAltOff } from "react-icons/md";
 import QuestsHero from "@/components/games/QuestsHero";
+import MainTitle from "@/components/ui/MainTitle";
 
 export default function GamesClient() {
   const { screenSize, locale } = useContext(mainContext);
@@ -55,11 +56,9 @@ export default function GamesClient() {
   return (
     <div className="discover games-hub-page">
       <div className="title-holder pages container">
-        <h1 className="main-title">
-          <hr />
+        <MainTitle as="h1" eyebrow={t.sectionsTitles?.eyebrows?.games}>
           {t.sectionsTitles.explore_games.mainTitle}
-          <hr />
-        </h1>
+        </MainTitle>
         <p className="sub-title">{t.sectionsTitles.explore_games.subTitle}</p>
       </div>
 

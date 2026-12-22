@@ -614,7 +614,7 @@
   animation: ppRise 0.4s var(--ease-out) both;
 }
 .product-page .pd-total strong {
-  color: var(--title-color);
+  color: var(--main-color);
   font-family: var(--font-display);
   font-weight: 900;
   font-size: 22px;
@@ -1510,7 +1510,7 @@ header .btn.cart.pd-cart-bump,
     text-overflow: ellipsis;
   }
   .product-page .pd-buybar-info strong {
-    color: var(--title-color);
+    color: var(--main-color);
     font-family: var(--font-display);
     font-weight: 900;
     font-size: 18px;
@@ -1612,6 +1612,15 @@ header .btn.cart.pd-cart-bump,
   }
   .product-page .pd-rv-form .review-submit-btn {
     align-self: stretch;
+  }
+}
+
+/* phones: icon on top, text under it, both at the start edge */
+@media (max-width: 768px) {
+  .product-page .pd-trust li {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
   }
 }
 

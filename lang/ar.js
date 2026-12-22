@@ -306,6 +306,19 @@ const ar = {
     scroll_to_top: "الرجوع للأعلى",
   },
   sectionsTitles: {
+    // small pill above the section titles (components/ui/MainTitle)
+    eyebrows: {
+      governorates: "استكشف بالمحافظة",
+      places: "معالم لا تفوّتها",
+      categories: "سافر على طريقتك",
+      nights: "بعد الغروب",
+      events: "على الأجندة",
+      games: "العب واكسب",
+      marketplace: "صُنع يدويًا في مصر",
+      about: "عن M360",
+      support: "إحنا معاك",
+      favorites: "محفوظة لوقت لاحق",
+    },
     marketplace_showcase: {
       eyebrow: "متجر M360",
       title: "خُد حتة من مصر معاك",
@@ -317,6 +330,10 @@ const ar = {
       browse: "تصفّح المتجر",
       view: "شوف القطعة",
       featured: "قطعة مميزة",
+      morePieces: "قطع تانية في المتجر",
+      pagerLabel: "قطع المتجر",
+      goTo: (n) => `اعرض القطعة ${n}`,
+      slowHint: "بيمشي أبطأ وانت بتتفرّج",
       off: (n) => `-${n}%`,
       lowStock: (n) => `فاضل ${n} بس`,
       soldOut: "نفدت الكمية",

@@ -37,6 +37,7 @@ import { TRY_PERCENTS, getTryKey, getTryLabel } from "@/utils/gameTries";
 import * as gamesService from "@/services/games/games.service";
 import * as userGamesService from "@/services/userGames/userGames.service";
 import { goToLogin } from "@/utils/loginRedirect";
+import MainTitle from "@/components/ui/MainTitle";
 
 // Icon per try: first = quick win, second = retry, last = last chance
 const TRY_ICONS = [<FaBolt key="first" />, <FaRotateRight key="second" />, <FaHourglassEnd key="last" />];
@@ -281,11 +282,9 @@ export default function GamePreviewClient({ slug: propSlug }) {
   return (
     <div className="discover game-preview-page gp">
       <div className="title-holder pages container">
-        <h1 className="main-title">
-          <hr />
+        <MainTitle as="h1">
           {game.title}
-          <hr />
-        </h1>
+        </MainTitle>
         {game.placeName ? (
           <p className="sub-title">
             <FaLocationDot /> {game.placeName}

@@ -89,11 +89,16 @@
 [lang="AR"] .table-container p.description {
   text-align: right;
 }
-.table-container .price,
-.table-item .item-price .price-holder .regular-price {
+.table-container .price {
   color: var(--paragraph);
   font-size: 15px !important;
   font-weight: 500;
+}
+/* final price: brand colour, like everywhere else */
+.table-item .item-price .price-holder .regular-price {
+  color: var(--main-color);
+  font-size: 15px !important;
+  font-weight: 700;
 }
 
 .table-container .link {

@@ -27,6 +27,7 @@ import {
 } from "@/services/support/support.service";
 import TicketDetailsModal from "@/components/support/TicketDetailsModal";
 import TicketEditModal from "@/components/support/TicketEditModal";
+import MainTitle from "@/components/ui/MainTitle";
 
 /* ================== DEFAULT FALLBACK DATA ================== */
 
@@ -485,11 +486,9 @@ export default function SupportClient() {
   return (
     <div className="support">
       <div className="title-holder pages container support-hero">
-        <h1 className="main-title">
-          <hr />
+        <MainTitle as="h1" eyebrow={t.sectionsTitles?.eyebrows?.support}>
           {t.support.hero_title}
-          <hr />
-        </h1>
+        </MainTitle>
         <p className="sub-title">{t.support.hero_subtitle}</p>
       </div>
 

@@ -610,3 +610,177 @@
     text-align: start;
   }
 }
+
+/* ==========================================================================
+   2026-12 polish: same voice as the new section titles
+   (eyebrow pill + two-tone uppercase title), calmer background,
+   no hard black "pressed" edge, even stat tiles.
+   ========================================================================== */
+.quests-hero {
+  min-height: 420px;
+  padding: 56px 60px;
+  gap: 40px;
+  border: 1px solid rgba(249, 172, 38, 0.22);
+  background:
+    radial-gradient(55% 75% at 80% 45%, rgba(239, 99, 38, 0.42), transparent 70%),
+    radial-gradient(40% 60% at 6% 100%, rgba(249, 172, 38, 0.14), transparent 70%),
+    linear-gradient(160deg, #1a0a05 0%, #2a110a 55%, #3d170b 100%);
+}
+[dir="rtl"] .quests-hero {
+  background:
+    radial-gradient(55% 75% at 20% 45%, rgba(239, 99, 38, 0.42), transparent 70%),
+    radial-gradient(40% 60% at 94% 100%, rgba(249, 172, 38, 0.14), transparent 70%),
+    linear-gradient(200deg, #1a0a05 0%, #2a110a 55%, #3d170b 100%);
+}
+[data-theme="dark"] .quests-hero,
+.quests-hero {
+  box-shadow:
+    0 40px 80px -40px rgba(239, 99, 38, 0.55),
+    inset 0 1px 0 rgba(255, 241, 230, 0.08);
+}
+.qh-pattern {
+  opacity: 0.05;
+}
+
+/* eyebrow: the section-title pill */
+.qh-eyebrow {
+  padding: 8px 16px;
+  background: rgba(239, 99, 38, 0.16);
+  border: 1px solid rgba(239, 99, 38, 0.3);
+  color: var(--main-color);
+  font-family: var(--font-display);
+  font-size: 12px;
+  letter-spacing: 0.22em;
+  backdrop-filter: none;
+}
+.qh-live-dot,
+.qh-live-dot::after {
+  background: var(--main-color);
+}
+
+/* title: two lines, cream then the brand gradient */
+.qh-title {
+  font-size: clamp(32px, 3.6vw, 54px);
+  line-height: 1.04;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+.qh-highlight {
+  display: block;
+  margin-top: 4px;
+  background: linear-gradient(
+    90deg,
+    var(--main-color-2) 0%,
+    var(--main-color) 55%,
+    #d94e1f 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: none;
+  filter: drop-shadow(0 0 22px rgba(239, 99, 38, 0.3));
+}
+[dir="rtl"] .qh-highlight {
+  background: linear-gradient(
+    270deg,
+    var(--main-color-2) 0%,
+    var(--main-color) 55%,
+    #d94e1f 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+[lang="AR"] .qh-title {
+  line-height: 1.3;
+  text-transform: none;
+}
+.qh-desc {
+  max-width: 540px;
+  font-size: 16px;
+}
+
+/* stats: three even tiles */
+.qh-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+  max-width: 620px;
+}
+.qh-stat {
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: rgba(255, 241, 230, 0.045);
+  border-color: rgba(255, 241, 230, 0.09);
+  backdrop-filter: none;
+}
+[dir="rtl"] .qh-stat {
+  padding: 12px 14px;
+}
+.qh-stat-icon {
+  width: 40px;
+  height: 40px;
+  background: rgba(239, 99, 38, 0.16);
+  color: var(--main-color);
+  box-shadow: none;
+  transition: background 0.3s ease, color 0.3s ease;
+}
+.qh-stat:hover .qh-stat-icon {
+  background: var(--main-gradient);
+  color: #1a0b06;
+}
+.qh-stat-text {
+  min-width: 0;
+}
+.qh-stat-text strong {
+  font-family: var(--font-display);
+  font-size: 17px;
+  white-space: nowrap;
+}
+
+/* actions */
+.qh-actions {
+  margin-top: 8px;
+}
+.qh-primary {
+  color: #1a0b06 !important;
+}
+
+/* medallion: a soft halo so the right side isn't one flat orange wash */
+.qh-medallion::before {
+  content: "";
+  position: absolute;
+  inset: -70px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(249, 172, 38, 0.22), transparent 65%);
+  pointer-events: none;
+}
+
+@media (max-width: 1100px) {
+  .quests-hero {
+    padding: 44px 40px;
+  }
+}
+@media (max-width: 900px) {
+  .quests-hero {
+    padding: 34px 22px 36px;
+    gap: 18px;
+    background:
+      radial-gradient(80% 50% at 50% 18%, rgba(239, 99, 38, 0.4), transparent 70%),
+      linear-gradient(180deg, #1a0a05 0%, #2a110a 60%, #3d170b 100%);
+  }
+  .qh-eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.18em;
+  }
+  .qh-title {
+    font-size: clamp(28px, 8vw, 38px);
+  }
+  .qh-stats {
+    margin-inline: auto;
+  }
+}
+@media (max-width: 600px) {
+  .qh-stats {
+    grid-template-columns: 1fr;
+  }
+}

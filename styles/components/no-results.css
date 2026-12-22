@@ -1,0 +1,166 @@
+/* ==========================================================================
+   EMPTY RESULTS (components/DisplayContent.jsx → NoResultsFoundCard)
+   ========================================================================== */
+.nr-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 48px 24px 44px;
+  border-radius: 28px;
+  text-align: center;
+  background:
+    radial-gradient(60% 70% at 50% 0%, color-mix(in srgb, var(--main-color) 12%, transparent), transparent 70%),
+    var(--section-color);
+  border: 1px dashed color-mix(in srgb, var(--main-color) 30%, var(--border-color));
+  overflow: hidden;
+  animation: nrIn 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes nrIn {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+.nr-art {
+  position: relative;
+  width: 150px;
+  height: 150px;
+  margin-bottom: 4px;
+  display: grid;
+  place-items: center;
+}
+.nr-halo {
+  position: absolute;
+  inset: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--main-color) 30%, transparent), transparent 68%);
+  animation: nrBreathe 4s ease-in-out infinite;
+}
+.nr-mascot {
+  position: relative;
+  width: 140px;
+  height: 140px;
+  object-fit: contain;
+  filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.35));
+  animation: nrFloat 5s ease-in-out infinite;
+}
+@keyframes nrBreathe {
+  50% {
+    scale: 1.1;
+    opacity: 0.7;
+  }
+}
+@keyframes nrFloat {
+  50% {
+    translate: 0 -8px;
+  }
+}
+
+.nr-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(20px, 2vw, 26px);
+  font-weight: 900;
+  color: var(--title-color);
+}
+.nr-desc {
+  margin: 0;
+  max-width: 460px;
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: var(--paragraph);
+  text-wrap: balance;
+}
+
+/* each active filter, removable on its own */
+.nr-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+.nr-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 34px;
+  padding: 0 8px 0 14px;
+  border-radius: 999px;
+  background: var(--body-color);
+  border: 1px solid var(--border-color);
+  color: var(--title-color);
+  font-size: 13px;
+  font-weight: 700;
+  transition:
+    border-color 0.2s ease,
+    color 0.2s ease,
+    background 0.2s ease;
+}
+[lang="AR"] .nr-chip {
+  padding: 0 14px 0 8px;
+}
+.nr-chip svg {
+  font-size: 20px;
+  color: var(--paragraph);
+  transition: color 0.2s ease;
+}
+.nr-chip:hover {
+  border-color: color-mix(in srgb, var(--red-color) 50%, transparent);
+  background: color-mix(in srgb, var(--red-color) 8%, transparent);
+  color: var(--red-color);
+}
+.nr-chip:hover svg {
+  color: var(--red-color);
+}
+
+.nr-reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 46px;
+  margin-top: 10px;
+  padding: 0 24px;
+  border-radius: 999px;
+  background: var(--main-gradient);
+  color: var(--on-accent);
+  font-size: 14px;
+  font-weight: 800;
+  box-shadow: 0 12px 24px -12px rgba(239, 99, 38, 0.85);
+  transition:
+    transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.3s ease;
+}
+.nr-reset svg {
+  font-size: 18px;
+}
+.nr-reset:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 28px -12px rgba(239, 99, 38, 0.9);
+}
+
+@media (max-width: 600px) {
+  .nr-card {
+    padding: 36px 16px 32px;
+    border-radius: 22px;
+  }
+  .nr-art,
+  .nr-mascot {
+    width: 116px;
+    height: 116px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nr-card,
+  .nr-halo,
+  .nr-mascot {
+    animation: none;
+  }
+}

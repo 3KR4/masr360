@@ -91,7 +91,7 @@ body {
   --card-shadow-hover:
     0 2px 0 rgba(102, 39, 21, 0.08), 0 24px 44px -18px rgba(102, 39, 21, 0.42);
 
-  --red-color: #c8323f;
+  --red-color: #a8222f;
   --success-color: #2f8a4c;
 
   /* non-brand accents remapped onto the palette */
@@ -135,7 +135,7 @@ body {
     0 1px 0 rgba(253, 226, 207, 0.06) inset,
     0 26px 50px -18px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(239, 99, 38, 0.35);
 
-  --red-color: #ff5d6c;
+  --red-color: #d93846;
   --success-color: #4ccf7a;
 
   --accent-teal: #f9ac26;
@@ -954,8 +954,12 @@ button:hover .loader {
   text-decoration: line-through;
   opacity: 0.7;
 }
-.regular-price {
-  color: var(--title-color);
+/* the price you pay is always the brand colour (with or without a sale);
+   only the price before the discount is grey */
+.regular-price,
+.price-holder p.regular-price {
+  /* the second selector outranks `.card p` (product cards, lists) */
+  color: var(--main-color);
   font-weight: 700;
 }
 .discount {
@@ -1669,4 +1673,166 @@ svg.main-ico {
 }
 .games-swiper .card .card-steps-badge strong {
   font-size: 18px;
+}
+
+/* ==========================================================================
+   PRODUCT CARD — image badges + favourite / cart buttons (2026-12)
+   badges sit on the start corner, favourite / cart on the end corner
+   ========================================================================== */
+.card .card-badges {
+  position: absolute;
+  top: 12px;
+  inset-inline-start: 12px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  max-width: calc(100% - 76px);
+  pointer-events: none;
+}
+.card .card-badges > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  color: #fff8f2;
+  background: rgba(20, 11, 8, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(10px) saturate(1.3);
+  -webkit-backdrop-filter: blur(10px) saturate(1.3);
+  box-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.75);
+}
+.card .card-badges .card-low {
+  color: var(--brand-yellow, #f9ac26);
+}
+.card .card-badges .card-low::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 25%, transparent);
+  animation: cardLowPulse 1.6s ease-in-out infinite;
+}
+@keyframes cardLowPulse {
+  50% {
+    box-shadow: 0 0 0 6px color-mix(in srgb, currentColor 0%, transparent);
+  }
+}
+
+.card .actions-icon {
+  top: 12px;
+  right: 12px;
+  left: unset;
+  gap: 8px;
+}
+[lang="AR"] .card .actions-icon {
+  left: 12px;
+  right: unset;
+}
+.card .actions-icon > * {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  font-size: 15px;
+  color: #fff8f2;
+  background: rgba(20, 11, 8, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(10px) saturate(1.3);
+  -webkit-backdrop-filter: blur(10px) saturate(1.3);
+  box-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.75);
+  transition:
+    background 0.25s ease,
+    color 0.25s ease,
+    border-color 0.25s ease,
+    transform 0.35s var(--ease-pop);
+}
+.card .actions-icon > *:hover:not(.active):not(:disabled) {
+  color: var(--on-accent);
+  background: var(--main-gradient);
+  border-color: transparent;
+  transform: scale(1.08);
+}
+.card .actions-icon button.active,
+.card .actions-icon button.active:hover {
+  color: var(--on-accent) !important;
+  background: var(--main-gradient);
+  border-color: transparent;
+}
+/* saved: a red heart, so it reads as "liked" at a glance */
+.card .actions-icon .wish-icon.active,
+.card .actions-icon .wish-icon.active:hover {
+  color: #fff !important;
+  background: #e0405a;
+}
+.card .actions-icon .wish-icon.active svg {
+  animation: cardHeartPop 0.45s var(--ease-pop);
+}
+@keyframes cardHeartPop {
+  40% {
+    transform: scale(1.35);
+  }
+}
+.card .actions-icon button:disabled {
+  cursor: not-allowed;
+}
+.card .actions-icon button:disabled:not(.is-busy) {
+  opacity: 0.45;
+}
+.card .actions-icon button.is-busy svg {
+  animation: cardBusy 0.9s ease-in-out infinite;
+}
+@keyframes cardBusy {
+  50% {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+}
+@media (min-width: 992px) {
+  .card .actions-icon:not(:has(.active)) {
+    transform: translateY(-6px);
+    transition:
+      opacity 0.35s ease,
+      visibility 0.35s,
+      transform 0.45s var(--ease-pop);
+  }
+  .card:hover .actions-icon:not(:has(.active)),
+  .card .actions-icon:focus-within {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+}
+.card .actions-icon button:disabled:not(.active):hover {
+  color: #fff8f2 !important;
+  background: rgba(20, 11, 8, 0.82);
+}
+@media (max-width: 600px) {
+  .card .card-badges > span {
+    height: 27px;
+    padding: 0 10px;
+    font-size: 11px;
+  }
+  .card .actions-icon > * {
+    width: 34px;
+    height: 34px;
+    font-size: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card .card-badges .card-low::before,
+  .card .actions-icon svg {
+    animation: none !important;
+  }
 }

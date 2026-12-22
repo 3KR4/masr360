@@ -3,17 +3,16 @@ import Navigations from "@/components/Navigations";
 import "@/styles/pages/discover.css";
 import DisplayContent from "@/components/DisplayContent";
 import useTranslate from "@/Contexts/useTranslation";
+import MainTitle from "@/components/ui/MainTitle";
 
 export default function MarketplaceClient() {
   const t = useTranslate();
   return (
     <div className="discover">
       <div className="title-holder pages container">
-        <h1 className="main-title">
-          <hr />
+        <MainTitle as="h1" eyebrow={t.sectionsTitles?.eyebrows?.marketplace}>
           {t.header.marketplace}
-          <hr />
-        </h1>
+        </MainTitle>
         <p className="sub-title">
           {t.sectionsTitles.marketplace_page.subTitle}
         </p>

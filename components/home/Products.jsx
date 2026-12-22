@@ -7,6 +7,7 @@ import { mainContext } from "@/Contexts/mainContext";
 import { getAll as getProducts } from "@/services/porducts/products.service";
 import { normalizeProduct } from "@/services/normalizers/productNormalizer";
 import useCardHeight from "@/hooks/client/useCardHeight";
+import MainTitle from "@/components/ui/MainTitle";
 
 function Products({ limitToShow = 12 }) {
   const { screenSize, locale } = useContext(mainContext);
@@ -52,11 +53,9 @@ function Products({ limitToShow = 12 }) {
   return (
     <div className="products">
       <div className="title-holder container">
-        <h1 className="main-title">
-          <hr />
+        <MainTitle as="h1" eyebrow={t.sectionsTitles?.eyebrows?.marketplace}>
           {t.sectionsTitles.popular_products.title}
-          <hr />
-        </h1>
+        </MainTitle>
         <p className="sub-title">
           {t.sectionsTitles.popular_products.subtitle}
         </p>

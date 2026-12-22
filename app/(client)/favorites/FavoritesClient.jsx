@@ -24,6 +24,7 @@ import { mainContext } from "@/Contexts/mainContext";
 import useRequireAuth from "@/hooks/client/useRequireAuth";
 import { useRouter } from "next/navigation";
 import "@/styles/pages/favorites.css";
+import MainTitle from "@/components/ui/MainTitle";
 
 const REMOVE_ANIM_MS = 420;
 
@@ -144,11 +145,9 @@ export default function FavoritesClient() {
   return (
     <div className="favorites favorites-page">
       <div className="title-holder pages container">
-        <h1 className="main-title">
-          <hr />
+        <MainTitle as="h1" eyebrow={t.sectionsTitles?.eyebrows?.favorites}>
           {text.title}
-          <hr />
-        </h1>
+        </MainTitle>
         <p className="sub-title">{text.subtitle}</p>
       </div>
 

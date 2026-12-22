@@ -9,6 +9,7 @@ import { mainContext } from "@/Contexts/mainContext";
 import { getAll as getApiSlides } from "@/services/slides/slides.service";
 import "swiper/css";
 import "swiper/css/effect-fade";
+import { splitTitle } from "@/components/ui/MainTitle";
 
 function getSafeText(value, locale = "EN") {
   if (value === null || value === undefined) return "";
@@ -208,7 +209,26 @@ function LandingSwiper({ initialSlides = null }) {
               />
               <div className="slide-content">
                 {slide.smallTitle ? <span>{slide.smallTitle}</span> : null}
-                {slide.title ? <h1>{slide.title}</h1> : null}
+                {slide.title ? (
+                  <h1
+                    className={`ls-title${
+                      // "PLAY . EXPLORE . WIN": one beat, kept on one line
+                      /\s[.·•|]\s/.test(String(slide.title)) ? " is-inline" : ""
+                    }`}
+                  >
+                    {(() => {
+                      // two-tone, like the section titles
+                      const [head, tail] = splitTitle(String(slide.title));
+                      return (
+                        <>
+                          {head && <b className="ls-a">{head}</b>}
+                          {head && " "}
+                          <b className="ls-b">{tail}</b>
+                        </>
+                      );
+                    })()}
+                  </h1>
+                ) : null}
                 {slide.desc ? <h2>{slide.desc}</h2> : null}
               </div>
             </Link>

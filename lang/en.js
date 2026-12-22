@@ -310,6 +310,19 @@ const en = {
     scroll_to_top: "Scroll to Top",
   },
   sectionsTitles: {
+    // small pill above the section titles (components/ui/MainTitle)
+    eyebrows: {
+      governorates: "Explore by governorate",
+      places: "Must-see landmarks",
+      categories: "Travel your way",
+      nights: "After dark",
+      events: "What's on",
+      games: "Play & earn",
+      marketplace: "Handmade in Egypt",
+      about: "About M360",
+      support: "We're here for you",
+      favorites: "Saved for later",
+    },
     marketplace_showcase: {
       eyebrow: "M360 Marketplace",
       title: "Take a piece of Egypt home",
@@ -321,6 +334,10 @@ const en = {
       browse: "Browse the marketplace",
       view: "View piece",
       featured: "Featured piece",
+      morePieces: "more pieces in the marketplace",
+      pagerLabel: "Marketplace pieces",
+      goTo: (n) => `Show piece ${n}`,
+      slowHint: "Slowed down while you look",
       off: (n) => `-${n}%`,
       lowStock: (n) => `Only ${n} left`,
       soldOut: "Sold out",

@@ -68,6 +68,11 @@ export const normalizeProduct = (p) => ({
   categoryName: p.category?.name,
   categoryIcon: p.category?.icon || "",
   categoryTranslations: p.category?.translations || null,
+  // the list endpoint looks the sub category up (an object); others send an id
+  subCategory: p.subCategory?._id || p.subCategory || null,
+  subCategoryName: p.subCategory?.name || "",
+  subCategoryIcon: p.subCategory?.icon || "",
+  subCategoryTranslations: p.subCategory?.translations || null,
   rate: p.avgRating,
   reviewsCount: p.reviewsCount,
   priceAfterDiscount: p.priceAfterDiscount,

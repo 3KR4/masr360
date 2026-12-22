@@ -2157,5 +2157,116 @@
    ~110px past its own section, over the top of the next one: keep the next
    section's title above it so it is never half hidden. */
 :is(.governorates, .places, .products, .events, .nights) > .title-holder {
-  z-index: 2;
+  z-index: 1; /* not higher: the footer layer (z-index 1) holds the scroll-to-top button */
+}
+
+/* ==========================================================================
+   HERO SLIDES — same colours as the section titles (2026-12):
+   the eyebrow as the orange pill, the title cream then brand gradient
+   ========================================================================== */
+.swiper .slide-content > span {
+  padding: 9px 20px;
+  border-radius: 999px;
+  background: rgba(239, 99, 38, 0.2);
+  border: 1px solid rgba(239, 99, 38, 0.38);
+  color: var(--main-color);
+  font-size: clamp(11px, 1.05vw, 14px);
+  font-weight: 800;
+  letter-spacing: 0.24em;
+  backdrop-filter: blur(8px) saturate(1.2);
+  -webkit-backdrop-filter: blur(8px) saturate(1.2);
+}
+.swiper .slide-content > span::before,
+.swiper .slide-content > span::after {
+  display: none;
+}
+[lang="AR"] .swiper .slide-content > span {
+  letter-spacing: 0;
+  font-size: clamp(13px, 1.25vw, 16px);
+}
+.swiper .slide-content h1.ls-title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.04em;
+  color: #fff1e6;
+}
+.swiper .slide-content h1.ls-title b {
+  font-weight: inherit;
+}
+.swiper .slide-content h1.ls-title .ls-a {
+  color: #fff1e6;
+}
+.swiper .slide-content h1.ls-title .ls-b {
+  background: linear-gradient(
+    90deg,
+    var(--main-color-2) 0%,
+    var(--main-color) 55%,
+    #d94e1f 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+  filter: drop-shadow(0 4px 26px rgba(239, 99, 38, 0.35));
+  padding-bottom: 0.04em;
+}
+[lang="AR"] .swiper .slide-content h1.ls-title .ls-b {
+  background: linear-gradient(
+    270deg,
+    var(--main-color-2) 0%,
+    var(--main-color) 55%,
+    #d94e1f 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+/* hero copy: stronger contrast, a little wider, a solid eyebrow */
+.swiper .slide-content::before {
+  box-shadow: 0 0 420px 250px rgba(26, 10, 5, 0.72);
+}
+/* same orange pill, just denser so it reads over any photo */
+.swiper .slide-content > span {
+  background:
+    linear-gradient(rgba(239, 99, 38, 0.3), rgba(239, 99, 38, 0.3)),
+    rgba(26, 10, 5, 0.6);
+  border: 1px solid rgba(239, 99, 38, 0.6);
+  color: var(--main-color);
+  font-weight: 900;
+  box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.7);
+}
+/* "PLAY . EXPLORE . WIN" stays on one line (wraps only if it must) */
+.swiper .slide-content h1.ls-title.is-inline {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 0.28em;
+  max-width: none;
+}
+.swiper .slide-content h1.ls-title {
+  max-width: 30ch;
+}
+[lang="AR"] .swiper .slide-content h1.ls-title {
+  max-width: 34ch;
+}
+.swiper .slide-content h1.ls-title .ls-a {
+  color: #fff;
+  text-shadow: 0 4px 30px rgba(0, 0, 0, 0.55);
+}
+.swiper .slide-content h1.ls-title .ls-b {
+  background: linear-gradient(90deg, #ffc23d 0%, #ff8a2b 50%, #ff5a1f 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 3px 14px rgba(0, 0, 0, 0.55));
+}
+[lang="AR"] .swiper .slide-content h1.ls-title .ls-b {
+  background: linear-gradient(270deg, #ffc23d 0%, #ff8a2b 50%, #ff5a1f 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+.swiper .slide-content h2 {
+  max-width: 780px;
+  color: #fff;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.6);
 }

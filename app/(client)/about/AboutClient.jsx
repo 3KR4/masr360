@@ -29,6 +29,7 @@ import {
   FaUnlock,
   FaUsers,
 } from "react-icons/fa";
+import MainTitle from "@/components/ui/MainTitle";
 
 // icons follow the order of the items in lang/*.js (same order in both languages)
 const ECO_ICONS = [FaCompass, FaMoon, FaStore, FaHandshake, FaGift];
@@ -79,11 +80,9 @@ export default function AboutClient() {
     <div className="about ab-page" ref={rootRef}>
       <div className="title-holder pages container">
         <span>{a.hero_tagline}</span>
-        <h1 className="main-title">
-          <hr />
+        <MainTitle as="h1" eyebrow={t.sectionsTitles?.eyebrows?.about}>
           {a.hero_title}
-          <hr />
-        </h1>
+        </MainTitle>
         <p className="sub-title">{a.hero_subtitle}</p>
       </div>
 

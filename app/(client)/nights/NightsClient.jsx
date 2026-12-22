@@ -3,6 +3,7 @@ import Navigations from "@/components/Navigations";
 import "@/styles/pages/discover.css";
 import DisplayContent from "@/components/DisplayContent";
 import useTranslate from "@/Contexts/useTranslation";
+import MainTitle from "@/components/ui/MainTitle";
 
 export default function NightsClient() {
   const t = useTranslate();
@@ -10,11 +11,9 @@ export default function NightsClient() {
   return (
     <div className="discover">
       <div className="title-holder pages container">
-        <h1 className="main-title">
-          <hr />
+        <MainTitle as="h1" eyebrow={t.sectionsTitles?.eyebrows?.nights}>
           {t.sectionsTitles.masr_nights_page.mainTitle}
-          <hr />
-        </h1>
+        </MainTitle>
         <p className="sub-title">
           {t.sectionsTitles.masr_nights_page.subTitle}
         </p>

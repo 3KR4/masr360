@@ -12,6 +12,7 @@ export const navLinks = [
           AR: "القاهرة",
         },
         link: "/discover/6a508061fa1fe0e05d4f0e71",
+        badge: "cairo",
       },
       {
         name: {
@@ -19,6 +20,7 @@ export const navLinks = [
           AR: "الإسكندرية",
         },
         link: "/discover/6a69f8149ff5d4167dc649d6",
+        badge: "alexandria",
       },
       {
         name: {
@@ -26,6 +28,7 @@ export const navLinks = [
           AR: "الجيزة",
         },
         link: "/discover/6a69d60c9ff5d4167dc64972",
+        badge: "giza",
       },
       {
         name: {
@@ -33,6 +36,7 @@ export const navLinks = [
           AR: "الأقصر",
         },
         link: "/discover/6a69f86c9ff5d4167dc649da",
+        badge: "luxor",
       },
       {
         name: {
@@ -40,6 +44,7 @@ export const navLinks = [
           AR: "أسوان",
         },
         link: "/discover/6a69f8cf9ff5d4167dc649eb",
+        badge: "aswan",
       },
     ],
   },
@@ -56,6 +61,8 @@ export const navLinks = [
           AR: "المتحف المصري الكبير",
         },
         link: "/places/6a92e5a0869e39f7739285f6",
+        badge: "giza",
+        governorate: { EN: "Giza", AR: "الجيزة" },
       },
       {
         name: {
@@ -63,6 +70,8 @@ export const navLinks = [
           AR: "هضبة أهرامات الجيزة",
         },
         link: "/places/6a92e1ac869e39f773928591",
+        badge: "giza",
+        governorate: { EN: "Giza", AR: "الجيزة" },
       },
       {
         name: {
@@ -70,6 +79,8 @@ export const navLinks = [
           AR: "المتحف القبطي",
         },
         link: "/places/6a8c9c88869e39f7739280ec",
+        badge: "cairo",
+        governorate: { EN: "Cairo", AR: "القاهرة" },
       },
     ],
   },

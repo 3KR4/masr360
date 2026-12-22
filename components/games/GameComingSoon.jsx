@@ -19,6 +19,7 @@ import useTranslate from "@/Contexts/useTranslation";
 import { mainContext } from "@/Contexts/mainContext";
 import "@/styles/components/pre-footer-cta.css";
 import "@/styles/pages/game-coming-soon.css";
+import MainTitle from "@/components/ui/MainTitle";
 
 /* ===== Settings ===== */
 const EXCAVATION = 78; // how "done" the game looks (0-100)
@@ -833,11 +834,9 @@ export default function GameComingSoon() {
       {/* ===== Secrets grid ===== */}
       <section className="gcs-secrets container">
         <div className="title-holder">
-          <h2 className="main-title">
-            <hr />
+          <MainTitle as="h2">
             {c.secretsTitle}
-            <hr />
-          </h2>
+          </MainTitle>
           <p className="sub-title">{c.secretsSub}</p>
         </div>
 

@@ -1,0 +1,94 @@
+/* ==========================================================================
+   MAIN TITLE — 2026-12 trial look (components/ui/MainTitle.jsx)
+   eyebrow pill + two-tone title, like the "What is M360?" block
+   ========================================================================== */
+.mt-eyebrow {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 14px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--main-color) 13%, transparent);
+  border: 1px solid color-mix(in srgb, var(--main-color) 18%, transparent);
+  color: var(--main-color);
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  line-height: 1.2;
+  text-align: center;
+}
+[lang="AR"] .mt-eyebrow {
+  letter-spacing: 0;
+  font-size: 14px;
+}
+
+.main-title.mt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: clamp(32px, 4vw, 54px);
+  line-height: 1.02;
+  letter-spacing: 0.01em;
+}
+.main-title.mt .mt-a {
+  color: var(--title-color);
+}
+.main-title.mt .mt-b {
+  /* the brand sunset, as on "EVERY ANGLE." */
+  background: linear-gradient(
+    90deg,
+    var(--main-color-2) 0%,
+    var(--main-color) 55%,
+    #d94e1f 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 22px rgba(239, 99, 38, 0.28));
+  padding-bottom: 0.04em; /* keeps descenders inside the clipped gradient */
+}
+[lang="AR"] .main-title.mt .mt-b {
+  background: linear-gradient(
+    270deg,
+    var(--main-color-2) 0%,
+    var(--main-color) 55%,
+    #d94e1f 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+[lang="AR"] .main-title.mt {
+  line-height: 1.25;
+  letter-spacing: 0;
+}
+/* the old flanking dashes never render in this look */
+.main-title.mt > hr {
+  display: none;
+}
+/* the description under it sits a touch further away */
+.main-title.mt + .sub-title {
+  margin-top: 14px;
+}
+
+@media (max-width: 768px) {
+  .mt-eyebrow {
+    margin-bottom: 10px;
+    padding: 7px 14px;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+  }
+  [lang="AR"] .mt-eyebrow {
+    font-size: 12.5px;
+  }
+  .main-title.mt {
+    font-size: clamp(28px, 8vw, 38px);
+  }
+  .main-title.mt + .sub-title {
+    margin-top: 10px;
+  }
+}

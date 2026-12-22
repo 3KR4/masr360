@@ -6,6 +6,7 @@ import useTranslate from "@/Contexts/useTranslation";
 import { mainContext } from "@/Contexts/mainContext";
 import { getAll as getNights } from "@/services/nights/nights.service";
 import useCardHeight from "@/hooks/client/useCardHeight";
+import MainTitle from "@/components/ui/MainTitle";
 
 function Nights({ limitToShow = 9 }) {
   const { screenSize, locale } = useContext(mainContext);
@@ -47,11 +48,9 @@ function Nights({ limitToShow = 9 }) {
   return (
     <div className="nights">
       <div className="title-holder container">
-        <h1 className="main-title">
-          <hr />
+        <MainTitle as="h1" eyebrow={t.sectionsTitles?.eyebrows?.nights}>
           {t.sectionsTitles.masr_nights.title}
-          <hr />
-        </h1>
+        </MainTitle>
         <p className="sub-title">{t.sectionsTitles.masr_nights.subtitle}</p>
         {!effectiveLimit && (
           <Link href={`/nights`} className="main-button">

@@ -1,5 +1,7 @@
 "use client";
 import "@/styles/components/header.css";
+// 2026-12 redesign layer (rollback = delete this import + the file)
+import "@/styles/components/header-modern.css";
 import React, { useState, useEffect, useContext, useRef } from "react";
 import { createPortal } from "react-dom";
 import Image from "@/components/ui/AppImage";
@@ -20,15 +22,49 @@ import {
   FaAngleDown,
   FaHouse,
   FaHeadset,
+  FaBoxOpen,
+  FaHeart,
+  FaArrowRight,
 } from "react-icons/fa6";
 
 import MiniCart from "@/components/MiniCart";
+import { getAll as getProducts } from "@/services/porducts/products.service";
+import { normalizeProduct } from "@/services/normalizers/productNormalizer";
 import { navLinks } from "@/data/navLinks";
 import useTranslate from "@/Contexts/useTranslation";
 import { useAuth } from "@/Contexts/AuthContext";
 import useCart from "@/hooks/client/useCart";
 import { GrLanguage } from "react-icons/gr";
 import { FiSun } from "react-icons/fi";
+
+// short line under each mega-menu title, keyed by the menu's "see all" link
+const NAV_BLURBS = {
+  "/discover": {
+    EN: "Pick a governorate and dive into its landmarks, nights and stories.",
+    AR: "اختر محافظة واكتشف معالمها ولياليها وحكاياتها.",
+  },
+  "/places": {
+    EN: "Iconic landmarks, museums and hidden gems across Egypt.",
+    AR: "أشهر المعالم والمتاحف والكنوز الخفية في كل مصر.",
+  },
+  "/marketplace": {
+    EN: "Handmade pieces by Egyptian artisans. Pick a category or browse them all.",
+    AR: "قطع يدوية من صنع حرفيين مصريين. اختر فئة أو تصفّح كل المنتجات.",
+  },
+};
+const MARKET_LINK = "/marketplace";
+const NAV_ICON = {
+  "/discover": "MdOutlineMap",
+  "/places": "MdAccountBalance",
+  "/marketplace": "MdStorefront",
+  "/games": "MdSportsEsports",
+  "/about": "MdInfoOutline",
+  "/support": "MdSupportAgent",
+};
+const NAV_FALLBACK_ICON = {
+  "/discover": "MdLocationCity",
+  "/places": "MdAccountBalance",
+};
 
 function Header() {
   const { toggleLocale, toggleTheme, screenSize, locale, theme } =
@@ -134,14 +170,162 @@ function Header() {
     setOpenSubMenuIndex((prev) => (prev === index ? null : index));
   };
 
+  // Marketplace menu: the categories that actually hold products, read from
+  // the product list (the API has no per-category count). Loaded the first
+  // time the pointer reaches the nav, once per language.
+  const [marketCats, setMarketCats] = useState(null); // { locale, items }
+  const marketReq = useRef(null);
+  const loadMarketCats = () => {
+    if (marketReq.current === locale) return;
+    const lang = locale;
+    marketReq.current = lang;
+    getProducts({ page: 1, limit: 100, lang })
+      .then((res) => {
+        const groups = new Map();
+        (res?.products || []).map(normalizeProduct).forEach((p) => {
+          const id = p.category;
+          if (!id || typeof id !== "string") return;
+          const name =
+            p.categoryTranslations?.[lang]?.name ||
+            p.categoryTranslations?.[lang.toLowerCase()]?.name ||
+            p.categoryName ||
+            "";
+          if (!name) return;
+          const g = groups.get(id) || { id, name, icon: p.categoryIcon, count: 0 };
+          g.count += 1;
+          groups.set(id, g);
+        });
+        setMarketCats({
+          locale: lang,
+          items: [...groups.values()].sort((a, b) => b.count - a.count),
+        });
+      })
+      .catch(() => {
+        marketReq.current = null;
+      });
+  };
+  const marketItems =
+    marketCats?.locale === locale ? marketCats.items : null; // null = loading
+
+  const countLabel = (n) =>
+    locale === "AR"
+      ? `${n} ${n >= 3 && n <= 10 ? "منتجات" : "منتج"}`
+      : `${n} ${n === 1 ? "product" : "products"}`;
+
+  const isMenuItem = (x) =>
+    Boolean(
+      x &&
+        !x.disabled &&
+        (x.link === MARKET_LINK || (x.departments && x.departments.length > 0)),
+    );
+
+  const renderMenu = () => {
+    const x = navLinks[activeNav];
+    if (!isMenuItem(x)) return null;
+    const isMarket = x.link === MARKET_LINK;
+    const items = isMarket
+      ? marketItems?.map((c) => ({
+          key: c.id,
+          href: `${MARKET_LINK}?category=${c.id}&catLabel=${encodeURIComponent(c.name)}`,
+          name: c.name,
+          emoji: c.icon,
+          meta: countLabel(c.count),
+        }))
+      : x.departments.map((dept, i) => ({
+          key: i,
+          href: dept.link || "/",
+          name: dept.name[locale],
+          badge: dept.badge,
+          meta: dept.governorate?.[locale],
+          Icon: MdIcons[dept.icon || NAV_FALLBACK_ICON[x.link] || "MdPlace"],
+        }));
+
+    return (
+      <div className="routs-menu rm">
+        <div className="container" key={activeNav}>
+          <div className="rm-intro">
+            <span className="rm-kicker">
+              {locale === "AR" ? "استكشف" : "Explore"}
+            </span>
+            <h4>{getNavTitle(x.title)}</h4>
+            {NAV_BLURBS[x.link] && <p>{NAV_BLURBS[x.link][locale]}</p>}
+            <Link href={x.link || "/"} className="rm-all">
+              {isMarket
+                ? locale === "AR"
+                  ? "كل المنتجات"
+                  : "See all products"
+                : locale === "AR"
+                  ? "عرض الكل"
+                  : "See all"}
+              <FaArrowRight aria-hidden="true" />
+            </Link>
+          </div>
+
+          <div className="rm-grid">
+            {items == null
+              ? [0, 1, 2].map((i) => (
+                  <span key={i} className="rm-item rm-skel" style={{ "--i": i }}>
+                    <span className="rm-ico" />
+                    <span className="rm-name">
+                      <i />
+                      <i />
+                    </span>
+                  </span>
+                ))
+              : items.length === 0
+                ? (
+                    <p className="rm-empty">
+                      {locale === "AR"
+                        ? "قطع جديدة في الطريق."
+                        : "New pieces are on the way."}
+                    </p>
+                  )
+                : items.map((it, index) => (
+                    <Link
+                      key={it.key}
+                      href={it.href}
+                      className="rm-item"
+                      style={{ "--i": index }}
+                      onClick={() => setActiveNav(null)}
+                    >
+                      <span
+                        className={`rm-ico${it.badge ? " is-badge" : ""}`}
+                        aria-hidden="true"
+                      >
+                        {it.badge ? (
+                          <Image
+                            src={`/brand/badges/${it.badge}-icon.webp`}
+                            alt=""
+                            width={48}
+                            height={48}
+                          />
+                        ) : it.Icon ? (
+                          <it.Icon />
+                        ) : it.emoji ? (
+                          <b>{it.emoji}</b>
+                        ) : (
+                          <MdIcons.MdStorefront />
+                        )}
+                      </span>
+                      <span className="rm-name">
+                        {it.name}
+                        {it.meta && <small>{it.meta}</small>}
+                      </span>
+                      <FaAngleRight className="rm-arrow" aria-hidden="true" />
+                    </Link>
+                  ))}
+          </div>
+        </div>
+      </div>
+    );
+  };
+
   const nav = () => (
-    <nav className="desktop-nav">
+    <nav className="desktop-nav" onMouseEnter={loadMarketCats}>
       <ul>
         {/* Dynamic Dropdown Menus */}
         {navLinks.map((x, index) => {
-          const isMenu = Boolean(
-            x.departments && x.departments.length > 0 && !x.disabled,
-          );
+          const isMenu = isMenuItem(x);
 
           return (
             <li
@@ -177,246 +361,289 @@ function Header() {
         })}
 
         {/* Routes Menu */}
-        {navLinks[activeNav]?.departments && !navLinks[activeNav]?.disabled ? (
-          <div className="routs-menu">
-            <div className="container">
-              {navLinks[activeNav]?.departments?.map((dept, index) => {
-                const Icon = dept.icon ? MdIcons[dept.icon] : null;
-                return (
-                  <div key={index}>
-                    <h4>
-                      {Icon && <Icon />}
-                      <Link href={dept.link}>{dept.name[locale]}</Link>
-                      <FaAngleRight className="arrow-right side-arrow" />
-                    </h4>
-
-                    {dept.categories && (
-                      <ul>
-                        {dept.categories.map((cat, idx) => (
-                          <li key={idx}>{cat[locale]}</li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                );
-              })}
-
-              <Link
-                href={navLinks[activeNav]?.link || "/"}
-                className="main-button back-light-animation"
-              >
-                {locale === "AR" ? "عرض الكل" : "See All"}
-              </Link>
-            </div>
-          </div>
-        ) : null}
+        {renderMenu()}
       </ul>
     </nav>
   );
 
-  const mobileNavDrawer = () => (
-    <>
-      <div
-        className={`mobile-nav-backdrop ${mobileMenu ? "active" : ""}`}
-        onClick={() => setMobileMenu(false)}
-      />
-      <div
-        ref={mobileMenuRef}
-        className={`mobile-nav-drawer backdrop-blur ${mobileMenu ? "active" : ""}`}
-      >
-        <div className="drawer-header">
-          <Link
-            href="/"
-            onClick={() => setMobileMenu(false)}
-            className="drawer-logo"
-          >
-            <BrandLogo variant="inline" alt={t.header.logo_alt} />
-          </Link>
+  // ---------- mobile drawer ----------
+  const closeDrawer = () => setMobileMenu(false);
+  const isActivePath = (href) =>
+    href === "/" ? pathname === "/" : Boolean(pathname?.startsWith(href));
+
+  const drawerSub = (item) => {
+    const isMarket = item.link === MARKET_LINK;
+    if (isMarket) {
+      if (marketItems == null) {
+        return (
+          <div className="md-cats">
+            {[0, 1, 2].map((i) => (
+              <span key={i} className="md-cat md-skel" />
+            ))}
+          </div>
+        );
+      }
+      return (
+        <div className="md-cats">
+          {marketItems.map((c) => (
+            <Link
+              key={c.id}
+              href={`${MARKET_LINK}?category=${c.id}&catLabel=${encodeURIComponent(c.name)}`}
+              className="md-cat"
+              onClick={closeDrawer}
+            >
+              <b aria-hidden="true">{c.icon || "🛍️"}</b>
+              <span>
+                {c.name}
+                <small>{countLabel(c.count)}</small>
+              </span>
+            </Link>
+          ))}
         </div>
+      );
+    }
+    const isGovs = item.link === "/discover";
+    return (
+      <div className={isGovs ? "md-govs" : "md-places"}>
+        {item.departments.map((dept, i) => (
+          <Link
+            key={i}
+            href={dept.link || "/"}
+            className={isGovs ? "md-gov" : "md-place"}
+            onClick={closeDrawer}
+          >
+            {dept.badge ? (
+              <Image
+                src={`/brand/badges/${dept.badge}-icon.webp`}
+                alt=""
+                width={48}
+                height={48}
+              />
+            ) : (
+              <span className="md-dot" aria-hidden="true" />
+            )}
+            <span>
+              {dept.name[locale]}
+              {!isGovs && dept.governorate?.[locale] && (
+                <small>{dept.governorate[locale]}</small>
+              )}
+            </span>
+          </Link>
+        ))}
+      </div>
+    );
+  };
 
-        <div className="drawer-body">
-          <ul className="drawer-nav-list">
-            {navLinks.map((item, index) => {
-              if (item.disabled) {
-                return (
-                  <li key={index} className="drawer-nav-item disabled">
-                    <span
-                      className="drawer-single-link disabled-route"
-                      title={locale === "AR" ? "قريباً" : "Coming Soon"}
-                    >
-                      {getNavTitle(item.title)}
-                    </span>
-                  </li>
-                );
-              }
+  const mobileNavDrawer = () => {
+    const rows = [
+      ...navLinks.filter((x) => !x.disabled),
+      { title: { EN: "Support", AR: "الدعم" }, link: "/support" },
+    ];
+    return (
+      <>
+        <div
+          className={`mobile-nav-backdrop ${mobileMenu ? "active" : ""}`}
+          onClick={closeDrawer}
+        />
+        <div
+          ref={mobileMenuRef}
+          className={`mobile-nav-drawer md ${mobileMenu ? "active" : ""}`}
+          role="dialog"
+          aria-modal="true"
+          aria-label={locale === "AR" ? "القائمة" : "Menu"}
+        >
+          <div className="md-head">
+            <Link href="/" onClick={closeDrawer} className="md-logo">
+              <BrandLogo variant="inline" alt={t.header.logo_alt} />
+            </Link>
+            <button
+              type="button"
+              className="md-close"
+              onClick={closeDrawer}
+              aria-label={locale === "AR" ? "إغلاق" : "Close"}
+            >
+              <IoClose />
+            </button>
+          </div>
 
-              const hasDepts = item.departments && item.departments.length > 0;
-              const isOpen = openSubMenuIndex === index;
-
-              return (
-                <li key={index} className="drawer-nav-item">
-                  {hasDepts ? (
-                    <>
-                      <div
-                        className={`drawer-item-title ${isOpen ? "active" : ""}`}
-                        onClick={() => toggleSubMenu(index)}
-                      >
-                        <span className="title-text">
-                          {getNavTitle(item.title)}
-                        </span>
-                        <FaAngleDown
-                          className={`arrow-icon ${isOpen ? "expanded" : ""}`}
-                        />
-                      </div>
-
-                      <div
-                        className="drawer-submenu-wrapper"
-                        style={{
-                          maxHeight: isOpen
-                            ? `${(item.departments.length + 1) * 65 + 60}px`
-                            : "0px",
-                        }}
-                      >
-                        <ul className="drawer-submenu">
-                          {item.departments.map((dept, dIdx) => {
-                            const Icon = dept.icon ? MdIcons[dept.icon] : null;
-                            return (
-                              <li key={dIdx} className="submenu-item">
-                                <Link
-                                  href={dept.link || "/"}
-                                  onClick={() => setMobileMenu(false)}
-                                  className="submenu-link"
-                                >
-                                  {Icon && <Icon className="dept-icon" />}
-                                  <span>{dept.name[locale]}</span>
-                                </Link>
-
-                                {dept.categories && (
-                                  <ul className="categories-list">
-                                    {dept.categories.map((cat, cIdx) => (
-                                      <li key={cIdx}>
-                                        <span>{cat[locale]}</span>
-                                      </li>
-                                    ))}
-                                  </ul>
-                                )}
-                              </li>
-                            );
-                          })}
-
-                          <li className="submenu-item see-all-item">
-                            <Link
-                              href={item.link || "/"}
-                              onClick={() => setMobileMenu(false)}
-                              className="main-button drawer-see-all"
-                            >
-                              {locale === "AR" ? "عرض الكل" : "See All"}
-                            </Link>
-                          </li>
-                        </ul>
-                      </div>
-                    </>
-                  ) : (
-                    <Link
-                      href={item.link || "/"}
-                      onClick={() => setMobileMenu(false)}
-                      className={`drawer-single-link ${pathname === item.link ? "active" : ""}`}
-                    >
-                      {getNavTitle(item.title)}
+          <div className="md-body">
+            {user ? (
+              <div className="md-user md-row" style={{ "--i": 0 }}>
+                <div className="md-user-id">
+                  <span className="md-avatar" aria-hidden="true">
+                    {(user?.username || "?").trim().charAt(0).toUpperCase()}
+                  </span>
+                  <div>
+                    <strong>{user?.username}</strong>
+                    {user?.email && <small>{user.email}</small>}
+                  </div>
+                </div>
+                <div className="md-quick">
+                  {user?.role === "admin" && (
+                    <Link href="/dashboard" onClick={closeDrawer}>
+                      <MdDashboard />
+                      {locale === "AR" ? "الداشبورد" : "Dashboard"}
                     </Link>
                   )}
-                </li>
-              );
-            })}
+                  <Link href="/orders" onClick={closeDrawer}>
+                    <FaBoxOpen />
+                    {t.header.my_orders}
+                  </Link>
+                  <Link href="/favorites" onClick={closeDrawer}>
+                    <FaHeart />
+                    {t.header.favorites}
+                  </Link>
+                </div>
+              </div>
+            ) : authReady ? (
+              <div className="md-guest md-row" style={{ "--i": 0 }}>
+                <p>
+                  {locale === "AR"
+                    ? "سجّل دخولك عشان تحفظ المفضلة وتتابع طلباتك وتجمع البادجات."
+                    : "Sign in to save favourites, track orders and collect badges."}
+                </p>
+                <Link
+                  href={loginHref(pathname)}
+                  className="md-guest-btn"
+                  onClick={closeDrawer}
+                >
+                  <FaRegUser />
+                  {t.header.sign_up}
+                </Link>
+              </div>
+            ) : null}
 
-            {/* Support Link under About Us */}
-            <li className="drawer-nav-item">
-              <Link
-                href="/support"
-                onClick={() => setMobileMenu(false)}
-                className={`drawer-single-link ${pathname === "/support" ? "active" : ""}`}
-              >
-                {t.header?.support || (locale === "AR" ? "الدعم" : "Support")}
-              </Link>
-            </li>
+            <ul className="md-nav">
+              {rows.map((item, index) => {
+                const hasSub =
+                  item.link === MARKET_LINK ||
+                  (item.departments && item.departments.length > 0);
+                const isOpen = openSubMenuIndex === index;
+                const Icon = MdIcons[NAV_ICON[item.link] || "MdChevronRight"];
+                const active = isActivePath(item.link);
+                return (
+                  <li
+                    key={item.link}
+                    className={`md-row${isOpen ? " is-open" : ""}${active ? " is-active" : ""}`}
+                    style={{ "--i": index + 1 }}
+                  >
+                    {hasSub ? (
+                      <button
+                        type="button"
+                        className="md-link"
+                        aria-expanded={isOpen}
+                        onClick={() => toggleSubMenu(index)}
+                      >
+                        <span className="md-ico" aria-hidden="true">
+                          {Icon && <Icon />}
+                        </span>
+                        <span className="md-label">{getNavTitle(item.title)}</span>
+                        <FaAngleDown className="md-caret" aria-hidden="true" />
+                      </button>
+                    ) : (
+                      <Link
+                        href={item.link || "/"}
+                        className="md-link"
+                        onClick={closeDrawer}
+                        aria-current={active ? "page" : undefined}
+                      >
+                        <span className="md-ico" aria-hidden="true">
+                          {Icon && <Icon />}
+                        </span>
+                        <span className="md-label">{getNavTitle(item.title)}</span>
+                        <FaAngleRight className="md-go" aria-hidden="true" />
+                      </Link>
+                    )}
 
-            {/* Logout, for signed-in users */}
-            {user ? (
-              <li className="drawer-nav-item">
+                    {hasSub && (
+                      <div className="md-sub" inert={!isOpen}>
+                        <div className="md-sub-inner">
+                          {drawerSub(item)}
+                          <Link
+                            href={item.link || "/"}
+                            className="md-all"
+                            onClick={closeDrawer}
+                          >
+                            {item.link === MARKET_LINK
+                              ? locale === "AR"
+                                ? "كل المنتجات"
+                                : "See all products"
+                              : locale === "AR"
+                                ? "عرض الكل"
+                                : "See all"}
+                            <FaArrowRight aria-hidden="true" />
+                          </Link>
+                        </div>
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+
+          <div className="md-foot">
+            <div className="md-prefs">
+              <div className="drawer-segment" role="group" aria-label={locale === "AR" ? "اللغة" : "Language"}>
+                <GrLanguage className="md-seg-ico" aria-hidden="true" />
                 <button
                   type="button"
-                  className="drawer-single-link drawer-logout"
-                  onClick={() => {
-                    setMobileMenu(false);
-                    logout();
-                  }}
+                  className={locale === "EN" ? "active" : ""}
+                  aria-pressed={locale === "EN"}
+                  onClick={() => locale !== "EN" && toggleLocale()}
                 >
-                  <MdLogout />
-                  {t.header.logout}
+                  EN
                 </button>
-              </li>
-            ) : null}
-          </ul>
-        </div>
-
-        <div className="drawer-footer">
-          <div className="drawer-pref">
-            <span className="drawer-pref-label">
-              <GrLanguage />
-              {locale === "AR" ? "اللغة" : "Language"}
-            </span>
-            <div className="drawer-segment" role="group">
-              <button
-                type="button"
-                className={locale === "EN" ? "active" : ""}
-                aria-pressed={locale === "EN"}
-                onClick={() => locale !== "EN" && toggleLocale()}
-              >
-                EN
-              </button>
-              <button
-                type="button"
-                className={locale === "AR" ? "active" : ""}
-                aria-pressed={locale === "AR"}
-                onClick={() => locale !== "AR" && toggleLocale()}
-              >
-                عربي
-              </button>
+                <button
+                  type="button"
+                  className={locale === "AR" ? "active" : ""}
+                  aria-pressed={locale === "AR"}
+                  onClick={() => locale !== "AR" && toggleLocale()}
+                >
+                  عربي
+                </button>
+              </div>
+              <div className="drawer-segment" role="group" aria-label={locale === "AR" ? "المظهر" : "Theme"}>
+                <button
+                  type="button"
+                  className={theme === "light" ? "active" : ""}
+                  aria-pressed={theme === "light"}
+                  aria-label={t.header.lightTheme}
+                  title={t.header.lightTheme}
+                  onClick={() => theme !== "light" && toggleTheme()}
+                >
+                  <FiSun />
+                </button>
+                <button
+                  type="button"
+                  className={theme !== "light" ? "active" : ""}
+                  aria-pressed={theme !== "light"}
+                  aria-label={t.header.darkTheme}
+                  title={t.header.darkTheme}
+                  onClick={() => theme === "light" && toggleTheme()}
+                >
+                  <FaRegMoon />
+                </button>
+              </div>
             </div>
-          </div>
-
-          <div className="drawer-pref">
-            <span className="drawer-pref-label">
-              {theme === "light" ? <FiSun /> : <FaRegMoon />}
-              {locale === "AR" ? "المظهر" : "Theme"}
-            </span>
-            <div className="drawer-segment" role="group">
+            {user && (
               <button
                 type="button"
-                className={theme === "light" ? "active" : ""}
-                aria-pressed={theme === "light"}
-                aria-label={t.header.lightTheme}
-                title={t.header.lightTheme}
-                onClick={() => theme !== "light" && toggleTheme()}
+                className="md-logout"
+                onClick={() => {
+                  closeDrawer();
+                  logout();
+                }}
               >
-                <FiSun />
+                <MdLogout />
+                {t.header.logout}
               </button>
-              <button
-                type="button"
-                className={theme !== "light" ? "active" : ""}
-                aria-pressed={theme !== "light"}
-                aria-label={t.header.darkTheme}
-                title={t.header.darkTheme}
-                onClick={() => theme === "light" && toggleTheme()}
-              >
-                <FaRegMoon />
-              </button>
-            </div>
+            )}
           </div>
         </div>
-      </div>
-    </>
-  );
+      </>
+    );
+  };
 
   const bottomMobileHeader = () => {
     const isAdmin = user?.role === "admin";
@@ -672,23 +899,52 @@ function Header() {
                   }
                   autoFocus={searchActive}
                 />
-                <button
-                  type="button"
-                  className="clear-btn"
-                  onClick={() => setSearchQuery("")}
-                  title={locale === "AR" ? "مسح" : "Clear"}
-                >
-                  <IoIosClose onClick={() => setSearchActive(false)} />
-                </button>
+                {searchQuery && (
+                  <button
+                    type="button"
+                    className="clear-btn"
+                    onClick={() => {
+                      setSearchQuery("");
+                      searchInputRef.current?.focus();
+                    }}
+                    title={locale === "AR" ? "مسح" : "Clear"}
+                    aria-label={locale === "AR" ? "مسح" : "Clear"}
+                  >
+                    <IoIosClose />
+                  </button>
+                )}
               </div>
 
               <div className="search-content">
                 {searchQuery.trim().length < 3 ? (
-                  <p className="search-info">
-                    {locale === "AR"
-                      ? "ستظهر نتائج بحثك هنا"
-                      : "Your search results will appear here."}
-                  </p>
+                  <>
+                    <p className="search-info">
+                      {locale === "AR"
+                        ? "اكتب 3 حروف على الأقل للبحث"
+                        : "Type at least 3 letters to search"}
+                    </p>
+                    <div className="sm-quick">
+                      <span className="sm-quick-label">
+                        {locale === "AR" ? "تصفّح سريع" : "Quick browse"}
+                      </span>
+                      <div className="sm-chips">
+                        {[
+                          ["/discover", "المحافظات", "Governorates"],
+                          ["/places", "المزارات", "Places"],
+                          ["/marketplace", "المتجر", "Marketplace"],
+                          ["/games", "الألعاب", "Games"],
+                        ].map(([href, ar, en]) => (
+                          <Link
+                            key={href}
+                            href={href}
+                            onClick={() => setSearchActive(false)}
+                          >
+                            {locale === "AR" ? ar : en}
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  </>
                 ) : (
                   <div className="search-results-list">
                     <Link href={""} onClick={() => setSearchActive(false)}>
@@ -717,7 +973,11 @@ function Header() {
           </div>
           {user ? (
             <>
-              <button className="btn cart desktop-only-action">
+              <div
+                className="btn cart desktop-only-action"
+                tabIndex={0}
+                aria-label={t.header.cart}
+              >
                 <FaCartShopping title={t.header.cart} />
                 {carts?.length > 0 && (
                   <span
@@ -729,55 +989,84 @@ function Header() {
                   </span>
                 )}
                 <MiniCart />
-              </button>
-              <button className="btn user desktop-only-action">
+              </div>
+              <div
+                className="btn user desktop-only-action"
+                tabIndex={0}
+                aria-label={t.header.user_menu}
+              >
                 <FaUser title={t.header.user_menu} />
-                <div className="userMenu menu backdrop-blur">
-                  <div className="top">
-                    <div className="user-name">{user?.username}</div>
+                <div className="userMenu menu backdrop-blur um">
+                  <div className="um-head">
+                    <span className="um-avatar" aria-hidden="true">
+                      {(user?.username || "?").trim().charAt(0).toUpperCase()}
+                    </span>
+                    <div className="um-id">
+                      <strong>{user?.username}</strong>
+                      {user?.email && <small>{user.email}</small>}
+                    </div>
                   </div>
-                  <ul>
+                  <ul className="um-list">
                     {user?.role === "admin" && (
                       <li>
-                        <Link href={`/dashboard`}>
+                        <Link className="um-item" href={`/dashboard`}>
+                          <MdDashboard />
                           {t.header.open_dashboard}
                         </Link>
                       </li>
                     )}
-                    {/*
                     <li>
-                      <Link href={`/booking`}>{t.header.my_bookings}</Link>
-                    </li>
-                    */}
-                    <li>
-                      <Link href={`/orders`}>{t.header.my_orders}</Link>
+                      <Link className="um-item" href={`/orders`}>
+                        <FaBoxOpen />
+                        {t.header.my_orders}
+                      </Link>
                     </li>
                     <li>
-                      <Link href={`/favorites`}>{t.header.favorites}</Link>
+                      <Link className="um-item" href={`/favorites`}>
+                        <FaHeart />
+                        {t.header.favorites}
+                      </Link>
                     </li>
                     <li>
-                      <Link href={`/support`}>{t.header.support}</Link>
-                    </li>
-
-                    <li className="lang not-link" onClick={toggleLocale}>
-                      <GrLanguage />
-                      {t.header.change_language}
-                    </li>
-
-                    <li className="lang not-link" onClick={toggleTheme}>
-                      {theme === "light" ? <FaRegMoon /> : <FiSun />}
-                      {theme === "light"
-                        ? t.header.darkTheme
-                        : t.header.lightTheme}
-                    </li>
-
-                    <li className="not-link danger" onClick={logout}>
-                      <MdLogout />
-                      {t.header.logout}
+                      <Link className="um-item" href={`/support`}>
+                        <FaHeadset />
+                        {t.header.support}
+                      </Link>
                     </li>
                   </ul>
+                  <div className="um-prefs">
+                    <button
+                      type="button"
+                      className="um-pref"
+                      onClick={toggleLocale}
+                      title={t.header.change_language}
+                    >
+                      <GrLanguage />
+                      <span>{locale === "AR" ? "English" : "العربية"}</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="um-pref"
+                      onClick={toggleTheme}
+                    >
+                      {theme === "light" ? <FaRegMoon /> : <FiSun />}
+                      <span>
+                        {theme === "light"
+                          ? t.header.darkTheme
+                          : t.header.lightTheme}
+                      </span>
+                    </button>
+                  </div>
+                  <button
+                    type="button"
+                    className="um-logout"
+                    onClick={logout}
+                  >
+                    <MdLogout />
+                    {t.header.logout}
+                  </button>
                 </div>
-              </button>
+              </div>
             </>
           ) : (
             <>
@@ -840,7 +1129,10 @@ function Header() {
               {!mobileMenu ? (
                 <IoMenu
                   className="menu-ico"
-                  onClick={() => setMobileMenu(true)}
+                  onClick={() => {
+                    loadMarketCats();
+                    setMobileMenu(true);
+                  }}
                 />
               ) : (
                 <IoClose

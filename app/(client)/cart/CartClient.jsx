@@ -43,6 +43,7 @@ import { mainContext } from "@/Contexts/mainContext";
 import useTranslate from "@/Contexts/useTranslation";
 import useRequireAuth from "@/hooks/client/useRequireAuth";
 import { goToLogin } from "@/utils/loginRedirect";
+import MainTitle from "@/components/ui/MainTitle";
 
 // Step slugs kept in the URL (?step=...) so a refresh lands on the same step
 const STEP_SLUGS = ["cart", "details", "payment"];
@@ -793,16 +794,14 @@ function Cart() {
       ) : (
         <>
           <div className="title-holder pages container">
-            <h1 className="main-title">
-              <hr />
+            <MainTitle as="h1">
               <span
                 key={currentStep}
                 className={`cart-title-text ${leaving ? "leaving" : ""}`}
               >
                 {stepTitles[currentStep]}
               </span>
-              <hr />
-            </h1>
+            </MainTitle>
           </div>
 
           <div className="container" ref={stepTopRef}>

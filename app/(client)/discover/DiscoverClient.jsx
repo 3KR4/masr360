@@ -3,6 +3,7 @@ import Navigations from "@/components/Navigations";
 import DisplayContent from "@/components/DisplayContent";
 import "@/styles/pages/discover.css";
 import useTranslate from "@/Contexts/useTranslation";
+import MainTitle from "@/components/ui/MainTitle";
 
 export default function DiscoverClient() {
   const t = useTranslate();
@@ -10,11 +11,9 @@ export default function DiscoverClient() {
   return (
     <div className="discover">
       <div className="title-holder pages container">
-        <h1 className="main-title">
-          <hr />
+        <MainTitle as="h1" eyebrow={t.sectionsTitles?.eyebrows?.governorates}>
           {t.sectionsTitles.discover_egypt_page.mainTitle}
-          <hr />
-        </h1>
+        </MainTitle>
         <p className="sub-title">
           {t.sectionsTitles.discover_egypt_page.subTitle}
         </p>

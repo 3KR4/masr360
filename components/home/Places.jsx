@@ -7,6 +7,7 @@ import useTranslate from "@/Contexts/useTranslation";
 import { getAll as getPlaces } from "@/services/places/places.service";
 import { mainContext } from "@/Contexts/mainContext";
 import useCardHeight from "@/hooks/client/useCardHeight";
+import MainTitle from "@/components/ui/MainTitle";
 
 function Places({ limitToShow = 12 }) {
   const { screenSize, locale } = useContext(mainContext);
@@ -48,11 +49,9 @@ function Places({ limitToShow = 12 }) {
   return places.length < 3 ? null : (
     <div className="places">
       <div className="title-holder container">
-        <h1 className="main-title">
-          <hr />
+        <MainTitle as="h1" eyebrow={t.sectionsTitles?.eyebrows?.places}>
           {t.sectionsTitles.top_attractions.title}
-          <hr />
-        </h1>
+        </MainTitle>
         <p className="sub-title">{t.sectionsTitles.top_attractions.subtitle}</p>
         {!effectiveLimit && (
           <Link href="/places" className="main-button">

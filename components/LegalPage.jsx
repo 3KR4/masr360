@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Navigations from "@/components/Navigations";
 import "@/styles/pages/privacy.css";
 import { mainContext } from "@/Contexts/mainContext";
+import MainTitle from "@/components/ui/MainTitle";
 
 const PRIVACY_DATA = {
   title: "Privacy Policy",
@@ -468,11 +469,9 @@ export default function LegalPage({ activeTab = "privacy" }) {
   return (
     <div className="legal-page-container" ref={pageRef}>
       <div className="title-holder pages container">
-        <h1 className="main-title">
-          <hr />
+        <MainTitle as="h1">
           {currentData.title}
-          <hr />
-        </h1>
+        </MainTitle>
         <p className="sub-title">{subtitle}</p>
       </div>
 
