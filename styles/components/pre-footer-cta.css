@@ -32,11 +32,11 @@ body:has(.pre-footer-cta) footer {
 }
 
 
-/* rotating 27-ray sun — centred on the falcon, who sits in its hollow ring */
+/* rotating 27-ray sun — centred on the bird, who stands in its hollow ring */
 .pre-footer-cta .cta-sun {
   position: absolute;
   z-index: -1;
-  width: calc(var(--falcon-w) * 2.5);
+  width: calc(var(--bird-w) * 2.5);
   aspect-ratio: 1;
   left: 50%;
   top: 46%; /* the head, not the bust, is the visual centre */
@@ -47,7 +47,7 @@ body:has(.pre-footer-cta) footer {
     rgba(249, 172, 38, 0.16) 0deg 5deg,
     transparent 5deg 13.333deg
   );
-  /* hollow ≈ 1.3× the falcon so the hat clears the rays */
+  /* hollow ≈ 1.3× the bird so his crest clears the rays */
   -webkit-mask: radial-gradient(circle closest-side, transparent 51%, #000 52.5%, #000 88%, transparent 100%);
   mask: radial-gradient(circle closest-side, transparent 51%, #000 52.5%, #000 88%, transparent 100%);
   animation: sunSpin 90s linear infinite;
@@ -112,24 +112,21 @@ body:has(.pre-footer-cta) footer {
   font-size: 14px;
 }
 
-.pre-footer-cta .cta-falcon {
-  --falcon-w: 280px;
+.pre-footer-cta .cta-bird {
+  --bird-w: 300px;
   position: relative; /* no z-index: the sun drops behind the copy too */
-  width: var(--falcon-w);
+  width: var(--bird-w);
   align-self: end;
   margin-bottom: 0;
 }
-.pre-footer-cta .cta-falcon img {
-  position: relative;
+.pre-footer-cta .cta-bird .cast {
+  --cast: var(--bird-w);
   z-index: 1;
-  display: block;
-  width: 100%;
-  height: auto;
-  filter: drop-shadow(0 18px 20px rgba(0, 0, 0, 0.35));
-  animation: falconBob 5s ease-in-out infinite; /* only the bird bobs, the sun stays put */
+  margin-inline: auto;
+  margin-bottom: calc(var(--bird-w) * 0.065 - 12px);
 }
-[lang="AR"] .pre-footer-cta .cta-falcon img {
-  scale: -1 1;
+.pre-footer-cta .cta-bird .cast-stage {
+  filter: drop-shadow(0 18px 20px rgba(0, 0, 0, 0.35));
 }
 
 
@@ -137,8 +134,8 @@ body:has(.pre-footer-cta) footer {
   .pre-footer-cta .cta-poster {
     padding: 72px 0 0;
   }
-  .pre-footer-cta .cta-falcon {
-    --falcon-w: 190px;
+  .pre-footer-cta .cta-bird {
+    --bird-w: 190px;
   }
 }
 
@@ -163,8 +160,8 @@ body:has(.pre-footer-cta) footer {
   .pre-footer-cta .cta-subtitle {
     font-size: 14.5px;
   }
-  .pre-footer-cta .cta-falcon {
-    --falcon-w: 150px;
+  .pre-footer-cta .cta-bird {
+    --bird-w: 150px;
     justify-self: center;
     margin: 0;
   }
@@ -220,18 +217,12 @@ body:has(.gcs-cta) .pre-footer-cta:not(.gcs-cta) {
   }
 }
 
-/* phones: the falcon stands fully in view (no scroll-driven climb that can leave it half-sunk) */
+/* phones: a smaller bird under the text */
 @media (max-width: 768px) {
-  .pre-footer-cta .cta-falcon {
-    --falcon-w: 175px;
+  .pre-footer-cta .cta-bird {
+    --bird-w: 175px;
     margin-top: 6px;
     margin-bottom: 6px;
-  }
-  .pre-footer-cta .cta-falcon img,
-  [lang="AR"] .pre-footer-cta .cta-falcon img {
-    animation: falconBob 5s ease-in-out infinite !important;
-    translate: none;
-    rotate: none;
   }
   .pre-footer-cta .cta-sun {
     top: 50%;

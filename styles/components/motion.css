@@ -186,23 +186,6 @@ header {
     }
   }
 
-  /* falcon climbs into the CTA as it enters */
-  .pre-footer-cta .cta-falcon img {
-    animation: falconClimb linear both;
-    animation-timeline: view();
-    animation-range: entry 0% cover 45%;
-  }
-  @keyframes falconClimb {
-    from {
-      translate: 0 45%;
-      rotate: -8deg;
-    }
-    to {
-      translate: 0 0;
-      rotate: 0deg;
-    }
-  }
-
   /* big Badge Quest sun spins with the scroll */
   .badge-quest__board {
     animation: boardFloat linear both;
@@ -226,7 +209,6 @@ header {
   .landing .swiper,
   .what-is-m360-main-wrapper .bg-eye,
   .explore-more-card .image-side img,
-  .pre-footer-cta .cta-falcon img,
   .badge-quest__board {
     animation: none !important;
   }

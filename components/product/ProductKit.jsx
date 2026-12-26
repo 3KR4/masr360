@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "@/components/ui/AppImage";
 import StarRating from "@/components/ui/StarRating";
+import CreditsNudge from "@/components/credits/CreditsNudge";
 import {
   FaMinus,
   FaPlus,
@@ -217,7 +218,7 @@ export function ProductStage({ images, name, sale, stockState, onOpen, p, stageR
 
         {sale > 0 && stockState !== "out" && (
           <span className="pd-ribbon">
-            <strong>-{sale}%</strong> {p.off}
+            <strong dir="ltr">-{sale}%</strong> {p.off}
           </span>
         )}
         {stockState === "out" && <span className="pd-ribbon is-out">{p.soldOut}</span>}
@@ -351,7 +352,7 @@ export function BuyBox({
             <s>
               {fmtPrice(price)} <small>{p.currency}</small>
             </s>
-            <span className="pd-off">-{sale}%</span>
+            <span className="pd-off" dir="ltr">-{sale}%</span>
           </div>
         )}
         <div className="pd-price-main">
@@ -407,6 +408,13 @@ export function BuyBox({
           <FaShareNodes />
         </button>
       </div>
+
+      {stockState !== "out" && (
+        <CreditsNudge
+          total={unit * (cart.inCart ? cart.qtyInCart : safeQty)}
+          className="pd-credits"
+        />
+      )}
 
       <ul className="pd-trust">
         <li>

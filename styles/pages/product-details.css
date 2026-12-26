@@ -403,7 +403,7 @@
   font-size: 17px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  text-decoration-thickness: 1.5px;
+  text-decoration: line-through 1.5px;
   opacity: 0.8;
 }
 .product-page .pd-price-was s small {
@@ -1540,9 +1540,6 @@ header .btn.cart.pd-cart-bump,
   }
   html[data-buybar="on"] body.has-bottom-header .scroll-top-btn {
     bottom: 152px;
-  }
-  html[data-buybar="on"][data-credits-widget="on"] body.has-bottom-header .scroll-top-btn {
-    bottom: 212px;
   }
 }
 

@@ -98,37 +98,6 @@
   background-color: var(--main-color) !important;
   box-shadow: 0 0 12px var(--main-color) !important;
 }
-.games-swiper .card.game {
-  display: flex;
-  flex-direction: row;
-  width: 100%;
-  border-radius: 40px;
-  overflow: hidden;
-  align-items: stretch;
-}
-.games-swiper .card.game .image-holder {
-  flex-shrink: 0;
-  width: 40%;
-  position: relative;
-  aspect-ratio: 1.8;
-}
-.games-swiper .card.game .image-holder img {
-  width: 100% !important;
-  height: 100% !important;
-  object-fit: cover;
-  aspect-ratio: unset;
-}
-.games-swiper .card.game .text-holder {
-  flex: 1;
-  margin-top: 0;
-  border-radius: 0;
-  display: flex;
-  gap: 14px;
-  flex-direction: column;
-  justify-content: center;
-  padding: 30px;
-}
-
 .games-banner-holder {
   margin-bottom: 35px;
   position: unset;
@@ -329,109 +298,6 @@
   }
 }
 
-.game > img {
-  width: 100% !important;
-  height: unset !important;
-  aspect-ratio: 2;
-  position: relative !important;
-}
-.game .text-holder {
-  flex-direction: column;
-  gap: 10px;
-  padding: 15px 12px;
-  display: flex;
-}
-.game .text-holder span.color {
-  color: var(--main-color-2);
-  font-size: 14px;
-  font-weight: 700;
-}
-.games-swiper .game .text-holder .difficulty {
-  font-size: 18px;
-}
-.game .text-holder .top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.game .text-holder .top h4 {
-  color: var(--paragraph);
-  font-size: 17px;
-  letter-spacing: 0.4px;
-}
-.game .text-holder .top .steps {
-  color: var(--main-color);
-  letter-spacing: 0.3px;
-  font-size: 15px;
-  font-size: 15px;
-  font-weight: 900;
-}
-.game .text-holder .reviews {
-  margin: -1px 0 -3px;
-}
-.game .text-holder .difficulty {
-  padding: 0 4px;
-  color: var(--main-color-3) !important;
-}
-.game .text-holder .holder {
-  text-align: center;
-  background: var(--second-color);
-  border-radius: 18px;
-  flex-direction: column;
-  justify-content: center;
-  padding: 12px 18px;
-  font-size: 13px;
-  font-weight: 700;
-  display: flex;
-  gap: 6px !important;
-}
-.games-swiper .game .text-holder .holder {
-  gap: 10px !important;
-}
-.game .text-holder .holder .hold {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.game .text-holder .holder .color {
-  font-size: 14px;
- color: var(--paragraph);
-  font-weight: 600;
-}
-[lang="AR"] .game .text-holder .holder .color {
-  font-weight: 700;
-}
-.game .text-holder .holder .color:nth-child(2) {
-  color: var(--brand-yellow);
-}
-.game .text-holder .price-holder p {
-  justify-content: center;
-  font-size: 14px;
-}
-
-.game .text-holder .description {
-  -webkit-line-clamp: 2;
-  padding: 0 4px;
-  font-size: 14px;
-  line-height: 1.3;
-}
-.games-swiper .game .text-holder .description {
-  font-size: 15px;
-  line-height: 1.7;
-}
-.game .text-holder .description.no-clamp {
-  -webkit-line-clamp: unset;
-}
-.game .text-holder .main-button {
-  cursor: pointer;
-  width: 100%;
-  height: 44px;
-  font-size: 13px;
-  margin-top: 4px;
-}
-.game .text-holder .main-button:hover {
-  color: var(--body-color);
-}
 /*! preview-game */
 .big-holder.for-games {
   flex-direction: column;
@@ -2240,14 +2106,7 @@
   color: var(--main-color);
 }
 
-/* Game card: steps icon rotated so the stairs read upward */
-.game .text-holder .top .steps svg {
-  transform: rotate(-45deg);
-  margin-inline-start: 2px;
-  vertical-align: middle;
-}
-
 /* Games hub: grid anchor (hero "Explore Quests" button) */
 #quests-grid {
-  scroll-margin-top: 110px;
+  scroll-margin-top: 70px;
 }

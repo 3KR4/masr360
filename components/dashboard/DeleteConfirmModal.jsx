@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useContext, useEffect } from "react";
-import { FaTrashAlt, FaExclamationTriangle } from "react-icons/fa";
+import { FaTrashAlt } from "react-icons/fa";
+import CoinIcon from "@/components/credits/CoinIcon";
 import { mainContext } from "@/Contexts/mainContext";
 import "@/styles/pages/tables.css";
 
@@ -12,6 +13,7 @@ export default function DeleteConfirmModal({
   title,
   message,
   itemName = "",
+  note = null, // what happens to an order's credits
   loading = false,
 }) {
   const { locale } = useContext(mainContext);
@@ -99,6 +101,7 @@ export default function DeleteConfirmModal({
         {/* Highlighted item name if provided */}
         {itemName && (
           <div
+            dir="auto"
             style={{
               padding: "10px 16px",
               borderRadius: "12px",
@@ -113,6 +116,12 @@ export default function DeleteConfirmModal({
           >
             {itemName}
           </div>
+        )}
+
+        {note && (
+          <p className="order-modal-note">
+            <CoinIcon /> {note}
+          </p>
         )}
 
         {/* Action Buttons */}

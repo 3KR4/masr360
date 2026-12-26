@@ -11,7 +11,6 @@ import {
 import { FaRegHeart } from "react-icons/fa";
 import React, { useContext, useEffect, useState } from "react";
 import { mainContext } from "@/Contexts/mainContext";
-import { PiStepsDuotone } from "react-icons/pi";
 
 import StarRating from "@/components/ui/StarRating";
 import DisplayPrice from "@/components/DisplayPrice";
@@ -22,7 +21,7 @@ import useFavoriet from "@/hooks/client/useFavoriet";
 import { useRouter } from "next/navigation";
 import { governoratesAr, governoratesEn } from "@/data";
 
-export default function CardItem({ item, type, previewGame = false }) {
+export default function CardItem({ item, type }) {
   const { screenSize, locale } = useContext(mainContext);
   const t = useTranslate();
   const router = useRouter();
@@ -39,7 +38,6 @@ export default function CardItem({ item, type, previewGame = false }) {
   const isProduct = type === "product";
   const isPlace = type === "place";
   const isGov = type === "gov";
-  const isGame = type === "game";
   const isNight = type === "night";
   const isEvent = type === "event";
   const inCart = isProduct && (!!itemCartItem || isInCart(item?.id));
@@ -87,7 +85,6 @@ export default function CardItem({ item, type, previewGame = false }) {
 
   const getButtonText = () => {
     if (isProduct) return t.mainCard.seeProduct;
-    if (isGame) return t.mainCard.startJourney;
     return t.mainCard.seeDetails;
   };
 
@@ -146,11 +143,6 @@ export default function CardItem({ item, type, previewGame = false }) {
     item?.governorate?._id ||
     item?.governorate?.id ||
     (typeof item?.governorate === "string" ? item?.governorate : "");
-
-  const currentGamePlace =
-    locale === "EN"
-      ? governoratesEn?.find((x) => x.id === item?.place?.id)
-      : governoratesAr?.find((x) => x.id === item?.place?.id);
 
   const getEventDuration = (startDate, endDate) => {
     if (!startDate || !endDate) return "";
@@ -258,25 +250,23 @@ export default function CardItem({ item, type, previewGame = false }) {
             ? `/marketplace/${item?.id}`
             : isPlace
               ? `/places/${item?.id}`
-              : isGame
-                ? `/games/preview/${item?.id}`
-                : isNight
-                  ? `/nights/${item?.id}`
-                  : isEvent
-                    ? `/events/${item?.id}`
-                    : isGov
-                      ? `/discover/${item?.id}`
-                      : ""
+              : isNight
+                ? `/nights/${item?.id}`
+                : isEvent
+                  ? `/events/${item?.id}`
+                  : isGov
+                    ? `/discover/${item?.id}`
+                    : ""
         }
         className="image-holder"
       >
         <Image
-          src={isGov || isGame ? (item?.image || item?.placeImgs?.[0] || "/governorates/cairo.webp") : (item?.images?.[0] || "/governorates/cairo.webp")}
+          src={isGov ? (item?.image || item?.placeImgs?.[0] || "/governorates/cairo.webp") : (item?.images?.[0] || "/governorates/cairo.webp")}
           alt={itemName}
           fill
           sizes="(max-width: 600px) 92vw, (max-width: 1100px) 46vw, 30vw"
         />
-        {!isGov && !previewGame && (
+        {!isGov && (
           <button className="main-button">{getButtonText()}</button>
         )}
         {isProduct && (categoryName || lowStock) && (
@@ -298,14 +288,6 @@ export default function CardItem({ item, type, previewGame = false }) {
             )}
           </span>
         )}
-        {/* Steps count, floating on the image's top start corner */}
-        {isGame && Number(item?.totalSteps) > 0 && (
-          <span className="card-steps-badge">
-            <PiStepsDuotone />
-            <strong>{item.totalSteps}</strong>
-            <span>{t.games.step}</span>
-          </span>
-        )}
       </Link>
 
       {/* TEXT CONTENT */}
@@ -317,13 +299,11 @@ export default function CardItem({ item, type, previewGame = false }) {
                 ? `/marketplace/${item?.id}`
                 : isPlace
                   ? `/places/${item?.id}`
-                  : isGame
-                    ? `/games/preview/${item?.id}`
-                    : isNight
-                      ? `/nights/${item?.id}`
-                      : isEvent
-                        ? `/events/${item?.id}`
-                        : `/discover/${item?.id}`
+                  : isNight
+                    ? `/nights/${item?.id}`
+                    : isEvent
+                      ? `/events/${item?.id}`
+                      : `/discover/${item?.id}`
             }
             className="name-link ellipsis"
           >
@@ -353,18 +333,15 @@ export default function CardItem({ item, type, previewGame = false }) {
           )}
         </div>
 
-        {/* RATING (game cards don't show reviews) */}
+        {/* RATING */}
         {/* only when there is something to show: no "no reviews yet" line */}
-        {(isProduct || isNight) && !previewGame && item?.rate > 0 && (
+        {(isProduct || isNight) && item?.rate > 0 && (
           <div className="reviews">
             <StarRating value={item.rate} size={18} />
             <span className="count">
               {item?.reviewsCount || 0} {t.mainCard.reviews}
             </span>
           </div>
-        )}
-        {isGame && item?.difficulty && t.games[item.difficulty] && (
-          <span className="difficulty color">{t.games[item.difficulty]}</span>
         )}
         {/* PRICE */}
         {isProduct && (
@@ -375,42 +352,8 @@ export default function CardItem({ item, type, previewGame = false }) {
           />
         )}
         {itemDesc && (
-          <p
-            className={`ellipsis description ${previewGame ? "no-clamp" : ""}`}
-          >
-            {itemDesc}
-          </p>
+          <p className="ellipsis description">{itemDesc}</p>
         )}
-        {/* GAME DETAILS */}
-        {isGame && (
-          <div className="holder">
-            <div className="hold">
-              <span className="color">{t.dashboard.forms.price}:</span>
-              {Number(item?.price || 0) > 0 ? (
-                <DisplayPrice price={item?.price} sale={item?.sale} />
-              ) : (
-                <span className="estimatedTime color">{t.games.free_to_play}</span>
-              )}
-            </div>
-            <div className="hold">
-              <span className="color">{t.games.timeToFinish}:</span>
-              <span className="estimatedTime color">{item?.expectedTime || item?.estimatedTime || "30m"}</span>
-            </div>
-            <div className="hold">
-              <span className="color">{t.games.totalCoins}:</span>
-              <span className="estimatedTime color">
-                {item?.totalCredits ?? item?.totalCoins ?? 0} {t.games.credits}
-              </span>
-            </div>
-          </div>
-        )}
-
-        {previewGame && (
-          <Link href={`/games/${item?.id}`} className={`main-button`}>
-            {t.games.purchase_and_play_now}
-          </Link>
-        )}
-
         {/* EVENT */}
         {isEvent && (
           <div className="time-holder">

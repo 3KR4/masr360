@@ -2,9 +2,10 @@
 
 import "@/styles/forms.css";
 import Image from "@/components/ui/AppImage";
+import Host from "@/components/cast/Host";
 import BrandLogo from "@/components/brand/BrandLogo";
 import countryList from "react-select-country-list";
-import React, { useState, useEffect, useMemo, Suspense } from "react";
+import React, { useState, useEffect, useMemo, useRef, Suspense } from "react";
 import { useForm } from "react-hook-form";
 import useTranslate from "@/Contexts/useTranslation";
 import { GrLanguage } from "react-icons/gr";
@@ -99,6 +100,8 @@ function RegisterForm() {
   const password = watch("password", "");
   const newPassValue = watch("newPass");
   const [passEye, setPassEye] = useState({ password: false, confirm: false });
+  const [onPassword, setOnPassword] = useState(false);
+  const guardian = useRef(null);
 
   const OTP_LENGTH = 6;
   const [otp, setOtp] = useState(Array(OTP_LENGTH).fill(""));
@@ -244,13 +247,21 @@ function RegisterForm() {
   const sc = auth.showcase || {};
   const isEntry = step === STEPS.ACCOUNT || step === STEPS.LOGIN;
   const hasErrors = Object.keys(errors || {}).length > 0;
-  const mascot = hasErrors
-    ? "falcon-thinking"
+  const door = t.cast.spots.door;
+  // the guardian looks away while a password is being typed (and peeks when it is shown)
+  const looksAway = onPassword && !passEye.password && !passEye.confirm;
+  const guardianFace = hasErrors
+    ? "scared"
     : step === STEPS.LOGIN
-      ? "falcon"
+      ? "neutral"
       : step === STEPS.ACCOUNT
-        ? "falcon-happy"
-        : "falcon-thinking";
+        ? "happy"
+        : "excited";
+  const watchFields = (e) => {
+    const now = Boolean(e.type === "focus" && e.target.closest(".inputHolder.password"));
+    if (now && !onPassword) guardian.current?.say(door.hiding);
+    setOnPassword(now);
+  };
   const strength = passwordScore(password);
   const strengthLabels = [
     "",
@@ -301,14 +312,13 @@ function RegisterForm() {
                 </span>
               ))}
             </div>
-            <Image
-              key={mascot}
-              src={`/brand/mascot/${mascot}.webp`}
-              width={320}
-              height={320}
-              alt=""
-              className="auth-mascot"
-              priority
+            <Host
+              spot="door"
+              ref={guardian}
+              face={guardianFace}
+              hold={looksAway ? "cover" : undefined}
+              hello={step === STEPS.LOGIN ? door.signIn : door.signUp}
+              className="auth-guardian"
             />
           </div>
 
@@ -345,7 +355,12 @@ function RegisterForm() {
           </div>
         </aside>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="auth-card">
+      <form
+        onSubmit={handleSubmit(onSubmit)}
+        onFocus={watchFields}
+        onBlur={watchFields}
+        className="auth-card"
+      >
         {[STEPS.EMAIL_VERIFY, STEPS.FORGET_PASS_VERIFY].includes(step) && (
           <MdMarkEmailUnread className="big-ico" />
         )}

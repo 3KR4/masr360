@@ -4,7 +4,8 @@ import React, { useCallback, useContext, useEffect, useState } from "react";
 import Image from "@/components/ui/AppImage";
 import Link from "next/link";
 import { FaEye, FaTrashAlt } from "react-icons/fa";
-import { FaCoins, FaLocationDot, FaListCheck } from "react-icons/fa6";
+import { FaLocationDot, FaListCheck } from "react-icons/fa6";
+import CoinIcon from "@/components/credits/CoinIcon";
 import { MdEdit } from "react-icons/md";
 import Pagination from "@/components/settings/Pagination";
 import DisplayPrice from "@/components/DisplayPrice";
@@ -16,6 +17,7 @@ import { getAll, remove } from "@/services/games/games.service";
 import DeleteConfirmModal from "@/components/dashboard/DeleteConfirmModal";
 import "@/styles/pages/cart.css";
 import "@/styles/pages/tables.css";
+import { formatCredits } from "@/utils/credits";
 
 const DASHBOARD_LIST_IMAGE_PLACEHOLDER = "/images/dashboard-product-placeholder.svg";
 
@@ -162,7 +164,7 @@ export default function DashboardGames() {
 
                   <div className="item-overview">
                     <h4 className="">
-                      {item?.totalCredits || 0} <FaCoins />
+                      {formatCredits(item?.totalCredits)} <CoinIcon />
                     </h4>
                   </div>
 

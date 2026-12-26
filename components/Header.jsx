@@ -28,6 +28,7 @@ import {
 } from "react-icons/fa6";
 
 import MiniCart from "@/components/MiniCart";
+import CreditsLink from "@/components/credits/CreditsLink";
 import { getAll as getProducts } from "@/services/porducts/products.service";
 import { normalizeProduct } from "@/services/normalizers/productNormalizer";
 import { navLinks } from "@/data/navLinks";
@@ -478,6 +479,7 @@ function Header() {
                     {user?.email && <small>{user.email}</small>}
                   </div>
                 </div>
+                <CreditsLink onClick={closeDrawer} />
                 <div className="md-quick">
                   {user?.role === "admin" && (
                     <Link href="/dashboard" onClick={closeDrawer}>
@@ -714,6 +716,7 @@ function Header() {
                     <div className="top">
                       <div className="user-name">{user?.username}</div>
                     </div>
+                    <CreditsLink onClick={() => setMobileUserMenuOpen(false)} />
                     <ul>
                       {/* Dashboard and Support links are omitted here in bottom mobile context as requested */}
                       {/*
@@ -1006,6 +1009,7 @@ function Header() {
                       {user?.email && <small>{user.email}</small>}
                     </div>
                   </div>
+                  <CreditsLink />
                   <ul className="um-list">
                     {user?.role === "admin" && (
                       <li>

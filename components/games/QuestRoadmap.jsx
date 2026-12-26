@@ -2,7 +2,6 @@
 import "@/styles/components/quest-roadmap.css";
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
-  FaCoins,
   FaCamera,
   FaListCheck,
   FaFlag,
@@ -15,6 +14,8 @@ import {
   FaBolt,
   FaLock,
 } from "react-icons/fa6";
+import CoinIcon from "@/components/credits/CoinIcon";
+import { formatCredits } from "@/utils/credits";
 import useTranslate from "@/Contexts/useTranslation";
 import { MAX_TRIES, getTryKey, getTryLabel, getTryPhrase } from "@/utils/gameTries";
 
@@ -201,13 +202,13 @@ export default function QuestRoadmap({ stages = [], progress = null }) {
                   <span className="qr-credits">
                     {played ? (
                       <>
-                        {run.earned}
-                        <small>/{credits}</small>
+                        {formatCredits(run.earned)}
+                        <small>/{formatCredits(credits)}</small>
                       </>
                     ) : (
-                      credits
+                      formatCredits(credits)
                     )}{" "}
-                    <FaCoins />
+                    <CoinIcon />
                   </span>
                 </div>
 

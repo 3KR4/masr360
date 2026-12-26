@@ -10,7 +10,9 @@ import useTranslate from "@/Contexts/useTranslation";
 function Head() {
   const { pathname, searchParams } = useContext(dashboard);
   const t = useTranslate();
-  const navigationitems = getBreadcrumbItems(pathname, searchParams);
+  const navigationitems = getBreadcrumbItems(pathname, searchParams).map((item) =>
+    item.name === "credits" ? { ...item, name: t.sideNav.credits } : item,
+  );
   const pageKey = navigationitems[0]?.name?.toLowerCase().replace(/\s+/g, "_");
 
   function getBaseName(name) {

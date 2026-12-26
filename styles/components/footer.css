@@ -390,10 +390,6 @@ footer.footer-redesign {
   outline-offset: 6px;
   box-shadow: 0 14px 28px -8px rgba(239, 99, 38, 0.85);
 }
-[dir="rtl"] .scroll-top-btn {
-  right: auto;
-  left: 30px;
-}
 .scroll-top-btn .arrow {
   position: relative;
   z-index: 1;
@@ -433,35 +429,20 @@ footer.footer-redesign {
     bottom: 20px;
     right: 20px;
   }
-  [dir="rtl"] .scroll-top-btn {
-    left: 20px;
-    right: auto;
-  }
 }
 
-/* Scroll-to-top position.
-   The credits widget (components/CreditsWidget) only shows on a few pages and
-   sets <html data-credits-widget="on"> while visible: the arrow then stacks
-   above it. Without the widget the arrow takes the widget's spot. */
+/* Scroll-to-top position: always the right corner. The credits badge
+   (components/CreditsWidget) has the left one, in both languages. */
 .scroll-top-btn {
-  bottom: 30px;
-}
-html[data-credits-widget="on"] .scroll-top-btn {
-  bottom: 100px;
+  bottom: 32px;
 }
 @media (max-width: 992px) {
   /* no bottom nav (e.g. the full-screen game page) */
   .scroll-top-btn {
     bottom: 20px;
   }
-  /* bottom nav is 66px tall: sit just above it, where the widget would be */
+  /* bottom nav is 66px tall: sit just above it */
   body.has-bottom-header .scroll-top-btn {
     bottom: 80px;
-  }
-  html[data-credits-widget="on"] .scroll-top-btn {
-    bottom: 80px;
-  }
-  html[data-credits-widget="on"] body.has-bottom-header .scroll-top-btn {
-    bottom: 140px;
   }
 }

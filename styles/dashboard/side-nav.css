@@ -6,6 +6,8 @@
   position: sticky;
   top: 0;
   height: 100vh;
+  overflow-y: auto;
+  scrollbar-width: none;
 }
 [lang="AR"] .side-nav {
   border-left: 1px solid var(--border-color);
@@ -97,6 +99,10 @@
 .side-nav.active svg {
   font-size: 19px;
 }
+.side-nav .coin-icon {
+  width: 1.1em;
+  height: 1.1em;
+}
 .side-nav .a:hover h4,
 .side-nav .a:hover svg,
 .side-nav .a.active h4,
@@ -107,6 +113,10 @@
 .side-nav .a-user {
   border-top: 1px solid var(--border-color) !important;
   cursor: auto;
+}
+/* the name keeps its own direction, so a long one is cut at its end */
+[lang="AR"] .side-nav .a-user h4 {
+  text-align: right;
 }
 .side-nav .a-user .hold {
   border-radius: 0px;

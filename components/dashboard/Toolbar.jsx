@@ -67,6 +67,7 @@ const ORDER_STATUS_OPTIONS = [
   { key: "shipped", labelEn: "Shipped", labelAr: "تم الشحن" },
   { key: "delivered", labelEn: "Delivered", labelAr: "تم التوصيل" },
   { key: "cancelled", labelEn: "Cancelled", labelAr: "ملغي" },
+  { key: "returned", labelEn: "Returned", labelAr: "مرتجع" },
 ];
 
 const SUPPORT_STATUS_OPTIONS = [
@@ -185,7 +186,9 @@ function DashboardToolbar() {
     setCatsSearch("");
   };
 
-  if (pathname.includes("/form") || pathname.includes("/review") || !navigationitems[0]) {
+  // the credits page has its own search, next to its list of customers
+  const hasOwnTools = ["/form", "/review", "/credits"].some((part) => pathname.includes(part));
+  if (hasOwnTools || !navigationitems[0]) {
     return null;
   }
 

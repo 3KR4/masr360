@@ -2,6 +2,7 @@
 import React from "react";
 import useTranslate from "@/Contexts/useTranslation";
 import { FaQuestionCircle, FaExpand } from "react-icons/fa";
+import { formatCredits } from "@/utils/credits";
 
 function QuestionsSubmitsWidget({ entries, loading, onFullscreen }) {
   const t = useTranslate();
@@ -54,7 +55,7 @@ function QuestionsSubmitsWidget({ entries, loading, onFullscreen }) {
                 <tr key={r.email || i}>
                   <td>{r.name || "-"}</td>
                   <td className="analytics-cell-mono">{r.email}</td>
-                  <td className="analytics-cell-center">{r.totalCredits || 0}</td>
+                  <td className="analytics-cell-center">{formatCredits(r.totalCredits)}</td>
                   <td className="analytics-cell-center">
                     {r.submittedAt ? new Date(r.submittedAt).toLocaleDateString() : "-"}
                   </td>

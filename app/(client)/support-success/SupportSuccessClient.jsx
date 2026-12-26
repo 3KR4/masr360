@@ -14,6 +14,7 @@ import { mainContext } from "@/Contexts/mainContext";
 import { useAuth } from "@/Contexts/AuthContext";
 import useTranslate from "@/Contexts/useTranslation";
 import "@/styles/pages/order-success.css";
+import Host from "@/components/cast/Host";
 
 function SupportSuccessContent() {
   const { locale } = useContext(mainContext);
@@ -28,9 +29,10 @@ function SupportSuccessContent() {
       <div className="order-success-card">
         <div className="order-success-icon-wrap">
           <div className="order-success-ring" />
-          <div className="order-success-icon-bg">
-            <FaCheck />
-          </div>
+          <Host spot="supportSent" />
+          <span className="order-success-tick">
+            <FaCheck aria-hidden="true" />
+          </span>
         </div>
 
         <h1 className="order-success-title">

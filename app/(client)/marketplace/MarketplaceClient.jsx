@@ -4,6 +4,7 @@ import "@/styles/pages/discover.css";
 import DisplayContent from "@/components/DisplayContent";
 import useTranslate from "@/Contexts/useTranslation";
 import MainTitle from "@/components/ui/MainTitle";
+import Host from "@/components/cast/Host";
 
 export default function MarketplaceClient() {
   const t = useTranslate();
@@ -16,6 +17,7 @@ export default function MarketplaceClient() {
         <p className="sub-title">
           {t.sectionsTitles.marketplace_page.subTitle}
         </p>
+        <Host spot="marketplace" className="page-host" />
       </div>
       <Navigations
         items={[

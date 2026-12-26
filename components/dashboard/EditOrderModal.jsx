@@ -13,6 +13,7 @@ import {
   FaMapMarkedAlt,
   FaCalendarAlt,
 } from "react-icons/fa";
+import CoinIcon from "@/components/credits/CoinIcon";
 import { SlLocationPin } from "react-icons/sl";
 import { CircleAlert } from "lucide-react";
 import { mainContext } from "@/Contexts/mainContext";
@@ -20,32 +21,49 @@ import useTranslate from "@/Contexts/useTranslation";
 import { useNotification } from "@/Contexts/NotificationContext";
 import { getOrder, updateOrder } from "@/services/orders/orders.service";
 import SelectOptions from "@/components/dashboard/forms/SelectOptions";
+import { ENDED_STATUSES, getOrderPricing, toKey } from "@/components/orders/orderHelpers";
 import { EGYPT_CITIES } from "@/constants/egyptCities";
+import { creditsText } from "@/utils/credits";
 import "@/styles/components/order-details-modal.css";
 import "@/styles/components/modal-shell.css";
 import "@/styles/dashboard/edit-order-modal.css";
 
-const STATUS_RAW = [
-  { value: "pending", labelEn: "Pending", labelAr: "قيد الانتظار" },
-  { value: "confirmed", labelEn: "Confirmed", labelAr: "مؤكد" },
-  { value: "processing", labelEn: "Processing", labelAr: "قيد المعالجة" },
-  { value: "shipped", labelEn: "Shipped", labelAr: "تم الشحن" },
-  { value: "delivered", labelEn: "Delivered", labelAr: "تم التوصيل" },
-  { value: "cancelled", labelEn: "Cancelled", labelAr: "ملغي" },
+const STATUSES = [
+  "pending",
+  "confirmed",
+  "processing",
+  "shipped",
+  "delivered",
+  "cancelled",
+  "returned",
 ];
+const PAYMENT_STATUSES = ["pending", "paid", "failed", "refunded"];
+// "credits" is missing on purpose: only the API sets it, when they cover it all
+const PAYMENT_METHODS = ["cash", "visa", "mastercard", "wallet"];
+const LOCATION_FIELDS = ["street", "fullAddress", "home", "city", "googleMapsLink"];
 
-const PAYMENT_STATUS_RAW = [
-  { value: "pending", labelEn: "Pending", labelAr: "قيد الانتظار" },
-  { value: "paid", labelEn: "Paid", labelAr: "تم الدفع" },
-  { value: "failed", labelEn: "Failed", labelAr: "فشل" },
-  { value: "refunded", labelEn: "Refunded", labelAr: "مسترجع" },
-];
+/** Options for SelectOptions; `current` is kept selectable even if it isn't listed. */
+const toOptions = (values, labels, current) =>
+  (current && !values.includes(current) ? [current, ...values] : values).map((value) => ({
+    id: value,
+    value,
+    name: labels[toKey(value)] || value,
+  }));
 
-const PAYMENT_METHOD_RAW = [
-  { value: "cash", labelEn: "Cash on Delivery", labelAr: "كاش عند الاستلام" },
-  { value: "card", labelEn: "Credit / Debit Card", labelAr: "بطاقة ائتمان" },
-  { value: "wallet", labelEn: "Wallet / Vodafone Cash", labelAr: "محفظة إلكترونية" },
-];
+/** Only what was edited: the API acts on every field it is sent. */
+const getChanges = (before, after) => {
+  const changes = {};
+  ["orderStatus", "paymentStatus", "paymentMethod"].forEach((key) => {
+    if (after[key] !== before[key]) changes[key] = after[key];
+  });
+  if (after.date !== before.date) changes.date = new Date(after.date).toISOString();
+  if (LOCATION_FIELDS.some((key) => after[key] !== before[key])) {
+    changes.location = Object.fromEntries(
+      LOCATION_FIELDS.map((key) => [key, after[key]?.trim() || ""]),
+    );
+  }
+  return changes;
+};
 
 function formatDateForInput(dateVal) {
   if (!dateVal) return "";
@@ -77,6 +95,8 @@ export default function EditOrderModal({
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [fetchError, setFetchError] = useState(null);
+  // the order as it was loaded, and the form values it gave
+  const [loaded, setLoaded] = useState({ order: null, values: null });
 
   // Form setup matching Cart & Checkout page
   const {
@@ -109,30 +129,36 @@ export default function EditOrderModal({
   const currentPaymentMethod = watch("paymentMethod");
   const currentCity = watch("city");
 
+  // Credits that went back can't be taken again, so such an order stays closed
+  const { credits } = getOrderPricing(loaded.order || {});
+  const isPaidWithCredits = loaded.values?.paymentMethod === "credits";
+  const willRefund =
+    credits.used > 0 &&
+    !credits.refunded &&
+    ENDED_STATUSES.includes(currentOrderStatus) &&
+    currentOrderStatus !== loaded.values?.orderStatus;
+
   // Options formatted for SelectOptions component
-  const statusOptions = useMemo(() => {
-    return STATUS_RAW.map((s) => ({
-      id: s.value,
-      name: isAr ? s.labelAr : s.labelEn,
-      value: s.value,
-    }));
-  }, [isAr]);
+  const statusOptions = useMemo(
+    () =>
+      toOptions(
+        credits.refunded ? ENDED_STATUSES : STATUSES,
+        t.orders.statusTypes,
+        loaded.values?.orderStatus,
+      ),
+    [credits.refunded, t.orders.statusTypes, loaded.values],
+  );
 
-  const paymentStatusOptions = useMemo(() => {
-    return PAYMENT_STATUS_RAW.map((p) => ({
-      id: p.value,
-      name: isAr ? p.labelAr : p.labelEn,
-      value: p.value,
-    }));
-  }, [isAr]);
+  const paymentStatusOptions = useMemo(
+    () =>
+      toOptions(PAYMENT_STATUSES, t.orders.paymentStatusTypes, loaded.values?.paymentStatus),
+    [t.orders.paymentStatusTypes, loaded.values],
+  );
 
-  const paymentMethodOptions = useMemo(() => {
-    return PAYMENT_METHOD_RAW.map((m) => ({
-      id: m.value,
-      name: isAr ? m.labelAr : m.labelEn,
-      value: m.value,
-    }));
-  }, [isAr]);
+  const paymentMethodOptions = useMemo(
+    () => toOptions(PAYMENT_METHODS, t.orders.paymentTypes, loaded.values?.paymentMethod),
+    [t.orders.paymentTypes, loaded.values],
+  );
 
   const cityOptions = useMemo(() => {
     const baseOptions = EGYPT_CITIES.map((c) => ({
@@ -208,7 +234,7 @@ export default function EditOrderModal({
         const data = res?.data || res;
         if (!isMounted) return;
 
-        reset({
+        const values = {
           orderStatus: data.orderStatus || "pending",
           paymentStatus: data.paymentStatus || "pending",
           paymentMethod: data.paymentMethod || "cash",
@@ -218,7 +244,9 @@ export default function EditOrderModal({
           home: data.location?.home || "",
           fullAddress: data.location?.fullAddress || "",
           googleMapsLink: data.location?.googleMapsLink || "",
-        });
+        };
+        setLoaded({ order: data, values });
+        reset(values);
       } catch (err) {
         console.error("Failed to load order for edit:", err);
         if (isMounted) {
@@ -254,43 +282,38 @@ export default function EditOrderModal({
   if (!isOpen || !orderId) return null;
 
   const onSubmit = async (formData) => {
+    const changes = getChanges(loaded.values, formData);
+    if (Object.keys(changes).length === 0) {
+      onClose?.();
+      return;
+    }
+
     setSaving(true);
     try {
-      let parsedDate;
-      if (formData.date) {
-        const d = new Date(formData.date);
-        parsedDate = !isNaN(d.getTime()) ? d.toISOString() : new Date().toISOString();
-      } else {
-        parsedDate = new Date().toISOString();
-      }
-
-      const payload = {
-        orderStatus: formData.orderStatus,
-        paymentStatus: formData.paymentStatus,
-        paymentMethod: formData.paymentMethod,
-        date: parsedDate,
-        location: {
-          street: formData.street?.trim() || "",
-          fullAddress: formData.fullAddress?.trim() || "",
-          home: formData.home?.trim() || "",
-          city: formData.city?.trim() || "",
-          googleMapsLink: formData.googleMapsLink?.trim() || "",
-        },
-      };
-
-      const res = await updateOrder(orderId, payload);
-      const updatedOrder = res?.data || { _id: orderId, ...payload };
+      const res = await updateOrder(orderId, changes);
+      // Take only what an edit changes: the answer may not carry the full
+      // products and customer the table is showing
+      const next = { ...loaded.order, ...changes, ...res?.data };
+      const wasRefunded = !credits.refunded && Boolean(next.credits?.refunded);
 
       addNotification({
         type: "success",
-        message: isAr
-          ? "تم تحديث الطلب بنجاح"
-          : "Order updated successfully",
+        message: wasRefunded
+          ? t.orders.credits.customerRefunded(creditsText(credits.used, locale))
+          : isAr
+            ? "تم تحديث الطلب بنجاح"
+            : "Order updated successfully",
       });
 
-      if (onOrderUpdated) {
-        onOrderUpdated(updatedOrder);
-      }
+      onOrderUpdated?.(orderId, {
+        orderStatus: next.orderStatus,
+        paymentStatus: next.paymentStatus,
+        paymentMethod: next.paymentMethod,
+        date: next.date,
+        location: { ...loaded.order.location, ...changes.location },
+        credits: next.credits,
+        amountDue: next.amountDue,
+      });
       onClose?.();
     } catch (err) {
       console.error("Failed to update order:", err);
@@ -323,7 +346,7 @@ export default function EditOrderModal({
             <h2 id="edit-order-title" className="order-details-title">
               {isAr ? "تعديل الطلب" : "Edit Order"}
             </h2>
-            <span className="order-id-badge">
+            <span className="order-id-badge" dir="ltr">
               #{String(orderId).slice(-8).toUpperCase()}
             </span>
           </div>
@@ -405,7 +428,7 @@ export default function EditOrderModal({
                     placeholder={isAr ? "اختر طريقة الدفع" : "Select payment method"}
                     options={paymentMethodOptions}
                     value={selectedPaymentMethod}
-                    disabled={saving}
+                    disabled={saving || isPaidWithCredits}
                     onChange={(item) => {
                       setValue("paymentMethod", item.value, { shouldValidate: true });
                       clearErrors("paymentMethod");
@@ -441,6 +464,17 @@ export default function EditOrderModal({
                     </div>
                   </div>
                 </div>
+
+                {credits.used > 0 && (credits.refunded || willRefund || isPaidWithCredits) && (
+                  <p className="edit-order-note" role="status">
+                    <CoinIcon />
+                    {credits.refunded
+                      ? t.orders.credits.refundedLock
+                      : willRefund
+                        ? t.orders.credits.customerCancelNote(creditsText(credits.used, locale))
+                        : t.orders.credits.lockedMethod}
+                  </p>
+                )}
               </div>
 
               {/* SECTION 2: LOCATION */}

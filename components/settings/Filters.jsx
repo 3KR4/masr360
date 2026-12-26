@@ -1,65 +1,16 @@
 "use client";
-import React, { useContext, useEffect, useState } from "react";
+import React, { useContext, useMemo, useState } from "react";
 import Slider from "@mui/material/Slider";
 import { IoIosClose } from "react-icons/io";
 import { FaAngleDown } from "react-icons/fa6";
 import "@/styles/components/filters.css";
 import useTranslate from "@/Contexts/useTranslation";
 import { mainContext } from "@/Contexts/mainContext";
-import { getAll as getCategories } from "@/services/categories/categories.service";
+import { PRICE_MAX, PRICE_MIN, clampPrice } from "@/utils/listFilters";
 
-export const PRICE_MIN = 0;
-export const PRICE_MAX = 10000;
 const PRICE_STEP = 50;
 
-const AVAILABILITY = [null, "inStock", "outOfStock"];
-
-const localName = (cat, locale) =>
-  cat?.translations?.[locale]?.name ||
-  cat?.translations?.[String(locale).toLowerCase()]?.name ||
-  cat?.name ||
-  "";
-
-const clampPrice = (n) =>
-  Math.min(PRICE_MAX, Math.max(PRICE_MIN, Math.round(Number(n) || 0)));
-
-/** parent categories (with their sub categories) of one type, localized */
-function useFilterCategories(type, locale) {
-  const [state, setState] = useState({ key: null, cats: [] });
-  const key = `${type}-${locale}`;
-
-  useEffect(() => {
-    let alive = true;
-    getCategories({ type, lang: locale })
-      .then((res) => {
-        const raw = [res?.data?.data?.data, res?.data?.data, res?.data].find(
-          Array.isArray,
-        );
-        const cats = (raw || [])
-          .filter((cat) => !cat.parent)
-          .map((cat) => ({
-            id: cat._id || cat.id,
-            name: localName(cat, locale),
-            icon: cat.icon || "",
-            subs: (cat.subCategories || []).map((sub) => ({
-              id: sub._id || sub.id,
-              name: localName(sub, locale),
-              icon: sub.icon || "",
-            })),
-          }));
-        if (alive) setState({ key, cats });
-      })
-      .catch((err) => {
-        console.error("Failed to load category filters:", err);
-        if (alive) setState({ key, cats: [] });
-      });
-    return () => {
-      alive = false;
-    };
-  }, [type, locale, key]);
-
-  return { cats: state.cats, loading: state.key !== key };
-}
+const AVAILABILITY = [null, "in", "out"];
 
 /**
  * Price range: the slider and the two fields move a local draft; the filter
@@ -126,63 +77,47 @@ function PriceFilter({ value, onCommit, t, currency }) {
   );
 }
 
+/**
+ * The filters panel. It shows `filters` and asks for changes with
+ * `onChange({ stock: "in" })`; see hooks/client/useListFilters.
+ */
 const Filters = ({
-  availability,
-  priceRange,
-  selectedCategory,
-  setAvailability,
-  setPriceRange,
-  setSelectedCategory,
+  filters,
+  onChange,
+  onReset,
+  hasActive = false,
   showAvailability,
-  catsType,
+  cats,
+  loading,
   screenSize,
   active,
   setActive,
-  hasActive = false,
-  onReset,
 }) => {
   const t = useTranslate();
   const { locale } = useContext(mainContext);
   const AR = locale === "AR";
   const currency = AR ? "ج.م" : "L.E";
-  const categoryType = catsType === "gov" ? "place" : catsType;
-  const { cats, loading } = useFilterCategories(categoryType, locale);
   const isDrawer = screenSize !== "large";
+  const { stock, minPrice, maxPrice, category, subCategory } = filters;
+  const priceRange = useMemo(() => [minPrice, maxPrice], [minPrice, maxPrice]);
 
-  // a category arriving by link (?category=…) without its label: fill it in
-  useEffect(() => {
-    if (!cats.length) return;
-    setSelectedCategory((prev) => {
-      if (!prev.catId || prev.catLabel) return prev;
-      const found = cats.find((c) => c.id === prev.catId);
-      return found ? { ...prev, catLabel: found.name } : prev;
+  // pressing the one that is on turns it off
+  const pickCategory = (cat, sub = null) => {
+    const on = sub ? subCategory !== sub.id : category !== cat.id;
+    const keepCat = Boolean(sub) || on;
+    const keepSub = Boolean(sub) && on;
+    onChange({
+      category: keepCat ? cat.id : null,
+      catLabel: keepCat ? cat.name : null,
+      subCategory: keepSub ? sub.id : null,
+      subCatLabel: keepSub ? sub.name : null,
     });
-  }, [cats, setSelectedCategory]);
-
-  const pickCategory = (cat, sub = null) =>
-    setSelectedCategory((prev) => {
-      if (!sub) {
-        const off = prev.catId === cat.id;
-        return {
-          catId: off ? null : cat.id,
-          catLabel: off ? null : cat.name,
-          subCatId: null,
-          subCatLabel: null,
-        };
-      }
-      const off = prev.subCatId === sub.id;
-      return {
-        catId: cat.id,
-        catLabel: cat.name,
-        subCatId: off ? null : sub.id,
-        subCatLabel: off ? null : sub.name,
-      };
-    });
+  };
 
   const availabilityLabel = (status) =>
-    status === "inStock"
+    status === "in"
       ? t.marketplace.in_stock
-      : status === "outOfStock"
+      : status === "out"
         ? t.marketplace.out_of_stock
         : AR
           ? "الكل"
@@ -222,9 +157,9 @@ const Filters = ({
                   key={status || "all"}
                   type="button"
                   role="radio"
-                  aria-checked={availability === status}
-                  className={availability === status ? "is-on" : ""}
-                  onClick={() => setAvailability(status)}
+                  aria-checked={stock === status}
+                  className={stock === status ? "is-on" : ""}
+                  onClick={() => onChange({ stock: status })}
                 >
                   {availabilityLabel(status)}
                 </button>
@@ -238,7 +173,7 @@ const Filters = ({
             <h4>{t.marketplace.filter_by_price}</h4>
             <PriceFilter
               value={priceRange}
-              onCommit={setPriceRange}
+              onCommit={([min, max]) => onChange({ minPrice: min, maxPrice: max })}
               t={t}
               currency={currency}
             />
@@ -256,7 +191,7 @@ const Filters = ({
           ) : (
             <ul className="fx-cats">
               {cats.map((cat) => {
-                const on = selectedCategory.catId === cat.id;
+                const on = category === cat.id;
                 const open = on && cat.subs.length > 0;
                 return (
                   <li key={cat.id} className={open ? "is-open" : ""}>
@@ -283,9 +218,9 @@ const Filters = ({
                               key={sub.id}
                               type="button"
                               className={`fx-sub${
-                                selectedCategory.subCatId === sub.id ? " is-on" : ""
+                                subCategory === sub.id ? " is-on" : ""
                               }`}
-                              aria-pressed={selectedCategory.subCatId === sub.id}
+                              aria-pressed={subCategory === sub.id}
                               onClick={() => pickCategory(cat, sub)}
                             >
                               {sub.icon && <span aria-hidden="true">{sub.icon}</span>}

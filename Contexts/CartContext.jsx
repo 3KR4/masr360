@@ -9,8 +9,15 @@ const CartContext = createContext(null);
 
 export const CartProvider = ({ children }) => {
   const { isAuthenticated, user } = useAuth();
+  // the id, not the user object: a new credits balance makes a new object, and
+  // that must not reload the cart (its page would flash back to the loader)
+  const userId = user?._id || user?.id;
   const [items, setItems] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [fetching, setFetching] = useState(false);
+  // whose cart `items` holds. Until it is this user's, the cart is unknown, not
+  // empty: the cart page must not flash "your cart is empty" on a refresh
+  const [loadedFor, setLoadedFor] = useState(null);
+  const loading = fetching || (isAuthenticated && loadedFor !== userId);
   // Guests are sent to login (and back) instead of firing a failing request
   const requireAuth = useRequireAuth();
 
@@ -19,18 +26,19 @@ export const CartProvider = ({ children }) => {
       setItems([]);
       return;
     }
-    setLoading(true);
+    setFetching(true);
     try {
-      const cart = await cartService.getCart(user?._id || user?.id);
+      const cart = await cartService.getCart(userId);
       const rawItems = cart?.items || [];
       setItems(rawItems.map(normalizeCartItem));
     } catch (err) {
       console.error("Failed to fetch cart:", err);
       setItems([]);
     } finally {
-      setLoading(false);
+      setFetching(false);
+      setLoadedFor(userId);
     }
-  }, [isAuthenticated, user]);
+  }, [isAuthenticated, userId]);
 
   useEffect(() => {
     fetchCart();

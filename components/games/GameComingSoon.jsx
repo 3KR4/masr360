@@ -10,10 +10,10 @@ import {
   FaXmark,
   FaMapLocationDot,
   FaCamera,
-  FaCoins,
   FaTrophy,
   FaGift,
 } from "react-icons/fa6";
+import CoinIcon from "@/components/credits/CoinIcon";
 import { GiScarabBeetle } from "react-icons/gi";
 import useTranslate from "@/Contexts/useTranslation";
 import { mainContext } from "@/Contexts/mainContext";
@@ -36,7 +36,7 @@ const SCARAB_SPOTS = [
   [88, 76],
   [70, 90],
 ];
-const SECRET_ICONS = [FaMapLocationDot, FaCamera, FaCoins, FaTrophy, FaGift];
+const SECRET_ICONS = [FaMapLocationDot, FaCamera, CoinIcon, FaTrophy, FaGift];
 
 /* ----- tiny synth, silent until the visitor turns sound on ----- */
 function createSfx() {

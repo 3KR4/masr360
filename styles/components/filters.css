@@ -9,7 +9,8 @@
   top: calc(105px + var(--sticky-shift, 0px));
   width: 335px !important;
   height: fit-content;
-  max-height: calc(100vh - 125px);
+  /* ends above the credits badge / the scroll-to-top in the corner under it */
+  max-height: calc(100vh - 215px);
   display: flex;
   flex-direction: column;
   padding: 0;

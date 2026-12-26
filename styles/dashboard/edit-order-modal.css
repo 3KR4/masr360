@@ -91,6 +91,25 @@
   gap: 16px;
 }
 
+/* what the edit does to the order's credits */
+.edit-order-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 11px 16px;
+  border-radius: 14px;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.6;
+  color: var(--title-color);
+  background: color-mix(in srgb, var(--main-color) 12%, transparent);
+}
+.edit-order-note svg {
+  flex-shrink: 0;
+  color: var(--main-color);
+}
+
 /* Matching cart & checkout input boxes */
 .edit-order-modal-card .box.forInput {
   display: flex;
@@ -157,7 +176,7 @@
   width: 100%;
 }
 
-.edit-order-modal-card
+[data-theme="dark"] .edit-order-modal-card
   .box.forInput
   .inputHolder
   .holder

@@ -3,10 +3,13 @@ import "@/styles/components/credits-widget.css";
 import React, { useContext, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FaCoins, FaArrowRight, FaArrowLeft } from "react-icons/fa6";
+import { FaArrowRight, FaArrowLeft } from "react-icons/fa6";
+import Image from "@/components/ui/AppImage";
+import CoinIcon from "@/components/credits/CoinIcon";
 import { useAuth } from "@/Contexts/AuthContext";
 import { mainContext } from "@/Contexts/mainContext";
 import useTranslate from "@/Contexts/useTranslation";
+import { creditsText, formatCredits, wholeCredits } from "@/utils/credits";
 
 // The widget only appears on a few browsing pages. Everywhere else (dashboard,
 // support, legal pages, login, cart, the game itself…) it stays out of the way.
@@ -19,17 +22,35 @@ const showsWidgetOn = (pathname) =>
     (base) => pathname === base || pathname.startsWith(`${base}/`),
   );
 
-const formatCredits = (value) => {
-  const n = Number(value) || 0;
-  return Number.isInteger(n) ? n.toLocaleString() : n.toFixed(1);
-};
+/** The badge itself: the coin over the edge of a sunny pill, Qolla behind it. */
+function Badge({ className, children, ...props }) {
+  const { locale } = useContext(mainContext);
+  const Arrow = locale === "AR" ? FaArrowLeft : FaArrowRight;
+  return (
+    <Link className={`credits-widget ${className}`} {...props}>
+      {/* she looks over the edge when the badge is pointed at, or the balance moves */}
+      <span className="cw-peek" aria-hidden="true">
+        <Image src="/brand/cast/qolla/happy.svg" alt="" width={66} height={71} />
+      </span>
+      <span className="cw-sky" aria-hidden="true" />
+      <span className="cw-coin" aria-hidden="true">
+        <CoinIcon />
+        <i />
+        <i />
+        <i />
+      </span>
+      <span className="cw-text">{children}</span>
+      <span className="cw-go" aria-hidden="true">
+        <Arrow />
+      </span>
+    </Link>
+  );
+}
 
 /**
- * Credits badge, fixed bottom corner (under the scroll-to-top button), on the
- * pages listed above. Shows the balance, or a call-to-action to start playing
- * when the user is a guest or has no credits yet. Both link to the games page.
- * While it is on screen it sets <html data-credits-widget>, so the
- * scroll-to-top button stacks above it; otherwise the button drops into its spot.
+ * Credits badge, fixed in the bottom left corner (the scroll-to-top button has
+ * the right one), on the pages listed above. Shows the balance and links to
+ * /credits, or, for guests and empty balances, a call-to-action to start playing.
  */
 export default function CreditsWidget() {
   const { user, creditsBalance, loading } = useAuth();
@@ -38,7 +59,7 @@ export default function CreditsWidget() {
   const t = useTranslate();
   const w = t.creditsWidget || {};
 
-  const balance = Number(creditsBalance) || 0;
+  const balance = wholeCredits(creditsBalance);
   const hasCredits = Boolean(user) && balance > 0;
 
   // Count up/down to the new balance and "bump" when it changes
@@ -51,7 +72,7 @@ export default function CreditsWidget() {
     const to = balance;
     if (from === to) return undefined;
 
-    const bumpTimer = setTimeout(() => setBump(false), 700);
+    const bumpTimer = setTimeout(() => setBump(false), 1600);
 
     const start = performance.now();
     const duration = 700;
@@ -61,7 +82,7 @@ export default function CreditsWidget() {
       const eased = 1 - Math.pow(1 - progress, 3);
       const value = from + (to - from) * eased;
       shownRef.current = progress === 1 ? to : value;
-      setShown(progress === 1 ? to : Math.round(value * 10) / 10);
+      setShown(progress === 1 ? to : value);
       if (progress < 1) frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame((now) => {
@@ -82,51 +103,28 @@ export default function CreditsWidget() {
     // the "start playing" nudge is pointless while already on the games page
     (hasCredits || !normalizedPath.startsWith("/games"));
 
-  useEffect(() => {
-    const root = document.documentElement;
-    if (visible) root.dataset.creditsWidget = "on";
-    else delete root.dataset.creditsWidget;
-    return () => {
-      delete root.dataset.creditsWidget;
-    };
-  }, [visible]);
-
   if (!visible) return null;
-
-  const Arrow = locale === "AR" ? FaArrowLeft : FaArrowRight;
 
   if (hasCredits) {
     return (
-      <Link
-        href="/games"
-        className={`credits-widget has-credits ${bump ? "bump" : ""}`}
-        title={w.title}
-        aria-label={`${w.label}: ${formatCredits(balance)} ${w.unit}`}
+      <Badge
+        href="/credits"
+        className={`has-credits ${bump ? "bump" : ""}`}
+        title={t.credits.title}
+        aria-label={`${w.label}: ${creditsText(balance, locale)}`}
       >
-        <span className="cw-coin">
-          <FaCoins />
-        </span>
-        <span className="cw-text">
-          <small className="cw-label">{w.label}</small>
-          <strong className="cw-value">
-            {formatCredits(shown)} <span className="cw-unit">{w.unit}</span>
-          </strong>
-        </span>
-      </Link>
+        <small className="cw-label">{w.label}</small>
+        <strong className="cw-value" style={{ "--chars": formatCredits(balance).length }}>
+          {formatCredits(shown)}
+        </strong>
+      </Badge>
     );
   }
 
   return (
-    <Link href="/games" className="credits-widget cta" title={w.title}>
-      <span className="cw-coin">
-        <FaCoins />
-      </span>
-      <span className="cw-text">
-        <strong className="cw-cta-title">{user ? w.ctaZero : w.ctaGuest}</strong>
-        <small className="cw-cta-sub">
-          {w.ctaSub} <Arrow />
-        </small>
-      </span>
-    </Link>
+    <Badge href="/games" className="cta" title={w.title}>
+      <strong className="cw-cta-title">{user ? w.ctaZero : w.ctaGuest}</strong>
+      <small className="cw-label">{w.ctaSub}</small>
+    </Badge>
   );
 }

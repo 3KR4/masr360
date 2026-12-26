@@ -15,6 +15,7 @@ import {
   FaArrowRight,
 } from "react-icons/fa";
 import MainTitle from "@/components/ui/MainTitle";
+import Host from "@/components/cast/Host";
 
 function PlacesComingSoon({ govName, t }) {
   const copy = t.sectionsTitles.governorate_coming_soon(govName);
@@ -26,7 +27,7 @@ function PlacesComingSoon({ govName, t }) {
         <span className="gcs-glow gcs-glow-2" aria-hidden="true" />
         <span className="gcs-grid" aria-hidden="true" />
 
-        <div className="gcs-visual" aria-hidden="true">
+        <div className="gcs-visual">
           <span className="gcs-ring gcs-ring-1" />
           <span className="gcs-ring gcs-ring-2" />
           <span className="gcs-ring gcs-ring-3" />
@@ -36,10 +37,7 @@ function PlacesComingSoon({ govName, t }) {
           <span className="gcs-orbit gcs-orbit-reverse">
             <span className="gcs-dot gcs-dot-sm" />
           </span>
-          <div className="gcs-pin">
-            <FaMapMarkerAlt />
-          </div>
-          <span className="gcs-pin-shadow" />
+          <Host spot="exploring" />
         </div>
 
         <div className="gcs-content">

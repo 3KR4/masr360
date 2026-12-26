@@ -6,9 +6,9 @@ import Pagination from "@/components/settings/Pagination";
 import "@/styles/pages/discover.css";
 import { mainContext } from "@/Contexts/mainContext";
 import useTranslate from "@/Contexts/useTranslation";
-import CardItem from "@/components/CardItem";
 import * as gamesService from "@/services/games/games.service";
 import { MdFilterAltOff } from "react-icons/md";
+import QuestCard, { QuestCardSkeleton } from "@/components/games/QuestCard";
 import QuestsHero from "@/components/games/QuestsHero";
 import MainTitle from "@/components/ui/MainTitle";
 
@@ -53,6 +53,11 @@ export default function GamesClient() {
 
   const pageCount = Math.max(1, Math.ceil(totalCount / limit));
 
+  const goToPage = ({ selected }) => {
+    setPage(selected + 1);
+    document.getElementById("quests-grid")?.scrollIntoView({ block: "start" });
+  };
+
   return (
     <div className="discover games-hub-page">
       <div className="title-holder pages container">
@@ -79,10 +84,9 @@ export default function GamesClient() {
       <div className="container big-holder" id="quests-grid">
         <div className="holder">
           {loading ? (
-            <div className="grid-holder for-games">
-              {Array.from({ length: limit }, (_, n) => n).map((n) => (
-                <div key={n} className="skeleton-card shimmer" style={{ height: "380px", borderRadius: "24px" }} />
-              ))}
+            <div className="quest-list">
+              <QuestCardSkeleton />
+              <QuestCardSkeleton />
             </div>
           ) : games.length === 0 ? (
             <div className="no-results-card">
@@ -99,9 +103,9 @@ export default function GamesClient() {
               </p>
             </div>
           ) : (
-            <div className="grid-holder for-games">
-              {games.map((item) => (
-                <CardItem key={item.id || item._id} item={item} type="game" />
+            <div className="quest-list">
+              {games.map((game) => (
+                <QuestCard key={game.id} game={game} />
               ))}
             </div>
           )}
@@ -110,7 +114,8 @@ export default function GamesClient() {
             <Pagination
               pageCount={pageCount}
               screenSize={screenSize}
-              onPageChange={({ selected }) => setPage(selected + 1)}
+              onPageChange={goToPage}
+              forcePage={page - 1}
             />
           )}
         </div>

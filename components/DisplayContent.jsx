@@ -1,8 +1,11 @@
 "use client";
-import React, { useState, useEffect, useContext, useCallback, useMemo } from "react";
+import React, { useState, useContext, useCallback, useMemo } from "react";
 import CardItem from "@/components/CardItem";
-import Image from "@/components/ui/AppImage";
+import Host from "@/components/cast/Host";
 import useHydrated from "@/hooks/client/useHydrated";
+import useFilterCategories from "@/hooks/client/useFilterCategories";
+import useListFilters from "@/hooks/client/useListFilters";
+import useListItems from "@/hooks/client/useListItems";
 import ListItem from "@/components/ListItem";
 import Filters from "@/components/settings/Filters";
 import Pagination from "@/components/settings/Pagination";
@@ -12,17 +15,18 @@ import "@/styles/components/no-results.css";
 import { IoIosClose } from "react-icons/io";
 import { MdFilterAltOff } from "react-icons/md";
 import { mainContext } from "@/Contexts/mainContext";
-import { getAll as getProducts } from "@/services/porducts/products.service";
-import { getAll as getGovernorates } from "@/services/govenorates/govenorates.service";
-import { getAll as getPlaces } from "@/services/places/places.service";
-import { getAll as getNights } from "@/services/nights/nights.service";
-import { getAll as getEvents } from "@/services/events/events.service";
-import { normalizeProduct } from "@/services/normalizers/productNormalizer";
 import useTranslate from "@/Contexts/useTranslation";
 import { FaList } from "react-icons/fa";
+import { FaArrowRotateRight } from "react-icons/fa6";
 import { IoGrid } from "react-icons/io5";
 import SelectOptions from "@/components/dashboard/forms/SelectOptions";
-import { useRouter, useSearchParams } from "next/navigation";
+import {
+  LIMIT_OPTIONS,
+  NO_FILTERS,
+  PRICE_MAX,
+  PRICE_MIN,
+  SORT_OPTIONS,
+} from "@/utils/listFilters";
 
 function SkeletonCard() {
   return (
@@ -74,6 +78,29 @@ const EMPTY_COPY = {
   },
 };
 
+/** The list couldn't be loaded: not the same as an empty one. */
+function LoadFailedCard({ locale, onRetry }) {
+  const AR = locale === "AR";
+  return (
+    <div className="nr-card" role="alert">
+      <div className="nr-art" aria-hidden="true">
+        <span className="nr-halo" />
+        <Host spot="loadFailed" />
+      </div>
+      <h3 className="nr-title">{AR ? "معرفناش نحمّل القايمة" : "We couldn't load the list"}</h3>
+      <p className="nr-desc">
+        {AR
+          ? "حصلت مشكلة في الطريق. اتأكد من النت وجرّب تاني."
+          : "Something went wrong on the way. Check your connection and try again."}
+      </p>
+      <button type="button" className="nr-reset" onClick={onRetry}>
+        <FaArrowRotateRight aria-hidden="true" />
+        {AR ? "جرّب تاني" : "Try again"}
+      </button>
+    </div>
+  );
+}
+
 /**
  * Empty results. With filters on: say so, offer each filter as a one-tap
  * removal, and a clear-all. Without filters: a short "coming soon" line.
@@ -91,13 +118,7 @@ function NoResultsFoundCard({ locale, type, activeFilters = [], onResetFilters }
     <div className="nr-card" role="status">
       <div className="nr-art" aria-hidden="true">
         <span className="nr-halo" />
-        <Image
-          src="/brand/mascot/falcon-thinking.webp"
-          alt=""
-          width={160}
-          height={160}
-          className="nr-mascot"
-        />
+        <Host spot={type === "product" ? "noProducts" : "noResults"} />
       </div>
       <h3 className="nr-title">{title}</h3>
       <p className="nr-desc">{desc}</p>
@@ -128,52 +149,13 @@ function NoResultsFoundCard({ locale, type, activeFilters = [], onResetFilters }
   );
 }
 
-const PRODUCT_SORT_OPTIONS = [
-  { value: "createdAt,desc", labelEn: "Newest", labelAr: "الأحدث" },
-  { value: "price,asc", labelEn: "Price: Low to High", labelAr: "السعر: من الأقل للأعلى" },
-  { value: "price,desc", labelEn: "Price: High to Low", labelAr: "السعر: من الأعلى للأقل" },
-  { value: "avgRating,desc", labelEn: "Top Rated", labelAr: "الأعلى تقييماً" },
-];
-
-const PLACE_SORT_OPTIONS = [
-  { value: "createdAt,desc", labelEn: "Newest", labelAr: "الأحدث" },
-  { value: "name,asc", labelEn: "Name: A to Z", labelAr: "الاسم: أ - ي" },
-  { value: "name,desc", labelEn: "Name: Z to A", labelAr: "الاسم: ي - أ" },
-];
-
-const NIGHT_SORT_OPTIONS = [
-  { value: "createdAt,desc", labelEn: "Newest", labelAr: "الأحدث" },
-  { value: "avgRating,desc", labelEn: "Top Rated", labelAr: "الأعلى تقييماً" },
-  { value: "name,asc", labelEn: "Name: A to Z", labelAr: "الاسم: أ - ي" },
-  { value: "name,desc", labelEn: "Name: Z to A", labelAr: "الاسم: ي - أ" },
-];
-
-const EVENT_SORT_OPTIONS = [
-  { value: "createdAt,desc", labelEn: "Newest", labelAr: "الأحدث" },
-  { value: "startDate,asc", labelEn: "Start Date: Soonest", labelAr: "تاريخ البدء: الأقرب" },
-  { value: "name,asc", labelEn: "Name: A to Z", labelAr: "الاسم: أ - ي" },
-  { value: "name,desc", labelEn: "Name: Z to A", labelAr: "الاسم: ي - أ" },
-];
-
-const LIMIT_OPTIONS = [12, 24, 48, 96];
-
-const getSortOptions = (locale, type) => {
-  const list =
-    type === "place"
-      ? PLACE_SORT_OPTIONS
-      : type === "night"
-        ? NIGHT_SORT_OPTIONS
-        : type === "event"
-          ? EVENT_SORT_OPTIONS
-          : PRODUCT_SORT_OPTIONS;
-  return list.map((opt) => ({
-    id: opt.value,
-    name: locale === "AR" ? opt.labelAr : opt.labelEn,
+const getSortOptions = (locale, type) =>
+  (SORT_OPTIONS[type] || SORT_OPTIONS.product).map((option) => ({
+    id: option.value,
+    name: option[locale] || option.EN,
   }));
-};
 
-const getLimitOptions = () =>
-  LIMIT_OPTIONS.map((n) => ({ id: n, name: String(n) }));
+const limitOptions = LIMIT_OPTIONS.map((n) => ({ id: n, name: String(n) }));
 
 export default function DisplayContent({
   type,
@@ -183,19 +165,33 @@ export default function DisplayContent({
   // toggle (full width). Used when there are only a few items to show.
   compactToolbar = false,
 }) {
-  const { screenSize, locale } = useContext(mainContext);
+  const { screenSize, locale, governorates } = useContext(mainContext);
   const t = useTranslate();
-  const router = useRouter();
-  const searchParams = useSearchParams();
-
-  const [data, setData] = useState([]);
-  const [totalCount, setTotalCount] = useState(0);
-  const [loading, setLoading] = useState(false);
   const [openFilters, setOpenFilters] = useState(false);
 
-  const [page, setPage] = useState(() => Number(searchParams.get("page")) || 1);
-  const [limit, setLimit] = useState(() => Number(searchParams.get("limit")) || 12);
-  const [sortBy, setSortBy] = useState(() => searchParams.get("sort") || "createdAt,desc");
+  // what is on, read from the address: the only place it is kept
+  const [filters, changeFilters] = useListFilters(type, Boolean(shared));
+  const { page, limit, sort, stock, minPrice, maxPrice, category, subCategory } = filters;
+  const { cats, loading: catsLoading } = useFilterCategories(type, locale);
+
+  const goToPage = useCallback((n) => changeFilters({ page: n }), [changeFilters]);
+  const { items, total, loading, failed, retry } = useListItems(
+    {
+      type,
+      locale,
+      page,
+      limit,
+      sort,
+      stock,
+      minPrice,
+      maxPrice,
+      category,
+      subCategory,
+      governorateId: shared || filters.governorateId,
+    },
+    goToPage,
+  );
+
   // grid / list: the saved choice is read once hydrated (the server always
   // renders the grid), and saved when the visitor switches
   const hydrated = useHydrated();
@@ -209,208 +205,79 @@ export default function DisplayContent({
     setViewModeChoice(mode);
     localStorage.setItem("marketplace_viewMode", mode);
   };
-  const [availability, setAvailability] = useState(() => {
-    const stock = searchParams.get("stock");
-    if (stock === "in") return "inStock";
-    if (stock === "out") return "outOfStock";
-    return null;
-  });
-  const [priceRange, setPriceRange] = useState(() => {
-    const min = Number(searchParams.get("minPrice")) || 0;
-    const max = Number(searchParams.get("maxPrice")) || 10000;
-    return [min, max];
-  });
-  const [selectedCategory, setSelectedCategory] = useState(() => ({
-    catId: searchParams.get("category") || searchParams.get("cat") || null,
-    subCatId: searchParams.get("subCategory") || null,
-    catLabel: searchParams.get("catLabel") || null,
-    subCatLabel: searchParams.get("subCatLabel") || null,
-  }));
-  // a category picked from outside (the header menu) while this page is open:
-  // the URL changes but the state above was only read once, so follow it
-  const urlCatId = searchParams.get("category") || searchParams.get("cat") || null;
-  const [seenUrlCatId, setSeenUrlCatId] = useState(urlCatId);
-  if (urlCatId !== seenUrlCatId) {
-    setSeenUrlCatId(urlCatId);
-    if (urlCatId && urlCatId !== selectedCategory.catId) {
-      setSelectedCategory({
-        catId: urlCatId,
-        subCatId: null,
-        catLabel: searchParams.get("catLabel") || null,
-        subCatLabel: null,
-      });
-    }
-  }
   const isProduct = type === "product";
-  const isGov = type === "gov";
   const isPlace = type === "place";
   const isNight = type === "night";
   const isEvent = type === "event";
 
-  const activeGovernorate =
-    isPlace || isNight || isEvent ? shared || searchParams.get("governorateId") || "" : "";
-
-  const buildUrlParams = useCallback(() => {
-    const params = new URLSearchParams();
-    params.set("lang", locale);
-    params.set("page", String(page));
-    params.set("limit", String(limit));
-    params.set("sort", sortBy);
-    if (isProduct && availability === "inStock") params.set("stock", "in");
-    if (isProduct && availability === "outOfStock") params.set("stock", "out");
-    if (isProduct && priceRange[0] !== 0) params.set("minPrice", String(priceRange[0]));
-    if (isProduct && priceRange[1] !== 10000) params.set("maxPrice", String(priceRange[1]));
-    if (selectedCategory.catId) params.set("category", selectedCategory.catId);
-    if (selectedCategory.subCatId) params.set("subCategory", selectedCategory.subCatId);
-    if (selectedCategory.catLabel) params.set("catLabel", selectedCategory.catLabel);
-    if (selectedCategory.subCatLabel) params.set("subCatLabel", selectedCategory.subCatLabel);
-    if (activeGovernorate) params.set("governorateId", activeGovernorate);
-    return params.toString();
-  }, [page, limit, sortBy, availability, priceRange, selectedCategory, locale, isProduct, activeGovernorate]);
-
-  useEffect(() => {
-    if (isGov) return;
-    const qs = buildUrlParams();
-    router.replace(`?${qs}`, { scroll: false });
-  }, [buildUrlParams, router, isGov]);
-
-  const fetchData = useCallback(async () => {
-    setLoading(true);
-    try {
-      if (isGov) {
-        const result = await getGovernorates("", page, limit, locale);
-        setData(result.governorates || []);
-        setTotalCount(result.totalCount || 0);
-        return;
-      }
-      if (isPlace) {
-        const result = await getPlaces(
-          "",
-          page,
-          limit,
-          locale,
-          sortBy,
-          activeGovernorate,
-          selectedCategory.catId || "",
-          selectedCategory.subCatId || ""
-        );
-        setData(result.places || []);
-        setTotalCount(result.totalCount || 0);
-        return;
-      }
-      if (isNight) {
-        const result = await getNights(
-          "",
-          page,
-          limit,
-          locale,
-          sortBy,
-          activeGovernorate,
-          selectedCategory.catId || "",
-          selectedCategory.subCatId || ""
-        );
-        setData(result.nights || []);
-        setTotalCount(result.totalCount || 0);
-        return;
-      }
-      if (isEvent) {
-        const result = await getEvents(
-          "",
-          page,
-          limit,
-          locale,
-          sortBy,
-          activeGovernorate,
-        );
-        setData(result.events || []);
-        setTotalCount(result.totalCount || 0);
-        return;
-      }
-      if (!isProduct) {
-        setData([]);
-        setTotalCount(0);
-        return;
-      }
-      const params = {
-        page,
-        limit,
-        lang: locale,
-        sort: sortBy,
-      };
-      if (priceRange[0] !== 0) params.minPrice = priceRange[0];
-      if (priceRange[1] !== 10000) params.maxPrice = priceRange[1];
-      if (availability === "inStock") params.stock = "in";
-      if (availability === "outOfStock") params.stock = "out";
-      if (selectedCategory.catId) params.category = selectedCategory.catId;
-      if (selectedCategory.subCatId) params.subCategory = selectedCategory.subCatId;
-
-      const result = await getProducts(params);
-      setData((result.products || []).map(normalizeProduct));
-      setTotalCount(result.totalCount || 0);
-    } catch (err) {
-      console.error("Failed to fetch data:", err);
-      setData([]);
-      setTotalCount(0);
-    } finally {
-      setLoading(false);
-    }
-  }, [page, limit, sortBy, availability, priceRange, selectedCategory, locale, isProduct, isGov, isPlace, isNight, isEvent, activeGovernorate]);
-
-  useEffect(() => {
-    fetchData();
-  }, [fetchData]);
-
-  useEffect(() => {
-    setPage(1);
-  }, [availability, priceRange, selectedCategory, sortBy, limit]);
-
-  const handleRemoveFilter = (filter) => {
-    if (filter === "availability") setAvailability(null);
-    if (filter === "price") setPriceRange([0, 10000]);
-    if (filter === "cat")
-      setSelectedCategory({ catId: null, subCatId: null, catLabel: null, subCatLabel: null });
-    if (filter === "subCat")
-      setSelectedCategory((prev) => ({ ...prev, subCatId: null, subCatLabel: null }));
-  };
-
-  const handleResetAllFilters = () => {
-    setAvailability(null);
-    setPriceRange([0, 10000]);
-    setSelectedCategory({ catId: null, subCatId: null, catLabel: null, subCatLabel: null });
-  };
-
-  const hasActiveFilters =
-    availability ||
-    priceRange[0] !== 0 ||
-    priceRange[1] !== 10000 ||
-    selectedCategory.catId ||
-    selectedCategory.subCatId;
+  // every filter that is on, with a name to show and a way to take it off
+  const forms = t.dashboard.forms;
+  const cat = cats.find((c) => c.id === category);
+  const sub = cats.flatMap((c) => c.subs).find((s) => s.id === subCategory);
+  const governorate = governorates.find((g) => g.id === filters.governorateId);
+  const named = (title, name) => (name ? `${title}: ${name}` : title);
+  const activeFilters = [
+    stock && {
+      key: "stock",
+      label: named(
+        t.marketplace.availability,
+        stock === "in" ? t.marketplace.in_stock : t.marketplace.out_of_stock,
+      ),
+      off: { stock: null },
+    },
+    (minPrice !== PRICE_MIN || maxPrice !== PRICE_MAX) && {
+      key: "price",
+      label: named(forms.price, `${minPrice} - ${maxPrice}`),
+      off: { minPrice: PRICE_MIN, maxPrice: PRICE_MAX },
+    },
+    category && {
+      key: "category",
+      label: named(forms.category, cat?.name || filters.catLabel),
+      off: { category: null, catLabel: null, subCategory: null, subCatLabel: null },
+    },
+    subCategory && {
+      key: "subCategory",
+      label: named(forms.subCategory, sub?.name || filters.subCatLabel),
+      off: { subCategory: null, subCatLabel: null },
+    },
+    filters.governorateId && {
+      key: "governorate",
+      label: named(
+        forms.governorate,
+        governorate?.translations?.[locale]?.name || governorate?.name,
+      ),
+      off: { governorateId: null },
+    },
+  ]
+    .filter(Boolean)
+    .map(({ off, ...filter }) => ({ ...filter, onRemove: () => changeFilters(off) }));
+  const hasActiveFilters = activeFilters.length > 0;
+  const resetFilters = () => changeFilters(NO_FILTERS);
 
   const handlePageChange = ({ selected }) => {
-    setPage(selected + 1);
+    goToPage(selected + 1);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const selectedSort = getSortOptions(locale, type).find((o) => o.id === sortBy) || null;
-  const selectedLimit = getLimitOptions().find((o) => o.id === limit) || null;
+  const sortOptions = getSortOptions(locale, type);
+  const selectedSort = sortOptions.find((o) => o.id === sort) || null;
+  const selectedLimit = limitOptions.find((o) => o.id === limit) || null;
+  const pageCount = Math.ceil(total / limit);
 
   return (
     <div className="fluid-container big-holder">
       {type !== "gov" && (
         <Filters
-          availability={availability}
-          priceRange={priceRange}
-          selectedCategory={selectedCategory}
-          setAvailability={setAvailability}
-          setPriceRange={setPriceRange}
-          setSelectedCategory={setSelectedCategory}
+          filters={filters}
+          onChange={changeFilters}
+          onReset={resetFilters}
+          hasActive={hasActiveFilters}
           showAvailability={isProduct}
-          catsType={type}
+          cats={cats}
+          loading={catsLoading}
           screenSize={screenSize}
           active={openFilters}
           setActive={setOpenFilters}
-          hasActive={Boolean(hasActiveFilters)}
-          onReset={handleResetAllFilters}
         />
       )}
 
@@ -422,14 +289,16 @@ export default function DisplayContent({
                 <button
                   className={`view-btn ${viewMode === "grid" ? "active" : ""}`}
                   onClick={() => setViewMode("grid")}
-                  title="Grid View"
+                  title={t.marketplace.grid_view}
+                  aria-label={t.marketplace.grid_view}
                 >
                   <IoGrid />
                 </button>
                 <button
                   className={`view-btn ${viewMode === "list" ? "active" : ""}`}
                   onClick={() => setViewMode("list")}
-                  title="List View"
+                  title={t.marketplace.list_view}
+                  aria-label={t.marketplace.list_view}
                 >
                   <FaList />
                 </button>
@@ -439,20 +308,20 @@ export default function DisplayContent({
             <div className="sort-bar-right">
               <SelectOptions
                 className="marketplace-sort-select marketplace-limit-select"
-                options={getLimitOptions()}
+                options={limitOptions}
                 value={selectedLimit}
-                onChange={(opt) => setLimit(opt.id)}
-                placeholder="count per page"
-                valuePrefix="Limit: "
+                onChange={(opt) => changeFilters({ limit: opt.id })}
+                placeholder={t.marketplace.per_page}
+                valuePrefix={`${t.marketplace.per_page}: `}
               />
 
               <SelectOptions
                 className="marketplace-sort-select"
-                options={getSortOptions(locale, type)}
+                options={sortOptions}
                 value={selectedSort}
-                onChange={(opt) => setSortBy(opt.id)}
-                placeholder="Sort by"
-                valuePrefix="Sort by: "
+                onChange={(opt) => changeFilters({ sort: opt.id })}
+                placeholder={t.marketplace.sort_by}
+                valuePrefix={`${t.marketplace.sort_by}: `}
               />
             </div>
             )}
@@ -468,33 +337,12 @@ export default function DisplayContent({
               {t.marketplace.selected_filters}
             </strong>
 
-            {availability && (
-              <p onClick={() => handleRemoveFilter("availability")}>
-                {t.marketplace.availability}: {t.cart[availability]}
+            {activeFilters.map((filter) => (
+              <p key={filter.key} onClick={filter.onRemove}>
+                {filter.label}
                 <IoIosClose className="remove" />
               </p>
-            )}
-
-            {(priceRange[0] !== 0 || priceRange[1] !== 10000) && (
-              <p onClick={() => handleRemoveFilter("price")}>
-                {t.dashboard.forms.price}: {priceRange[0]} - {priceRange[1]}
-                <IoIosClose className="remove" />
-              </p>
-            )}
-
-            {selectedCategory.catLabel && (
-              <p onClick={() => handleRemoveFilter("cat")}>
-                {t.dashboard.forms.category}: {selectedCategory.catLabel}
-                <IoIosClose className="remove" />
-              </p>
-            )}
-
-            {selectedCategory.subCatLabel && (
-              <p onClick={() => handleRemoveFilter("subCat")}>
-                {t.dashboard.forms.subCategory}: {selectedCategory.subCatLabel}
-                <IoIosClose className="remove" />
-              </p>
-            )}
+            ))}
           </div>
         )}
 
@@ -512,54 +360,35 @@ export default function DisplayContent({
               ))}
             </div>
           )
-        ) : data.length === 0 ? (
+        ) : failed ? (
+          <LoadFailedCard locale={locale} onRetry={retry} />
+        ) : items.length === 0 ? (
           <NoResultsFoundCard
             locale={locale}
             type={type}
-            activeFilters={[
-              availability && {
-                key: "availability",
-                label: `${t.marketplace.availability}: ${t.cart[availability]}`,
-                onRemove: () => handleRemoveFilter("availability"),
-              },
-              (priceRange[0] !== 0 || priceRange[1] !== 10000) && {
-                key: "price",
-                label: `${t.dashboard.forms.price}: ${priceRange[0]} - ${priceRange[1]}`,
-                onRemove: () => handleRemoveFilter("price"),
-              },
-              selectedCategory.catLabel && {
-                key: "cat",
-                label: `${t.dashboard.forms.category}: ${selectedCategory.catLabel}`,
-                onRemove: () => handleRemoveFilter("cat"),
-              },
-              selectedCategory.subCatLabel && {
-                key: "subCat",
-                label: `${t.dashboard.forms.subCategory}: ${selectedCategory.subCatLabel}`,
-                onRemove: () => handleRemoveFilter("subCat"),
-              },
-            ].filter(Boolean)}
-            onResetFilters={handleResetAllFilters}
+            activeFilters={activeFilters}
+            onResetFilters={resetFilters}
           />
         ) : viewMode === "list" && (isProduct || isPlace || isNight || isEvent) ? (
           <div className="list-holder">
-            {data.map((item) => (
+            {items.map((item) => (
               <ListItem key={item.id} item={item} type={type} />
             ))}
           </div>
         ) : (
           <div className="grid-holder">
-            {data.map((item) => (
+            {items.map((item) => (
               <CardItem key={item.id} item={item} type={type} />
             ))}
           </div>
         )}
 
-        {(isProduct || isGov || isPlace || isNight || isEvent) && totalCount > limit && (
+        {pageCount > 1 && (
           <Pagination
-            pageCount={Math.ceil(totalCount / limit)}
+            pageCount={pageCount}
             screenSize={screenSize}
             onPageChange={handlePageChange}
-            forcePage={page - 1}
+            forcePage={Math.min(page, pageCount) - 1}
           />
         )}
       </div>

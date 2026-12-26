@@ -55,7 +55,8 @@ export function buildSEO({
     : SITE_URL;
 
   return {
-    title: formattedTitle,
+    // absolute: it already ends with "M360", the layout's template added it twice
+    title: { absolute: formattedTitle },
     description: cleanDescription,
     ...(Array.isArray(keywords) && keywords.length ? { keywords } : null),
     alternates: {

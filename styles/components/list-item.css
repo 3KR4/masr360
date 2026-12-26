@@ -232,6 +232,9 @@
   text-decoration: none;
   line-height: 1.3;
 }
+.list-item.product .list-item-name {
+  text-transform: capitalize;
+}
 .list-item-name:hover {
   color: var(--main-color);
 }

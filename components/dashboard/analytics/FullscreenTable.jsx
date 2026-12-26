@@ -13,7 +13,9 @@ import {
   getPlacesReport, getNightsReport, getProductsReport,
   getCategoriesReport, getGovernoratesReport,
 } from "@/services/analytics/analytics.service";
+import { formatCredits, wholeCredits } from "@/utils/credits";
 
+const CREDIT_COLUMNS = ["gameCredits", "formCredits", "totalCredits"];
 const AGE_RANGES = ["Under 18", "18–24", "25–34", "35–44", "45+"];
 const COUNTRIES = [
   "Egypt", "United Arab Emirates", "Saudi Arabia", "United States", "United Kingdom",
@@ -213,17 +215,18 @@ function formatCell(row, col) {
         <div className="progress-row">
           <span className={`progress-pill ${row.gameComplete ? "done" : "empty"}`}>
             <IoGameController className="progress-pill-icon" />
-            <span className="progress-pill-label">game:</span> {row.gameCredits ?? 0}
+            <span className="progress-pill-label">game:</span> {formatCredits(row.gameCredits)}
           </span>
           <span className={`progress-pill ${row.formComplete ? "done" : "empty"}`}>
             <FaListOl className="progress-pill-icon" />
-            <span className="progress-pill-label">form:</span> {row.formCredits ?? 0}
+            <span className="progress-pill-label">form:</span> {formatCredits(row.formCredits)}
           </span>
         </div>
-        <div className="progress-total">total: {row.totalCredits ?? 0}</div>
+        <div className="progress-total">total: {formatCredits(row.totalCredits)}</div>
       </div>
     );
   }
+  if (CREDIT_COLUMNS.includes(col.key)) return formatCredits(val);
   if (col.key === "governorate") return val?.name ?? "-";
   if (col.key === "category") return val?.name ?? "-";
   if (col.key === "subCategories") return Array.isArray(val) ? val.length : 0;
@@ -244,7 +247,8 @@ function formatExportVal(row, col) {
   }
   if (col.key === "gameComplete") return val ? "Complete" : "Partial";
   if (col.key === "formComplete") return val ? "Yes" : "No";
-  if (col.key === "progress") return `game:${row.gameCredits ?? 0}/${row.gameComplete ? "done" : "no"} form:${row.formCredits ?? 0}/${row.formComplete ? "done" : "no"} total:${row.totalCredits ?? 0}`;
+  if (col.key === "progress") return `game:${wholeCredits(row.gameCredits)}/${row.gameComplete ? "done" : "no"} form:${wholeCredits(row.formCredits)}/${row.formComplete ? "done" : "no"} total:${wholeCredits(row.totalCredits)}`;
+  if (CREDIT_COLUMNS.includes(col.key)) return wholeCredits(val);
   if (col.key === "governorate") return val?.name ?? "";
   if (col.key === "category") return val?.name ?? "";
   if (col.key === "subCategories") return Array.isArray(val) ? val.length : 0;

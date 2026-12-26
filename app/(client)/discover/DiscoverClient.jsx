@@ -4,6 +4,7 @@ import DisplayContent from "@/components/DisplayContent";
 import "@/styles/pages/discover.css";
 import useTranslate from "@/Contexts/useTranslation";
 import MainTitle from "@/components/ui/MainTitle";
+import Host from "@/components/cast/Host";
 
 export default function DiscoverClient() {
   const t = useTranslate();
@@ -17,6 +18,7 @@ export default function DiscoverClient() {
         <p className="sub-title">
           {t.sectionsTitles.discover_egypt_page.subTitle}
         </p>
+        <Host spot="governorates" className="page-host" />
       </div>
 
       <Navigations

@@ -4,7 +4,6 @@ import Link from "next/link";
 import "@/styles/pages/games.css";
 
 import Image from "@/components/ui/AppImage";
-import CardItem from "@/components/CardItem";
 import useTranslate from "@/Contexts/useTranslation";
 import { mainContext } from "@/Contexts/mainContext";
 import * as gamesService from "@/services/games/games.service";
@@ -159,7 +158,7 @@ function Games() {
           >
             {games.map((game) => (
               <SwiperSlide key={game.id}>
-                <CardItem item={game} type="game" />
+                <QuestCard game={game} />
               </SwiperSlide>
             ))}
           </Swiper>
@@ -169,7 +168,7 @@ function Games() {
       ) : (
         <div className="grid-holder container">
           {games.map((game) => (
-            <CardItem key={game.id} item={game} type="game" />
+            <QuestCard key={game.id} game={game} />
           ))}
         </div>
       )} */}

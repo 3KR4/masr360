@@ -1,7 +1,9 @@
 .notification-holder {
   position: fixed;
   width: fit-content;
-  z-index: 200;
+  /* above open modals (99999 / 100000); nothing in it is clickable */
+  z-index: 100001;
+  pointer-events: none;
   right: 12px;
   top: 75px;
   display: flex;

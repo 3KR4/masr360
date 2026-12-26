@@ -299,6 +299,10 @@
   font-size: 17px;
   font-weight: 900;
 }
+.qh-balance:hover {
+  border-color: var(--qh-gold);
+  background: rgba(249, 172, 38, 0.12);
+}
 .qh-balance small {
   font-size: 12px;
   font-weight: 700;
@@ -376,24 +380,23 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(145deg, #ffd27a, var(--qh-gold) 55%, #d98b0f);
-  color: #7a3a06;
-  font-size: 13px;
-  box-shadow: 0 0 16px rgba(249, 172, 38, 0.75), inset 0 -2px 0 rgba(0, 0, 0, 0.2);
+  box-shadow: 0 0 16px rgba(249, 172, 38, 0.75);
   /* counter-rotate so the coin stays upright */
   animation: qh-spin 12s linear infinite reverse;
+}
+.qh-orbit-coin svg {
+  width: 100%;
+  height: 100%;
 }
 .qh-orbit.o2 .qh-orbit-coin {
   width: 24px;
   height: 24px;
-  font-size: 11px;
   animation-duration: 16s;
   animation-direction: normal;
 }
 .qh-orbit.o3 .qh-orbit-coin {
   width: 20px;
   height: 20px;
-  font-size: 9px;
   opacity: 0.85;
   animation-duration: 22s;
   animation-delay: -6s;

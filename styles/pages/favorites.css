@@ -412,6 +412,9 @@ a.fav-chip:hover {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+.fav-card.is-product .fav-card__name {
+  text-transform: capitalize;
+}
 [lang="AR"] .fav-card__name {
   font-size: 17px;
 }
@@ -568,21 +571,6 @@ a.fav-chip:hover {
 }
 .fav-empty > * {
   position: relative;
-}
-.fav-empty__icon {
-  width: 120px;
-  height: 120px;
-  margin-bottom: 10px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font-size: 50px;
-  color: #fff;
-  background: var(--fav-pink-grad);
-  box-shadow:
-    0 0 0 12px color-mix(in srgb, var(--fav-pink) 14%, transparent),
-    0 20px 40px -14px var(--fav-pink-glow);
-  animation: fav-float 4s ease-in-out infinite;
 }
 .fav-empty__title {
   font-family: var(--font-display);
@@ -743,11 +731,6 @@ a.fav-chip:hover {
   .fav-empty {
     padding: 40px 20px 36px;
     border-radius: 26px;
-  }
-  .fav-empty__icon {
-    width: 96px;
-    height: 96px;
-    font-size: 40px;
   }
   .fav-empty__btns {
     flex-direction: column;

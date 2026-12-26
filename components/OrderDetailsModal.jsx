@@ -16,20 +16,23 @@ import {
   FaMapLocationDot,
   FaArrowUpRightFromSquare,
   FaCalendarDays,
-  FaMoneyBillWave,
-  FaCreditCard,
   FaBagShopping,
   FaTrashCan,
   FaPenToSquare,
   FaWallet,
   FaTag,
 } from "react-icons/fa6";
+import CoinIcon from "@/components/credits/CoinIcon";
 import { mainContext } from "@/Contexts/mainContext";
 import useTranslate from "@/Contexts/useTranslation";
 import { cancelOrder } from "@/services/orders/orders.service";
+import { useAuth } from "@/Contexts/AuthContext";
 import { useNotification } from "@/Contexts/NotificationContext";
+import OrderCredits from "@/components/orders/OrderCredits";
 import OrderTracker from "@/components/orders/OrderTracker";
+import PaymentIcon from "@/components/orders/PaymentIcon";
 import {
+  ENDED_STATUSES,
   toKey,
   getOrderPricing,
   getItemsCount,
@@ -41,6 +44,7 @@ import {
   formatDate,
   shortOrderId,
 } from "@/components/orders/orderHelpers";
+import { creditsText } from "@/utils/credits";
 import "@/styles/components/order-details-modal.css";
 
 const CLOSE_MS = 260;
@@ -57,6 +61,7 @@ export default function OrderDetailsModal({
   const t = useTranslate();
   const o = t.orders;
   const { addNotification } = useNotification();
+  const { user: viewer, refreshUser } = useAuth();
 
   const [mounted, setMounted] = useState(false);
   const [currentOrder, setCurrentOrder] = useState(order);
@@ -115,16 +120,29 @@ export default function OrderDetailsModal({
 
   const statusKey = toKey(currentOrder.orderStatus);
   const paymentKey = toKey(currentOrder.paymentMethod);
-  const isCash = paymentKey.includes("cash") || paymentKey.includes("delivery");
-  const PayIcon = isCash ? FaMoneyBillWave : FaCreditCard;
+  const paymentStatusKey = toKey(currentOrder.paymentStatus);
   const isPending = statusKey === "pending";
+  const isAdminView = Boolean(onEdit || onDelete);
 
   const itemsList = currentOrder.items || [];
   const totalItemsCount = getItemsCount(currentOrder);
-  const { subtotal, discount, deliveryFees, finalTotal } = getOrderPricing(currentOrder);
+  const { subtotal, discount, deliveryFees, finalTotal, credits, amountDue, paidWithCredits } =
+    getOrderPricing(currentOrder);
+
+  // Credits that went back no longer pay for anything
+  const creditsApply = credits.used > 0 && !credits.refunded;
+  const total = creditsApply ? amountDue : finalTotal;
+  const getTotalLabel = () => {
+    if (!creditsApply || ENDED_STATUSES.includes(statusKey)) return o.finalTotal || "Final total";
+    if (paidWithCredits) return o.credits.left;
+    return statusKey === "delivered" ? o.credits.paidOnDelivery : o.credits.due;
+  };
 
   // Customer
   const user = currentOrder.user || {};
+  const ownerId = typeof user === "string" ? user : user._id;
+  // an admin looking at somebody else's order
+  const forCustomer = Boolean(ownerId && viewer?._id && ownerId !== viewer._id);
   const customerName =
     user.username || user.name || user.fullName || currentOrder.customerName || "—";
   const customerEmail = user.email || "";
@@ -167,13 +185,28 @@ export default function OrderDetailsModal({
     setCancelError(null);
 
     try {
-      await cancelOrder(currentOrder._id);
-      setCurrentOrder({ ...currentOrder, orderStatus: "cancelled" });
+      const res = await cancelOrder(currentOrder._id);
+      const updated = res?.data || {};
+      const usedCredits = credits.used > 0;
+      // Take only what a cancellation changes: the answer may not carry the
+      // full products this screen is showing
+      const changes = {
+        orderStatus: updated.orderStatus || "cancelled",
+        paymentStatus: updated.paymentStatus || currentOrder.paymentStatus,
+        ...(usedCredits && {
+          credits: { ...currentOrder.credits, refunded: true, ...updated.credits },
+        }),
+      };
+      setCurrentOrder({ ...currentOrder, ...changes });
       setShowCancelConfirm(false);
-      onOrderCancelled?.(currentOrder._id);
+      onOrderCancelled?.(currentOrder._id, changes);
+      if (usedCredits) refreshUser().catch(() => {});
       addNotification({
         type: "success",
-        message: o.cancelSuccess || "Order cancelled successfully.",
+        message:
+          usedCredits && !forCustomer
+            ? o.credits.cancelled(creditsText(credits.used, locale))
+            : o.cancelSuccess || "Order cancelled successfully.",
       });
     } catch (err) {
       console.error("Failed to cancel order:", err);
@@ -341,10 +374,19 @@ export default function OrderDetailsModal({
                     <li>
                       <span>{o.paymentMethod || "Payment method"}</span>
                       <strong className="odm-pay">
-                        <PayIcon />
+                        <PaymentIcon method={paymentKey} />
                         {o.paymentTypes?.[paymentKey] || currentOrder.paymentMethod || "—"}
                       </strong>
                     </li>
+                    {/* customers only hear about it once something was paid */}
+                    {paymentStatusKey && (isAdminView || paymentStatusKey !== "pending") && (
+                      <li>
+                        <span>{o.paymentStatus || "Payment status"}</span>
+                        <strong className={`odm-paystate is-${paymentStatusKey}`}>
+                          {o.paymentStatusTypes?.[paymentStatusKey] || currentOrder.paymentStatus}
+                        </strong>
+                      </li>
+                    )}
                     <li>
                       <span>{o.totalItems || "Total items"}</span>
                       <strong>{String(totalItemsCount).padStart(2, "0")}</strong>
@@ -367,11 +409,22 @@ export default function OrderDetailsModal({
                         {deliveryFees > 0 ? formatMoney(deliveryFees, locale) : o.free || "Free"}
                       </strong>
                     </li>
+                    {creditsApply && (
+                      <li className="is-discount">
+                        <span>
+                          <CoinIcon /> {creditsText(credits.used, locale)}
+                        </span>
+                        <strong>-{formatMoney(credits.value, locale)}</strong>
+                      </li>
+                    )}
                   </ul>
                   <div className="odm-grand">
-                    <span>{o.finalTotal || "Final total"}</span>
-                    <strong>{formatMoney(finalTotal, locale)}</strong>
+                    <span>{getTotalLabel()}</span>
+                    <strong>{formatMoney(total, locale)}</strong>
                   </div>
+                  {credits.refunded && (
+                    <OrderCredits credits={credits} forCustomer={forCustomer} />
+                  )}
                 </section>
 
                 <section className="odm-section odm-customer">
@@ -394,6 +447,16 @@ export default function OrderDetailsModal({
                           <FaPhone />
                           <span dir="ltr">{customerPhone}</span>
                         </a>
+                      )}
+                      {isAdminView && ownerId && (
+                        <Link
+                          href={`/dashboard/credits?user=${ownerId}`}
+                          className="odm-link-row"
+                          onClick={onClose}
+                        >
+                          <CoinIcon />
+                          <span>{o.credits.history}</span>
+                        </Link>
                       )}
                     </div>
                   </div>
@@ -509,6 +572,14 @@ export default function OrderDetailsModal({
             <p className="odm-confirm__order">
               #{orderId} · {formatMoney(finalTotal, locale)}
             </p>
+            {creditsApply && (
+              <p className="odm-confirm__credits">
+                <CoinIcon />
+                {(forCustomer ? o.credits.customerCancelNote : o.credits.cancelNote)(
+                  creditsText(credits.used, locale)
+                )}
+              </p>
+            )}
             {cancelError && <p className="odm-confirm__error">{cancelError}</p>}
             <div className="odm-confirm__actions">
               <button

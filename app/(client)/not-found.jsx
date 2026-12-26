@@ -2,6 +2,7 @@
 import { useContext } from "react";
 import Link from "next/link";
 import Image from "@/components/ui/AppImage";
+import Host from "@/components/cast/Host";
 import { mainContext } from "@/Contexts/mainContext";
 
 export default function NotFound() {
@@ -21,14 +22,7 @@ export default function NotFound() {
           </span>
           <span aria-hidden="true">4</span>
         </div>
-        <div className="brand-404__falcon">
-          <Image
-            src="/brand/mascot/falcon-thinking.webp"
-            width={600}
-            height={646}
-            alt={isAr ? "الصقر بيفكر" : "The falcon looking puzzled"}
-          />
-        </div>
+        <Host spot="notFound" className="brand-404__guide" />
       </div>
 
       <h4>{isAr ? "الطريق ده مش على الخريطة" : "This path isn't on the map"}</h4>

@@ -1,5 +1,6 @@
 // Shared helpers for the client Orders page and the Order Details modal.
 // They only read the order object the backend already returns.
+import { creditsToMoney, round2, wholeCredits } from "@/utils/credits";
 
 export const toKey = (value) =>
   String(value || "")
@@ -14,7 +15,10 @@ const num = (value) => {
 
 const hasValue = (value) => value !== undefined && value !== null && value !== "";
 
-// Pricing exactly as the old screens computed it
+/**
+ * What an order costs and how it gets paid. `finalTotal` is the whole order,
+ * delivery included; `amountDue` is what is left of it after credits.
+ */
 export const getOrderPricing = (order = {}) => {
   const priceAfterDiscount = hasValue(order.priceAfterDiscount)
     ? num(order.priceAfterDiscount)
@@ -30,11 +34,26 @@ export const getOrderPricing = (order = {}) => {
   const subtotal =
     discount > 0 && order.totalPrice ? num(order.totalPrice) : priceAfterDiscount;
 
+  const finalTotal = round2(priceAfterDiscount + deliveryFees);
+  const credits = {
+    // whole, like every credit on the site. Up, not down: an order of 682.50 was
+    // placed as "683 credits"
+    used: Math.ceil(round2(order.credits?.used)),
+    value: num(order.credits?.value),
+    refunded: Boolean(order.credits?.refunded),
+  };
+  const amountDue = hasValue(order.amountDue)
+    ? num(order.amountDue)
+    : Math.max(0, round2(finalTotal - credits.value));
+
   return {
     subtotal,
     discount,
     deliveryFees,
-    finalTotal: priceAfterDiscount + deliveryFees,
+    finalTotal,
+    credits,
+    amountDue,
+    paidWithCredits: credits.used > 0 && amountDue === 0,
   };
 };
 
@@ -132,6 +151,18 @@ export const formatMoney = (value, locale) => {
     maximumFractionDigits: 2,
   });
   return `${formatted} ${locale === "AR" ? "ج.م" : "L.E"}`;
+};
+
+/** The same without ".00", for a sum that stands next to credits. */
+const formatMoneyShort = (value, locale) => formatMoney(value, locale).replace(".00", "");
+
+/** What one credit is worth: "1 L.E", "0.25 L.E". */
+export const formatRate = (settings, locale) => formatMoneyShort(settings.egpPerCredit, locale);
+
+/** What a number of credits is worth, in whole pounds (piasters only below one). */
+export const formatWorth = (credits, settings, locale) => {
+  const worth = creditsToMoney(wholeCredits(credits), settings);
+  return formatMoneyShort(worth < 1 ? worth : Math.trunc(worth), locale);
 };
 
 export const formatDate = (value, locale, withTime = false) => {

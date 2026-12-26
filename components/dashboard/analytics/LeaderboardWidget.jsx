@@ -2,6 +2,7 @@
 import React from "react";
 import useTranslate from "@/Contexts/useTranslation";
 import { FaTrophy, FaExpand } from "react-icons/fa";
+import { formatCredits } from "@/utils/credits";
 
 function LeaderboardWidget({ entries, loading, onFullscreen }) {
   const t = useTranslate();
@@ -55,7 +56,7 @@ function LeaderboardWidget({ entries, loading, onFullscreen }) {
                   <td className="analytics-cell-center">{i + 1}</td>
                   <td>{r.name || "-"}</td>
                   <td className="analytics-cell-mono">{r.email}</td>
-                  <td className="analytics-cell-center">{r.totalCredits || 0}</td>
+                  <td className="analytics-cell-center">{formatCredits(r.totalCredits)}</td>
                 </tr>
               ))
             )}

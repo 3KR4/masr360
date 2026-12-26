@@ -623,8 +623,9 @@ header .actions-btns .userMenu .top {
     margin-inline: 10px;
   }
 
-  .dashboard-toolbar-row {
-    grid-template-columns: 1fr;
+  /* every page's toolbar, whatever its own columns are */
+  .dashboard-toolbar-shell .dashboard-toolbar-row[class] {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

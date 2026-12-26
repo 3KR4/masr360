@@ -1,6 +1,7 @@
 "use client";
 import React, { useContext, useEffect, useRef, useState } from "react";
 import Image from "@/components/ui/AppImage";
+import Host from "@/components/cast/Host";
 import Link from "next/link";
 import {
   FaArrowRight,
@@ -52,7 +53,6 @@ export default function BadgeQuest() {
         title1: "اجمع",
         title2: "مصر كلها",
         desc: "كل محافظة لها شارة. استكشف، العب التحديات، وافتح شارات المحافظات الـ27 واحدة تلو الأخرى.",
-        bubble: "يلا بينا! أول شارة مستنياك",
         progress: "شارة متاحة الآن",
         locked: "مقفولة",
         live: "متاحة",
@@ -64,7 +64,6 @@ export default function BadgeQuest() {
         title1: "COLLECT",
         title2: "ALL OF EGYPT",
         desc: "Every governorate has its own badge. Explore, beat challenges and unlock all 27 — one city at a time.",
-        bubble: "Yalla! Your first badge is waiting.",
         progress: "badge live now",
         locked: "Locked",
         live: "Live",
@@ -126,14 +125,7 @@ export default function BadgeQuest() {
 
         <div className="badge-quest__board">
           <div className="badge-quest__mascot">
-            <div className="speech-bubble">{copy.bubble}</div>
-            <Image
-              src="/brand/mascot/falcon.webp"
-              alt={isAr ? "صقر مصر 360" : "The M360 falcon explorer"}
-              width={900}
-              height={1055}
-              sizes="(max-width: 768px) 40vw, 260px"
-            />
+            <Host spot="badges" />
           </div>
 
           <ul className="badge-grid">

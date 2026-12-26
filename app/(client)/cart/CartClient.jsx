@@ -1,5 +1,6 @@
 "use client";
 import Image from "@/components/ui/AppImage";
+import Host from "@/components/cast/Host";
 import React, {
   useState,
   useContext,
@@ -20,11 +21,7 @@ import {
   FaMapMarkedAlt,
   FaCheckCircle,
   FaCheck,
-  FaMoneyBillWave,
-  FaCreditCard,
-  FaWallet,
 } from "react-icons/fa";
-import { SiContactlesspayment } from "react-icons/si";
 import { FaCircleCheck } from "react-icons/fa6";
 import { IoCloseCircleSharp } from "react-icons/io5";
 import DisplayPrice from "@/components/DisplayPrice";
@@ -37,13 +34,24 @@ import { createOrder } from "@/services/orders/orders.service";
 import { EGYPT_CITIES } from "@/constants/egyptCities";
 import SelectOptions from "@/components/dashboard/forms/SelectOptions";
 import { SlLocationPin } from "react-icons/sl";
-import { MdRemoveShoppingCart } from "react-icons/md";
 import Link from "next/link";
 import { mainContext } from "@/Contexts/mainContext";
 import useTranslate from "@/Contexts/useTranslation";
 import useRequireAuth from "@/hooks/client/useRequireAuth";
 import { goToLogin } from "@/utils/loginRedirect";
 import MainTitle from "@/components/ui/MainTitle";
+import CreditsPay from "@/components/checkout/CreditsPay";
+import PaymentMethods from "@/components/checkout/PaymentMethods";
+import OrderReceipt from "@/components/checkout/OrderReceipt";
+import useCheckoutCredits from "@/hooks/client/useCheckoutCredits";
+import { formatMoney, getProductName } from "@/components/orders/orderHelpers";
+import {
+  creditsText,
+  getApiMessage,
+  getRedeemErrorKey,
+  round2,
+  toPaymentFields,
+} from "@/utils/credits";
 
 // Step slugs kept in the URL (?step=...) so a refresh lands on the same step
 const STEP_SLUGS = ["cart", "details", "payment"];
@@ -57,6 +65,8 @@ const parseStep = (searchParams) => {
   if (checkout === "true") return 1;
   return 0;
 };
+
+const SHIPPING_FEE = 80;
 
 // Must match the .step-pane.leaving animation duration in cart.css
 const STEP_EXIT_MS = 320;
@@ -88,12 +98,10 @@ function Cart() {
   useRequireAuth({ page: true });
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { isAuthenticated, user } = useAuth();
+  const { isAuthenticated, user, creditsBalance, updateCreditsBalance, refreshUser } = useAuth();
   const userId = user?._id || user?.id || null;
   const { screenSize, locale } = useContext(mainContext);
   const t = useTranslate();
-  const currency = locale === "AR" ? "ج.م" : "L.E";
-  const SHIPPING_FEE = 80;
 
   const {
     carts,
@@ -101,14 +109,13 @@ function Cart() {
     updateQuantity,
     removeItem,
     clearAll,
-    getItemPrice,
     getTotalPrice,
     grandTotal,
   } = useCart();
 
-  const totalAmount = useMemo(() => {
-    return carts.length > 0 ? grandTotal + SHIPPING_FEE : 0;
-  }, [carts.length, grandTotal, SHIPPING_FEE]);
+  const totalAmount = carts.length > 0 ? grandTotal + SHIPPING_FEE : 0;
+  const credits = useCheckoutCredits({ userId, balance: creditsBalance, total: totalAmount });
+  const { plan } = credits;
   const {
     register,
     formState: { errors },
@@ -297,10 +304,25 @@ function Cart() {
     if (missing) setCurrentStep(1);
   }, [detailsRestored, loading, carts.length, currentStep, getValues]);
 
+  // The balance shown may be from when the page opened (a quest reward or a
+  // photo approved since then): the payment step always starts from a fresh one
+  useEffect(() => {
+    if (currentStep === 2 && userId) refreshUser().catch(() => {});
+  }, [currentStep, userId, refreshUser]);
+
   const [paymentMethod, setPaymentMethod] = useState("cash");
   const [submittingOrder, setSubmittingOrder] = useState(false);
   const [orderPlaced, setOrderPlaced] = useState(false);
   const [orderError, setOrderError] = useState(null);
+  // the button is far below the banner on phones
+  const errorRef = useRef(null);
+  useEffect(() => {
+    if (!orderError) return;
+    errorRef.current?.scrollIntoView({
+      block: "center",
+      behavior: prefersReducedMotion() ? "auto" : "smooth",
+    });
+  }, [orderError]);
 
   const goToStep = async (target) => {
     if (target === currentStep || leavingRef.current) return;
@@ -347,6 +369,13 @@ function Cart() {
     setOrderError(null);
 
     try {
+      // Never charge an amount other than the one on screen: if an admin moved
+      // the rate meanwhile, show the new numbers and let the customer confirm
+      if (plan.used > 0 && !(await credits.confirmRate())) {
+        setOrderError(t.credits.pay.errors.rateChanged);
+        return;
+      }
+
       const mapLink = values.googleMapsLink?.trim();
       const formattedMapLink = mapLink
         ? mapLink.startsWith("http://") || mapLink.startsWith("https://")
@@ -364,19 +393,19 @@ function Cart() {
           city: values.city,
           googleMapsLink: formattedMapLink,
         },
-        paymentMethod: "cash",
+        ...toPaymentFields(plan, paymentMethod),
       };
 
       const res = await createOrder(payload);
-      const newOrderId =
-        res?.data?._id ||
-        res?.data?.id ||
-        res?._id ||
-        res?.id ||
-        "";
+      const order = res?.data || res || {};
+      const newOrderId = order._id || order.id || "";
       // Keep the loader up so the emptied cart doesn't flash before redirect
       setOrderPlaced(true);
       clearSavedDetails();
+      credits.reset();
+      const spent = Number(order.credits?.used) || 0;
+      if (spent > 0) updateCreditsBalance((balance) => Math.max(0, round2(balance - spent)));
+      refreshUser().catch(() => {});
       await clearAll();
       if (newOrderId) {
         router.push(`/order-success?orderId=${newOrderId}`);
@@ -385,11 +414,16 @@ function Cart() {
       }
     } catch (err) {
       console.error("Order creation failed:", err);
-      const errMsg =
-        err.response?.data?.message ||
-        err.response?.data?.errors?.[0]?.msg ||
-        t.cart.orderFailed;
-      setOrderError(errMsg);
+      const creditsProblem = getRedeemErrorKey(err);
+      setOrderError(
+        creditsProblem
+          ? t.credits.pay.errors[creditsProblem]
+          : getApiMessage(err) || t.cart.orderFailed
+      );
+      if (creditsProblem) {
+        refreshUser().catch(() => {});
+        credits.refresh().catch(() => {});
+      }
       setOrderPlaced(false);
     } finally {
       setSubmittingOrder(false);
@@ -425,7 +459,7 @@ function Cart() {
                 <Link href={`/marketplace/${item.id}`} className="item-image">
                   <Image
                     src={item.images[0]}
-                    alt={item.name}
+                    alt={getProductName(item, locale)}
                     fill sizes="120px"
                     className="product-image"
                   />
@@ -433,7 +467,7 @@ function Cart() {
 
                 <div className="item-details">
                   <Link href={`/marketplace/${item.id}`} className="item-name">
-                    {item.name}
+                    {getProductName(item, locale)}
                   </Link>
                   {screenSize !== "small" && (
                     <>
@@ -516,6 +550,16 @@ function Cart() {
         })}
       </div>
     </div>
+  );
+
+  const receipt = (
+    <OrderReceipt
+      items={carts}
+      getTotalPrice={getTotalPrice}
+      subtotal={grandTotal}
+      shipping={SHIPPING_FEE}
+      plan={plan}
+    />
   );
 
   const renderStep2 = () => (
@@ -644,125 +688,23 @@ function Cart() {
         </div>
       </div>
 
-      <div className="summary-section">
-        <h3 className="section-title">{t.cart.orderSummary}</h3>
-
-        <div className="summary-items">
-          {carts.map((item) => {
-            const totalPrice = getTotalPrice(item);
-            return (
-              <div key={item.id} className="summary-item">
-                <div className="summary-item-image">
-                  <Image
-                    src={item.images[0]}
-                    alt={item.name}
-                    width={50}
-                    height={50}
-                    className="product-image"
-                  />
-                </div>
-                <div className="summary-item-details">
-                  <h4 className="summary-item-name">{item.name}</h4>
-                  <p className="summary-item-quantity">
-                    {t.cart.quantityLabel} x{item.quantity}
-                  </p>
-                </div>
-                <div className="summary-item-price">
-                  {totalPrice.toFixed(2)} {currency}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-        <div className="summary-total">
-          <div className="total-line">
-            <span>{t.cart.shipping}:</span>
-            <span>{SHIPPING_FEE.toFixed(2)} {currency}</span>
-          </div>
-        </div>
-      </div>
+      {receipt}
     </div>
   );
 
   const renderStep3 = () => (
-    <div className="payment-method">
-      <h1 className="payment-title">{t.cart.paymentMethod}</h1>
-      <p className="payment-subtitle">{t.cart.paymentIntegration}</p>
-
-      {orderError && (
-        <div
-          className="checkout-error-banner"
-          style={{ maxWidth: 750, margin: "1.5rem auto 0" }}
-        >
-          <CircleAlert />
-          <span>{orderError}</span>
-        </div>
-      )}
-
-      <div className="payment-methods-grid" role="radiogroup">
-        <div
-          className={`payment-card ${paymentMethod === "cash" ? "active" : ""}`}
-          style={{ "--i": 0 }}
-          onClick={() => setPaymentMethod("cash")}
-          role="radio"
-          aria-checked={paymentMethod === "cash"}
-          tabIndex={0}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              setPaymentMethod("cash");
-            }
-          }}
-        >
-          <div className="payment-card-header">
-            <FaMoneyBillWave className="payment-card-icon" />
-            <span className="payment-card-badge active-badge">
-              <FaCheckCircle style={{ marginInlineEnd: 4 }} />
-              {t.cart.active || (locale === "AR" ? "مفعّل" : "Active")}
-            </span>
+    <div className="order-information">
+      <div className="pay-main">
+        {orderError && (
+          <div className="checkout-error-banner" role="alert" ref={errorRef}>
+            <CircleAlert />
+            <span>{orderError}</span>
           </div>
-          <div className="payment-card-body">
-            <h4>{t.cart.cashOnDelivery}</h4>
-            <p>{t.cart.cashDesc}</p>
-          </div>
-        </div>
-
-        <div className="payment-card disabled" style={{ "--i": 1 }}>
-          <div className="payment-card-header">
-            <FaCreditCard className="payment-card-icon" />
-            <span className="payment-card-badge">{t.cart.comingSoon}</span>
-          </div>
-          <div className="payment-card-body">
-            <h4>{t.cart.creditCard}</h4>
-            <p>{t.cart.notAvailableYet}</p>
-          </div>
-          <span className="payment-tooltip">{t.cart.notAvailableYet}</span>
-        </div>
-
-        <div className="payment-card disabled" style={{ "--i": 2 }}>
-          <div className="payment-card-header">
-            <FaWallet className="payment-card-icon" />
-            <span className="payment-card-badge">{t.cart.comingSoon}</span>
-          </div>
-          <div className="payment-card-body">
-            <h4>{t.cart.vodafoneCash}</h4>
-            <p>{t.cart.notAvailableYet}</p>
-          </div>
-          <span className="payment-tooltip">{t.cart.notAvailableYet}</span>
-        </div>
-
-        <div className="payment-card disabled" style={{ "--i": 3 }}>
-          <div className="payment-card-header">
-            <SiContactlesspayment className="payment-card-icon" />
-            <span className="payment-card-badge">{t.cart.comingSoon}</span>
-          </div>
-          <div className="payment-card-body">
-            <h4>{t.cart.instapay}</h4>
-            <p>{t.cart.notAvailableYet}</p>
-          </div>
-          <span className="payment-tooltip">{t.cart.notAvailableYet}</span>
-        </div>
+        )}
+        <CreditsPay credits={credits} />
+        <PaymentMethods plan={plan} value={paymentMethod} onChange={setPaymentMethod} />
       </div>
+      {receipt}
     </div>
   );
 
@@ -778,13 +720,11 @@ function Cart() {
 
   return (
     <div className="cart">
-      {loading || orderPlaced ? (
-        <div className="error-page container">
-          <div className="loader" />
-        </div>
+      {!isAuthenticated || loading || orderPlaced ? (
+        <CartLoader />
       ) : carts.length === 0 ? (
         <div className="error-page container">
-          <MdRemoveShoppingCart />
+          <Host spot="emptyCart" />
           <h4>{t.cart.emptyCart}</h4>
           <p>{t.cart.emptyMessage}</p>
           <Link href={`/marketplace`} className={`main-button`}>
@@ -864,10 +804,11 @@ function Cart() {
               </button>
               {currentStep > 0 && (
                 <div className="navigation-total">
-                  <span className="total-label">{t.cart.total}:</span>
-                  <span className="total-amount">
-                    {totalAmount.toFixed(2)} {currency}
+                  <span className="total-label">
+                    {plan.used > 0 ? t.credits.receipt.youPay : t.cart.total}:
                   </span>
+                  {plan.used > 0 && <s>{formatMoney(plan.total, locale)}</s>}
+                  <span className="total-amount">{formatMoney(plan.due, locale)}</span>
                 </div>
               )}
               {currentStep === 2 ? (
@@ -888,7 +829,11 @@ function Cart() {
                   ) : (
                     <>
                       <FaCheckCircle />
-                      <span>{t.cart.placeOrder}</span>
+                      <span>
+                        {plan.coversAll
+                          ? t.credits.pay.place(creditsText(plan.used, locale))
+                          : t.cart.placeOrder}
+                      </span>
                     </>
                   )}
                 </button>
@@ -910,14 +855,18 @@ function Cart() {
   );
 }
 
+const CartLoader = () => (
+  <div className="cart-loading container" aria-busy="true">
+    <div className="loader" />
+  </div>
+);
+
 export default function CartClient() {
   return (
     <Suspense
       fallback={
         <div className="cart">
-          <div className="error-page container">
-            <div className="loader" />
-          </div>
+          <CartLoader />
         </div>
       }
     >

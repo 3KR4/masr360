@@ -40,6 +40,7 @@ import { getAll as getProducts } from "@/services/porducts/products.service";
 import { normalizeProduct } from "@/services/normalizers/productNormalizer";
 import "@/styles/components/marketplace-showcase.css";
 import MainTitle from "@/components/ui/MainTitle";
+import Host from "@/components/cast/Host";
 
 const SHOWCASE_LIMIT = 12; // keep in step with app/(client)/page.js
 const ROTATE_MS = 4500; // one step; double while hovered / focused
@@ -411,6 +412,7 @@ export default function MarketplaceShowcase({ initialProducts, initialTotal }) {
         <MainTitle as="h2" id="mkt-heading" eyebrow={t.sectionsTitles?.eyebrows?.marketplace}>
           {s.eyebrow}
         </MainTitle>
+        <Host spot="marketplace" className="home-host" />
       </div>
 
       <div className="container mkt-head">

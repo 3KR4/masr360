@@ -432,6 +432,24 @@
   line-height: 1.5;
 }
 
+.order-modal-content .order-modal-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+  padding: 11px 16px;
+  border-radius: 14px;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: start;
+  color: var(--title-color);
+  background: color-mix(in srgb, var(--main-color) 10%, transparent);
+}
+.order-modal-note svg {
+  flex-shrink: 0;
+  color: var(--main-color);
+}
+
 .order-modal-content .modal-actions {
   display: flex;
   gap: 12px;

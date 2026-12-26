@@ -9,7 +9,6 @@ import { useState, useEffect, useCallback, useContext, useMemo } from "react";
 import { mainContext } from "@/Contexts/mainContext";
 import { localizeGame } from "@/services/normalizers/productNormalizer";
 import {
-  FaCoins,
   FaClock,
   FaLocationDot,
   FaListCheck,
@@ -29,11 +28,13 @@ import {
   FaHourglassEnd,
   FaRotateRight,
 } from "react-icons/fa6";
+import CoinIcon from "@/components/credits/CoinIcon";
 import Image from "@/components/ui/AppImage";
 import Link from "next/link";
 import DisplayPrice from "@/components/DisplayPrice";
 import QuestRoadmap from "@/components/games/QuestRoadmap";
 import { TRY_PERCENTS, getTryKey, getTryLabel } from "@/utils/gameTries";
+import { creditsText, creditsUnit, formatCredits } from "@/utils/credits";
 import * as gamesService from "@/services/games/games.service";
 import * as userGamesService from "@/services/userGames/userGames.service";
 import { goToLogin } from "@/utils/loginRedirect";
@@ -253,11 +254,11 @@ export default function GamePreviewClient({ slug: propSlug }) {
     {
       key: "prize",
       accent: true,
-      icon: <FaCoins />,
+      icon: <CoinIcon />,
       label: g.up_to,
       value: (
         <>
-          {totalCredits} <small>{g.credits_to_win}</small>
+          {formatCredits(totalCredits)} <small>{creditsUnit(totalCredits, locale)}</small>
         </>
       ),
     },
@@ -347,8 +348,8 @@ export default function GamePreviewClient({ slug: propSlug }) {
                   <div className="gp-progress-cell coins">
                     <small>{g.coins_collected}</small>
                     <strong>
-                      <FaCoins /> {earned}
-                      <em>{fmt(g.of_total, { total: totalCredits })}</em>
+                      <CoinIcon /> {formatCredits(earned)}
+                      <em>{fmt(g.of_total, { total: formatCredits(totalCredits) })}</em>
                     </strong>
                   </div>
                   <div className="gp-progress-cell">
@@ -361,7 +362,7 @@ export default function GamePreviewClient({ slug: propSlug }) {
                 </div>
               </div>
             ) : runMode === "start" ? (
-              <p className="gp-cta-note">{fmt(g.fresh_note, { coins: totalCredits })}</p>
+              <p className="gp-cta-note">{fmt(g.fresh_note, { credits: creditsText(totalCredits, locale) })}</p>
             ) : null}
 
             {errorMsg && <div className="error-alert-banner">{g[errorMsg] || g.start_error}</div>}

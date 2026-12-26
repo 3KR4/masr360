@@ -1,11 +1,15 @@
 "use client";
 import "@/styles/components/quests-hero.css";
-import React from "react";
+import React, { useContext } from "react";
 import Image from "@/components/ui/AppImage";
+import Host from "@/components/cast/Host";
 import Link from "next/link";
-import { FaCoins, FaTrophy, FaCompass, FaCamera, FaBolt } from "react-icons/fa6";
+import { FaCompass, FaCamera, FaBolt } from "react-icons/fa6";
+import CoinIcon from "@/components/credits/CoinIcon";
 import useTranslate from "@/Contexts/useTranslation";
 import { useAuth } from "@/Contexts/AuthContext";
+import { mainContext } from "@/Contexts/mainContext";
+import { creditsUnit, formatCredits } from "@/utils/credits";
 
 const ARTIFACTS = [
   { src: "/ankh.webp", className: "qh-artifact ankh" },
@@ -13,16 +17,12 @@ const ARTIFACTS = [
   { src: encodeURI("/eye of hours.webp"), className: "qh-artifact eye" },
 ];
 
-const formatCredits = (value) => {
-  const n = Number(value) || 0;
-  return Number.isInteger(n) ? n.toLocaleString() : n.toFixed(1);
-};
-
 /** Games hub hero: "Egypt Landmarks & Heritage Quests". */
 export default function QuestsHero({ totalCount = 0, loading = false, gridId = "quests-grid" }) {
   const t = useTranslate();
   const g = t.games;
   const { user, creditsBalance } = useAuth();
+  const { locale } = useContext(mainContext);
 
   const stats = [
     {
@@ -84,9 +84,10 @@ export default function QuestsHero({ totalCount = 0, loading = false, gridId = "
             <FaCompass /> {g.hub_explore}
           </a>
           {user ? (
-            <span className="qh-balance">
-              <FaCoins /> {formatCredits(creditsBalance)} <small>{g.credits}</small>
-            </span>
+            <Link href="/credits" className="qh-balance" title={t.credits.title}>
+              <CoinIcon /> {formatCredits(creditsBalance)}{" "}
+              <small>{creditsUnit(creditsBalance, locale)}</small>
+            </Link>
           ) : (
             <Link href="/register?redirect=/games" className="qh-ghost">
               {g.hub_sign_in}
@@ -96,30 +97,29 @@ export default function QuestsHero({ totalCount = 0, loading = false, gridId = "
       </div>
 
       {/* Medallion */}
-      <div className="qh-visual" aria-hidden="true">
-        <div className="qh-medallion">
+      <div className="qh-visual">
+        <div className="qh-medallion" aria-hidden="true">
           <span className="qh-rays" />
           <span className="qh-ring outer" />
           <span className="qh-ring inner" />
           <span className="qh-orbit o1">
             <span className="qh-orbit-coin">
-              <FaCoins />
+              <CoinIcon />
             </span>
           </span>
           <span className="qh-orbit o2">
             <span className="qh-orbit-coin">
-              <FaCoins />
+              <CoinIcon />
             </span>
           </span>
           <span className="qh-orbit o3">
             <span className="qh-orbit-coin">
-              <FaCoins />
+              <CoinIcon />
             </span>
           </span>
-          <span className="qh-core">
-            <FaTrophy />
-          </span>
+          <span className="qh-core" />
         </div>
+        <Host spot="quests" />
 
         {ARTIFACTS.map((artifact) => (
           <Image

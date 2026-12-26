@@ -1,0 +1,449 @@
+/* ==========================================================================
+   THE M360 CHARACTERS (components/cast/Character.jsx)
+   size one with --cast, the width of its whole stage (400 × 440). The box on the
+   page is only the body: --x --y --w --h, from the component.
+   ========================================================================== */
+.cast {
+  position: relative;
+  flex-shrink: 0;
+  width: calc(var(--cast, 160px) * var(--w) / 400);
+  aspect-ratio: var(--w) / var(--h);
+  -webkit-user-select: none;
+  user-select: none;
+}
+/* the stage, laid so that the body falls on the box */
+.cast-stage {
+  position: absolute;
+  left: calc(var(--x) / var(--w) * -100%);
+  top: calc(var(--y) / var(--h) * -100%);
+  width: calc(400 / var(--w) * 100%);
+  height: calc(440 / var(--h) * 100%);
+  /* it turns around the middle of the body */
+  transform-origin: calc((var(--x) + var(--w) / 2) / 400 * 100%) 50%;
+}
+.cast-stage > img {
+  position: absolute;
+  max-width: none;
+}
+.cast[data-live] .cast-stage > img {
+  display: none;
+}
+.cast-stage > svg {
+  transition: none;
+}
+.cast-stage > .bubbles {
+  display: none;
+}
+.cast-stage [data-part="banner"] text {
+  font-family: var(--font-display);
+}
+/* hudhud looks to the right as drawn */
+.cast.looks-start .cast-stage,
+[dir="rtl"] .cast.looks-end .cast-stage {
+  scale: -1 1;
+}
+[dir="rtl"] .cast.looks-start .cast-stage {
+  scale: none;
+}
+
+.cast-hit {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 40%;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.cast-hit:focus-visible {
+  outline: 3px solid var(--main-color);
+  outline-offset: 2px;
+}
+
+/* ---------- what it says ---------- */
+.cast-bubble {
+  --shift: 0px;
+  position: absolute;
+  z-index: 5;
+  bottom: calc(100% + 12px);
+  left: 50%;
+  width: max-content;
+  max-width: 230px;
+  padding: 10px 15px;
+  border-radius: 17px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.45;
+  text-align: center;
+  text-transform: none;
+  color: var(--title-color);
+  background: var(--section-color);
+  border: 2px solid var(--main-color);
+  box-shadow: var(--card-shadow);
+  pointer-events: none;
+  transform: translateX(calc(-50% + var(--shift)));
+  transform-origin: calc(50% - var(--shift)) calc(100% + 12px);
+  animation: cast-say 0.42s var(--ease-pop) backwards;
+}
+/* the tail stays over the head when the bubble had to move aside */
+.cast-bubble::before,
+.cast-bubble::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: calc(50% - var(--shift));
+  border: 10px solid transparent;
+  border-bottom-width: 0;
+  border-top-color: var(--main-color);
+  transform: translateX(-50%);
+}
+.cast-bubble::after {
+  border-width: 7px;
+  border-bottom-width: 0;
+  border-top-color: var(--section-color);
+  margin-top: -0.5px;
+}
+.cast-bubble.is-leaving {
+  opacity: 0;
+  scale: 0.85;
+  transition:
+    opacity 0.24s ease,
+    scale 0.24s ease;
+}
+@keyframes cast-say {
+  from {
+    opacity: 0;
+    scale: 0.5;
+  }
+}
+@media (max-width: 768px) {
+  .cast-bubble {
+    max-width: 200px;
+    padding: 9px 13px;
+    font-size: 13px;
+  }
+}
+
+/* phones, in the wallet: beside her, there is no room above */
+@media (max-width: 768px) {
+  .wallet-qolla .cast-bubble {
+    bottom: auto;
+    top: 0;
+    left: auto;
+    inset-inline-end: calc(100% + 12px);
+    max-width: min(150px, calc(100vw - 204px));
+    transform: none;
+    transform-origin: 100% 50%;
+  }
+  [dir="rtl"] .wallet-qolla .cast-bubble {
+    transform-origin: 0 50%;
+  }
+  .wallet-qolla .cast-bubble::before {
+    top: 50%;
+    left: auto;
+    inset-inline-end: -10px;
+    border: 9px solid transparent;
+    border-inline-end-width: 0;
+    border-inline-start-color: var(--main-color);
+    transform: translateY(-50%);
+  }
+  .wallet-qolla .cast-bubble::after {
+    top: 50%;
+    left: auto;
+    inset-inline-end: -7px;
+    margin: 0;
+    border: 7px solid transparent;
+    border-inline-end-width: 0;
+    border-inline-start-color: var(--section-color);
+    transform: translateY(-50%);
+  }
+}
+
+/* ==========================================================================
+   WHERE THEY STAND
+   ========================================================================== */
+
+/* ---------- page titles: at the end side, feet on the toolbar below ---------- */
+.page-host {
+  --cast: clamp(150px, 13vw, 190px);
+  position: absolute;
+  z-index: 3;
+  inset-inline-end: clamp(36px, 8.4vw, 150px);
+  bottom: -81px;
+}
+.support-hero .page-host {
+  bottom: -39px;
+}
+/* the list came back empty: she is down there in its card, never twice on a page */
+body:has(.nr-card .cast, .tickets-empty .cast) .page-host {
+  visibility: hidden;
+}
+@media (max-width: 992px) {
+  .page-host {
+    --cast: 112px;
+    inset-inline-end: 38px;
+    bottom: -67px;
+  }
+  /* the title needs the room: here they only talk when tapped */
+  :is(.page-host, .home-host) .cast-bubble[aria-hidden] {
+    display: none;
+  }
+}
+@media (max-width: 768px) {
+  .title-holder.pages:has(> .page-host) {
+    margin-bottom: 54px;
+  }
+  .page-host {
+    --cast: 88px;
+    inset-inline-end: 22px;
+    bottom: -91px;
+  }
+  /* nothing between the title and the form there: he stands by the title */
+  .title-holder.pages.support-hero {
+    margin-bottom: 26px;
+  }
+  .support-hero .page-host {
+    top: 38px;
+    inset-inline-end: 12px;
+    bottom: auto;
+  }
+}
+
+/* ---------- home: beside the title of the section they know best ---------- */
+.home-host {
+  --cast: clamp(132px, 12vw, 172px);
+  position: absolute;
+  z-index: 3;
+  inset-inline-end: clamp(36px, 8.4vw, 150px);
+  bottom: -10px;
+}
+/* feet on the first row of cards */
+.governorates .home-host {
+  bottom: -42px;
+}
+@media (max-width: 768px) {
+  .home-host {
+    --cast: 84px;
+    inset-inline-end: 22px;
+  }
+  .governorates .home-host {
+    bottom: -61px;
+  }
+}
+
+/* ---------- empty lists, carts, orders ---------- */
+.nr-art:has(> .cast) {
+  width: auto;
+  height: auto;
+}
+.nr-art .cast {
+  --cast: 172px;
+}
+.error-page > .cast {
+  --cast: clamp(170px, 22vw, 230px);
+  margin-top: 40px;
+}
+.orders-empty > .cast,
+.fav-empty > .cast {
+  --cast: 190px;
+  margin-top: 34px;
+}
+.tickets-empty > .cast,
+.chist-state > .cast {
+  --cast: 150px;
+}
+/* a little air between the feet and the words */
+:is(.nr-art, .error-page, .orders-empty, .fav-empty, .tickets-empty, .chist-state) > .cast {
+  margin-bottom: 12px;
+}
+.pay-covered > .cast {
+  --cast: 134px;
+  /* room to tip over and pour */
+  margin-block: 0 4px;
+  margin-inline-end: 24px;
+}
+@media (max-width: 768px) {
+  .nr-art .cast {
+    --cast: 140px;
+  }
+  .pay-covered > .cast {
+    --cast: 104px;
+  }
+}
+
+/* ---------- order placed, message sent ---------- */
+.order-success-icon-wrap:has(> .cast) {
+  width: 190px;
+  height: 196px;
+  margin-block: 34px 18px;
+  align-items: flex-end;
+}
+.order-success-icon-wrap > .cast {
+  --cast: 190px;
+  margin-bottom: 11px;
+}
+.order-success-icon-wrap:has(> .cast) .order-success-ring {
+  inset: 12px 5px 4px;
+}
+.order-success-tick {
+  position: absolute;
+  z-index: 2;
+  bottom: 4px;
+  inset-inline-end: 10px;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  font-size: 19px;
+  color: var(--on-accent);
+  background: var(--main-gradient);
+  border: 4px solid var(--section-color);
+  animation: cast-say 0.5s var(--ease-pop) 0.5s backwards;
+}
+.order-success-tick svg {
+  cursor: default;
+}
+
+/* ---------- 404 ---------- */
+.brand-404__guide {
+  --cast: clamp(120px, 16vw, 186px);
+  position: absolute;
+  bottom: calc(var(--cast) * 0.055 - 16%);
+  inset-inline-end: calc(var(--cast) * 0.26 - 34%);
+}
+@media (max-width: 768px) {
+  /* on top of the last digit, the screen has no room beside it */
+  .brand-404__guide {
+    --cast: 104px;
+    inset-inline-end: 25px;
+    bottom: calc(80% + 6px);
+  }
+  .brand-404__stage {
+    margin-top: 46px;
+  }
+}
+
+/* ---------- home: the badge quest ---------- */
+.badge-quest__mascot .cast {
+  --cast: 100%;
+  margin-inline: auto;
+}
+
+/* ---------- about: in the middle of the turning badges ---------- */
+.ab-orbit__guide {
+  --cast: 47%;
+  position: absolute;
+  top: 28%;
+  left: 38.7%;
+}
+
+/* ---------- a governorate with nothing yet ---------- */
+.gcs-visual > .cast {
+  --cast: 172px;
+  z-index: 2;
+}
+@media (max-width: 768px) {
+  .gcs-visual > .cast {
+    --cast: 140px;
+  }
+}
+
+/* ---------- quests: in front of the turning coins ---------- */
+.qh-visual > .cast {
+  --cast: 232px;
+  position: absolute;
+  z-index: 2;
+}
+.qh-visual > .cast .cast-stage {
+  filter: drop-shadow(0 18px 22px rgba(0, 0, 0, 0.45));
+}
+@media (max-width: 1100px) {
+  .qh-visual > .cast {
+    --cast: 196px;
+  }
+}
+@media (max-width: 900px) {
+  .qh-visual > .cast {
+    --cast: 172px;
+  }
+}
+
+/* ---------- playing: beside the question, feet on the answers ----------
+   He takes no room of his own: as tall as the words beside him, up to 124px. */
+.gpl-stand {
+  display: flow-root; /* the last margin stays inside: his feet touch the answers */
+  position: relative;
+  padding-inline-end: 132px;
+}
+.gpl-stand > .cast {
+  position: absolute;
+  bottom: 0;
+  inset-inline-end: 22px;
+  width: auto;
+  height: clamp(64px, 100%, 124px);
+}
+.gpl-stand .cast-bubble {
+  max-width: 190px;
+}
+.gpl-toast > .cast {
+  display: none;
+}
+@media (max-width: 768px) {
+  /* beside the lives; once those are gone, beside the question */
+  .gpl-stand {
+    padding: 0;
+  }
+  .gpl-stand > .cast {
+    inset-inline-end: 12px;
+    height: clamp(64px, 100%, 90px);
+  }
+  .gpl-stand :is(.gpl-stakes, .gpl-question:not(:has(+ .gpl-stakes))) {
+    padding-inline-end: 76px;
+  }
+  .gpl-stand .gpl-win-now > span:first-of-type {
+    flex: 1 1 0;
+    min-width: 100px;
+  }
+  .gpl-toast:has(> .cast) {
+    margin-top: 40px;
+    padding-block: 12px;
+  }
+  .gpl-toast > .cast {
+    --cast: 92px;
+    display: block;
+    margin-block: -53px -8px;
+    margin-inline: auto 12px;
+  }
+}
+/* standing in the medal, head out over the top of the card */
+.gpl-victory-trophy > .cast {
+  --cast: 178px;
+  margin-top: -77px;
+}
+.gpl-defeat-medal > .cast {
+  --cast: 164px;
+  margin-top: -69px;
+}
+:is(.gpl-victory-trophy, .gpl-defeat-medal) .cast-bubble {
+  max-width: 260px;
+}
+
+/* ---------- sign in: guarding the door ---------- */
+.auth-guardian {
+  --cast: 62%;
+  z-index: 2;
+}
+.auth-guardian .cast-stage {
+  filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.4));
+}
+@media (max-width: 992px) {
+  .auth-guardian {
+    --cast: 100%;
+  }
+  .auth-guardian .cast-bubble {
+    display: none;
+  }
+}

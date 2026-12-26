@@ -1,25 +1,39 @@
 "use client";
 
 import React, { useCallback, useContext, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import Image from "@/components/ui/AppImage";
 import { FaEye, FaTrashAlt, FaBoxOpen } from "react-icons/fa";
+import { FaRotateLeft } from "react-icons/fa6";
+import CoinIcon from "@/components/credits/CoinIcon";
 import { MdEdit } from "react-icons/md";
 import { mainContext } from "@/Contexts/mainContext";
 import { dashboard } from "@/Contexts/dashboard";
 import useTranslate from "@/Contexts/useTranslation";
 import { useNotification } from "@/Contexts/NotificationContext";
-import { getAllOrders, deleteOrder } from "@/services/orders/orders.service";
+import { getAllOrders, getOrder, deleteOrder } from "@/services/orders/orders.service";
 import Pagination from "@/components/settings/Pagination";
 import OrderDetailsModal from "@/components/OrderDetailsModal";
 import EditOrderModal from "@/components/dashboard/EditOrderModal";
 import DeleteConfirmModal from "@/components/dashboard/DeleteConfirmModal";
+import PaymentIcon from "@/components/orders/PaymentIcon";
+import {
+  formatMoney,
+  getItemsCount,
+  getOrderPricing,
+  getProductImage,
+  getProductName,
+  toKey,
+} from "@/components/orders/orderHelpers";
+import { creditsText } from "@/utils/credits";
 import "@/styles/pages/cart.css";
 import "@/styles/pages/tables.css";
 import "@/styles/dashboard/orders.css";
 
 export default function DashboardOrdersPage() {
   const { screenSize, locale } = useContext(mainContext);
-  const { searchText, filtersState } = useContext(dashboard);
+  const { searchText, filtersState, searchParams } = useContext(dashboard);
+  const router = useRouter();
   const t = useTranslate();
   const { addNotification } = useNotification();
 
@@ -35,7 +49,6 @@ export default function DashboardOrdersPage() {
   // 10 items per page limit as requested
   const limit = 10;
   const dateLocale = locale === "AR" ? "ar-EG" : "en-US";
-  const currency = locale === "AR" ? "ج.م" : "L.E";
   const selectedStatus = filtersState?.status || "all";
 
   const fetchOrders = useCallback(async () => {
@@ -78,6 +91,35 @@ export default function DashboardOrdersPage() {
     fetchOrders();
   }, [fetchOrders]);
 
+  // ?order=<id> opens that order: links from a customer's credit history
+  const linkedId = searchParams.get("order");
+  useEffect(() => {
+    if (!linkedId) return undefined;
+    let alive = true;
+    getOrder(linkedId).then(
+      (res) => alive && setSelectedOrder(res?.data || null),
+      (err) => {
+        console.error("Failed to open the linked order:", err);
+        if (alive) addNotification({ type: "error", message: t.orders.linkFailed });
+      },
+    );
+    return () => {
+      alive = false;
+    };
+  }, [linkedId, addNotification, t.orders.linkFailed]);
+
+  const closeOrder = () => {
+    setSelectedOrder(null);
+    if (linkedId) router.replace("/dashboard/orders", { scroll: false });
+  };
+
+  // after an edit or a cancellation: the row and the open order stay in step
+  const applyChanges = (id, changes) => {
+    const apply = (order) => (order?._id === id ? { ...order, ...changes } : order);
+    setOrders((prev) => prev.map(apply));
+    setSelectedOrder(apply);
+  };
+
   // Reset page to 1 when filters or search change
   useEffect(() => {
     setPage(1);
@@ -87,8 +129,7 @@ export default function DashboardOrdersPage() {
 
   const handleDeleteOrder = async () => {
     if (!orderToDelete) return;
-    const orderId =
-      typeof orderToDelete === "object" ? orderToDelete?._id : orderToDelete;
+    const orderId = orderToDelete._id;
 
     setDeletingOrderId(orderId);
     try {
@@ -112,29 +153,15 @@ export default function DashboardOrdersPage() {
     }
   };
 
-  const getProductImage = (product) => {
-    if (!product) return "/placeholder.png";
-    if (Array.isArray(product.imgs) && product.imgs[0]) {
-      return typeof product.imgs[0] === "string"
-        ? product.imgs[0]
-        : product.imgs[0]?.url || "/placeholder.png";
-    }
-    if (Array.isArray(product.images) && product.images[0]) {
-      return typeof product.images[0] === "string"
-        ? product.images[0]
-        : product.images[0]?.url || "/placeholder.png";
-    }
-    return "/placeholder.png";
-  };
-
-  const getProductName = (product) => {
-    if (!product) return "—";
-    const activeLocale = String(locale || "EN").toUpperCase();
-    const tr =
-      product.translations?.[activeLocale] ||
-      product.translations?.[activeLocale.toLowerCase()] ||
-      product.translations?.[locale];
-    return tr?.name || product.name || "—";
+  // Deleting an order gives its credits back, unless it was delivered
+  const getDeleteNote = (order) => {
+    if (!order) return null;
+    const { credits } = getOrderPricing(order);
+    if (!(credits.used > 0) || credits.refunded) return null;
+    const amount = creditsText(credits.used, locale);
+    return toKey(order.orderStatus) === "delivered"
+      ? t.orders.credits.deleteKeeps(amount)
+      : t.orders.credits.customerCancelNote(amount);
   };
 
   return (
@@ -170,22 +197,11 @@ export default function DashboardOrdersPage() {
             ) : orders.length > 0 ? (
               orders.map((item) => {
                 const itemsList = item.items || [];
-                const totalItemsCount = itemsList.reduce(
-                  (sum, it) => sum + (it.quantity || 1),
-                  0,
-                );
-
-                const statusKey = item.orderStatus
-                  ?.toLowerCase()
-                  .replace(/\s+/g, "_");
-                const paymentKey = item.paymentMethod
-                  ?.toLowerCase()
-                  .replace(/\s+/g, "_");
-
-                const displayPrice =
-                  item.priceAfterDiscount !== undefined
-                    ? item.priceAfterDiscount
-                    : item.totalPrice || 0;
+                const statusKey = toKey(item.orderStatus);
+                const paymentKey = toKey(item.paymentMethod);
+                const paymentStatusKey = toKey(item.paymentStatus);
+                const { finalTotal, credits, amountDue } = getOrderPricing(item);
+                const creditsLabel = creditsText(credits.used, locale);
 
                 const customerUsername =
                   item.user?.username ||
@@ -202,7 +218,7 @@ export default function DashboardOrdersPage() {
                     <div className="images">
                       {itemsList.slice(0, 3).map((it, idx) => {
                         const imgSrc = getProductImage(it.product);
-                        const prodName = getProductName(it.product);
+                        const prodName = getProductName(it.product, locale) || "—";
                         return (
                           <Image
                             key={idx}
@@ -226,30 +242,52 @@ export default function DashboardOrdersPage() {
                         {customerUsername}
                       </span>
                       {customerEmail && (
-                        <span className="order-customer-email">
+                        <span className="order-customer-email" dir="auto">
                           {customerEmail}
                         </span>
                       )}
                     </div>
 
-                    {/* 💰 Total Price */}
-                    <div className="price">
-                      {Number(displayPrice).toFixed(2)} {currency}
+                    {/* 💰 The whole order, and what credits paid of it */}
+                    <div className="price order-money">
+                      <strong>{formatMoney(finalTotal, locale)}</strong>
+                      {credits.used > 0 &&
+                        (credits.refunded ? (
+                          <small
+                            className="is-refunded"
+                            title={t.orders.credits.customerRefunded(creditsLabel)}
+                          >
+                            <FaRotateLeft aria-hidden="true" /> {creditsLabel}
+                          </small>
+                        ) : (
+                          <>
+                            <small title={t.orders.credits.used(creditsLabel)}>
+                              <CoinIcon /> {creditsLabel}
+                            </small>
+                            {amountDue > 0 && (
+                              <span>{t.orders.credits.dueShort(formatMoney(amountDue, locale))}</span>
+                            )}
+                          </>
+                        ))}
                     </div>
 
                     {/* 📦 Total Quantity */}
                     <p className="total-quantity">
-                      {t.orders.itemsCount?.replace(
-                        "{count}",
-                        totalItemsCount,
-                      ) || `${totalItemsCount} items`}
+                      {t.orders.itemsCount(getItemsCount(item))}
                     </p>
 
-                    {/* 💳 Payment Method */}
-                    <p className="payment">
-                      {t.orders.paymentTypes?.[paymentKey] ||
-                        item.paymentMethod}
-                    </p>
+                    {/* 💳 How it's paid, and whether it was */}
+                    <div className="payment order-payment">
+                      <span>
+                        <PaymentIcon method={paymentKey} />
+                        {t.orders.paymentTypes[paymentKey] || item.paymentMethod}
+                      </span>
+                      {paymentStatusKey && (
+                        <small className={`is-${paymentStatusKey}`}>
+                          {t.orders.paymentStatusTypes[paymentStatusKey] || item.paymentStatus}
+                        </small>
+                      )}
+                    </div>
 
                     {/* 📌 Order Status */}
                     <div className="status-holder">
@@ -339,24 +377,16 @@ export default function DashboardOrdersPage() {
       <OrderDetailsModal
         order={selectedOrder}
         isOpen={Boolean(selectedOrder)}
-        onClose={() => setSelectedOrder(null)}
+        onClose={closeOrder}
         onEdit={(ord) => {
-          setSelectedOrder(null);
+          closeOrder();
           setEditingOrderId(ord._id);
         }}
-        onDelete={(orderId) => {
-          setSelectedOrder(null);
-          setOrderToDelete(orderId);
+        onDelete={() => {
+          setOrderToDelete(selectedOrder);
+          closeOrder();
         }}
-        onOrderCancelled={(cancelledId) => {
-          setOrders((prev) =>
-            prev.map((ord) =>
-              ord._id === cancelledId
-                ? { ...ord, orderStatus: "cancelled" }
-                : ord,
-            ),
-          );
-        }}
+        onOrderCancelled={applyChanges}
       />
 
       {/* Edit Order Modal */}
@@ -364,26 +394,7 @@ export default function DashboardOrdersPage() {
         orderId={editingOrderId}
         isOpen={Boolean(editingOrderId)}
         onClose={() => setEditingOrderId(null)}
-        onOrderUpdated={(updated) => {
-          if (!updated?._id) return;
-          setOrders((prev) =>
-            prev.map((ord) =>
-              ord._id === updated._id
-                ? {
-                    ...ord,
-                    ...updated,
-                    orderStatus: updated.orderStatus || ord.orderStatus,
-                    paymentStatus: updated.paymentStatus || ord.paymentStatus,
-                    paymentMethod: updated.paymentMethod || ord.paymentMethod,
-                    date: updated.date || ord.date,
-                    location: updated.location
-                      ? { ...(ord.location || {}), ...updated.location }
-                      : ord.location,
-                  }
-                : ord,
-            ),
-          );
-        }}
+        onOrderUpdated={applyChanges}
       />
 
       {/* Delete Confirmation Modal */}
@@ -397,11 +408,8 @@ export default function DashboardOrdersPage() {
             ? "هل أنت متأكد من رغبتك في حذف هذا الطلب؟ لا يمكن التراجع عن هذا الإجراء."
             : "Are you sure you want to delete this order? This action cannot be undone."
         }
-        itemName={
-          typeof orderToDelete === "object"
-            ? `#${String(orderToDelete?._id).slice(-8).toUpperCase()} - ${orderToDelete?.user?.username || orderToDelete?.customerName || ""}`
-            : `#${String(orderToDelete).slice(-8).toUpperCase()}`
-        }
+        itemName={`#${String(orderToDelete?._id).slice(-8).toUpperCase()} - ${orderToDelete?.user?.username || orderToDelete?.customerName || ""}`}
+        note={getDeleteNote(orderToDelete)}
         loading={Boolean(deletingOrderId)}
       />
     </div>

@@ -1,5 +1,6 @@
 "use client";
 import Image from "@/components/ui/AppImage";
+import Host from "@/components/cast/Host";
 import React from "react";
 import "@/styles/pages/tables.css";
 import { useContext } from "react";
@@ -11,7 +12,6 @@ import {
   placesEn,
   placesAr,
 } from "@/data";
-import { FaBoxOpen } from "react-icons/fa";
 import Link from "next/link";
 import { mainContext } from "@/Contexts/mainContext";
 import useTranslate from "@/Contexts/useTranslation";
@@ -166,7 +166,7 @@ export default function BookingClient() {
         </>
       ) : (
         <div className="error-page container">
-          <FaBoxOpen />
+          <Host spot="noBookings" />
           <h4>{t.booking.emptyBookings}</h4>
           <p>{t.booking.emptyMessage}</p>
           <div className="btns">

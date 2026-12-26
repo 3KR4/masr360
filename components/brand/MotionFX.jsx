@@ -35,6 +35,9 @@ const REVEAL_RULES = [
   [".explore-more-card .image-side", "side", 0],
   [".explore-more-card .main-info > *, .explore-more-card .feature-item", "up", 80],
   [".grid-holder > .card, .grid-holder > a, .grid-holder > div:not(.overlay-layer)", "up", 70],
+  [".quest-list > .quest-card", "up", 0],
+  // draws itself (quest-card.css) once it is on screen, which is after its card
+  [".quest-card .qc-road", "road", 0],
   [".pre-footer-cta .cta-content > *", "up", 90],
   ["footer .footer-top > *, footer .footer-col", "up", 80],
   [".error-page > *", "up", 90],

@@ -1,5 +1,6 @@
 "use client";
 import Image from "@/components/ui/AppImage";
+import Host from "@/components/cast/Host";
 import Link from "next/link";
 import React, { useCallback, useContext, useEffect, useMemo, useState } from "react";
 import {
@@ -9,20 +10,21 @@ import {
   FaCircleCheck,
   FaWallet,
   FaCalendarDays,
-  FaMoneyBillWave,
-  FaCreditCard,
   FaBagShopping,
   FaTruck,
   FaArrowRight,
   FaArrowLeft,
   FaStore,
 } from "react-icons/fa6";
+import CoinIcon from "@/components/credits/CoinIcon";
 import useTranslate from "@/Contexts/useTranslation";
 import { mainContext } from "@/Contexts/mainContext";
 import { useAuth } from "@/Contexts/AuthContext";
-import { getAllOrders } from "@/services/orders/orders.service";
+import { getAllOrders, getOrder } from "@/services/orders/orders.service";
 import OrderDetailsModal from "@/components/OrderDetailsModal";
+import OrderCredits from "@/components/orders/OrderCredits";
 import OrderTracker from "@/components/orders/OrderTracker";
+import PaymentIcon from "@/components/orders/PaymentIcon";
 import {
   toKey,
   getOrderPricing,
@@ -35,10 +37,14 @@ import {
   shortOrderId,
 } from "@/components/orders/orderHelpers";
 import useRequireAuth from "@/hooks/client/useRequireAuth";
+import { creditsText, round2 } from "@/utils/credits";
 import "@/styles/pages/orders.css";
 import MainTitle from "@/components/ui/MainTitle";
 
 const FILTERS = ["all", "active", "delivered", "cancelled"];
+
+// /orders?order=<id>: links from the credit history and the order confirmation
+const getLinkedOrderId = () => new URLSearchParams(window.location.search).get("order");
 
 export default function OrdersClient() {
   // Account-only page: guests go to login and come back here afterwards
@@ -52,6 +58,7 @@ export default function OrdersClient() {
   const [loading, setLoading] = useState(true);
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [filter, setFilter] = useState("all");
+  const [linkNotFound, setLinkNotFound] = useState(false);
 
   const fetchOrders = useCallback(async () => {
     if (!isAuthenticated) {
@@ -63,8 +70,17 @@ export default function OrdersClient() {
     setLoading(true);
     try {
       const res = await getAllOrders({ page: 1, limit: 50, sort: "date,desc" });
-      const data = res?.data || [];
-      setOrdersList(Array.isArray(data) ? data : []);
+      const data = Array.isArray(res?.data) ? res.data : [];
+      setOrdersList(data);
+
+      const linkedId = getLinkedOrderId();
+      if (linkedId) {
+        const linked =
+          data.find((order) => order._id === linkedId) ||
+          (await getOrder(linkedId).then((found) => found?.data, () => null));
+        setSelectedOrder(linked || null);
+        setLinkNotFound(!linked);
+      }
     } catch (err) {
       console.error("Failed to fetch orders:", err);
       setOrdersList([]);
@@ -83,12 +99,16 @@ export default function OrdersClient() {
   const stats = useMemo(() => {
     const counts = { all: ordersList.length, active: 0, delivered: 0, cancelled: 0 };
     let spent = 0;
+    let creditsSpent = 0;
     ordersList.forEach((order) => {
       const group = getStatusGroup(toKey(order.orderStatus));
       counts[group] += 1;
-      if (group !== "cancelled") spent += getOrderPricing(order).finalTotal;
+      if (group === "cancelled") return;
+      const { amountDue, credits } = getOrderPricing(order);
+      spent += amountDue;
+      creditsSpent += credits.used;
     });
-    return { counts, spent };
+    return { counts, spent: round2(spent), creditsSpent: round2(creditsSpent) };
   }, [ordersList]);
 
   const visibleOrders = useMemo(
@@ -105,7 +125,13 @@ export default function OrdersClient() {
     { key: "total", icon: FaBoxesStacked, value: stats.counts.all, label: o.stats?.total || "Total orders" },
     { key: "active", icon: FaTruckFast, value: stats.counts.active, label: o.stats?.active || "In progress" },
     { key: "delivered", icon: FaCircleCheck, value: stats.counts.delivered, label: o.stats?.delivered || "Delivered" },
-    { key: "spent", icon: FaWallet, value: formatMoney(stats.spent, locale), label: o.stats?.spent || "Total spent" },
+    {
+      key: "spent",
+      icon: FaWallet,
+      value: formatMoney(stats.spent, locale),
+      label: o.stats?.spent || "Total spent",
+      extra: stats.creditsSpent > 0 ? creditsText(stats.creditsSpent, locale) : null,
+    },
   ];
 
   const trackerLabels = {
@@ -116,6 +142,12 @@ export default function OrdersClient() {
   };
 
   const isBusy = loading || authLoading;
+
+  const closeOrder = () => {
+    setSelectedOrder(null);
+    // a refresh shouldn't open the same order again
+    if (getLinkedOrderId()) window.history.replaceState(null, "", "/orders");
+  };
 
   return (
     <div className="orders orders-page">
@@ -132,9 +164,7 @@ export default function OrdersClient() {
           <OrdersSkeleton />
         ) : ordersList.length === 0 ? (
           <div className="orders-empty">
-            <span className="orders-empty__icon">
-              <FaBoxOpen />
-            </span>
+            <Host spot="noOrders" />
             <h2 className="orders-empty__title">{o.emptyOrders}</h2>
             <p className="orders-empty__text">{o.emptyMessage}</p>
             <Link href="/marketplace" className="main-button back-light-animation">
@@ -158,10 +188,21 @@ export default function OrdersClient() {
                   <div className="orders-stat__text">
                     <strong className="orders-stat__value">{tile.value}</strong>
                     <span className="orders-stat__label">{tile.label}</span>
+                    {tile.extra && (
+                      <span className="orders-stat__extra">
+                        <CoinIcon /> + {tile.extra}
+                      </span>
+                    )}
                   </div>
                 </div>
               ))}
             </div>
+
+            {linkNotFound && (
+              <p className="orders-note" role="status">
+                {o.linkNotFound}
+              </p>
+            )}
 
             {/* Filters */}
             <div className="orders-toolbar">
@@ -197,13 +238,23 @@ export default function OrdersClient() {
                   const items = order.items || [];
                   const statusKey = toKey(order.orderStatus);
                   const paymentKey = toKey(order.paymentMethod);
-                  const { finalTotal, deliveryFees } = getOrderPricing(order);
+                  const { finalTotal, deliveryFees, credits, amountDue, paidWithCredits } =
+                    getOrderPricing(order);
                   const itemsCount = getItemsCount(order);
                   const firstName = getProductName(items[0]?.product, locale);
                   const extra = items.length - 1;
-                  const isCash = paymentKey.includes("cash") || paymentKey.includes("delivery");
-                  const PayIcon = isCash ? FaMoneyBillWave : FaCreditCard;
                   const preview = items.slice(0, 3);
+                  const ended = getStatusGroup(statusKey) === "cancelled";
+                  // what the customer hands over, once credits have done their part
+                  const foot =
+                    ended || !(credits.used > 0)
+                      ? [o.orderTotal || "Order total", formatMoney(finalTotal, locale)]
+                      : paidWithCredits
+                        ? [o.credits.paidInFull, creditsText(credits.used, locale)]
+                        : [
+                            statusKey === "delivered" ? o.credits.paidOnDelivery : o.credits.due,
+                            formatMoney(amountDue, locale),
+                          ];
 
                   return (
                     <article
@@ -252,7 +303,7 @@ export default function OrdersClient() {
                           </h3>
                           {extra > 0 && (
                             <span className="order-card__extra">
-                              {(o.moreItems || "+{count} more").replace("{count}", extra)}
+                              {o.moreItems(extra)}
                             </span>
                           )}
                         </div>
@@ -276,12 +327,12 @@ export default function OrdersClient() {
 
                         <ul className="order-card__facts">
                           <li>
-                            <PayIcon />
+                            <PaymentIcon method={paymentKey} />
                             <span>{o.paymentTypes?.[paymentKey] || order.paymentMethod || "—"}</span>
                           </li>
                           <li>
                             <FaBagShopping />
-                            <span>{o.itemsCount.replace("{count}", itemsCount)}</span>
+                            <span>{o.itemsCount(itemsCount)}</span>
                           </li>
                           <li>
                             <FaTruck />
@@ -297,10 +348,12 @@ export default function OrdersClient() {
                           </li>
                         </ul>
 
+                        {(!paidWithCredits || ended) && <OrderCredits credits={credits} />}
+
                         <div className="order-card__foot">
                           <div className="order-card__total">
-                            <span>{o.orderTotal || "Order total"}</span>
-                            <strong>{formatMoney(finalTotal, locale)}</strong>
+                            <span>{foot[0]}</span>
+                            <strong>{foot[1]}</strong>
                           </div>
                           <button
                             type="button"
@@ -324,12 +377,10 @@ export default function OrdersClient() {
       <OrderDetailsModal
         order={selectedOrder}
         isOpen={Boolean(selectedOrder)}
-        onClose={() => setSelectedOrder(null)}
-        onOrderCancelled={(cancelledId) => {
+        onClose={closeOrder}
+        onOrderCancelled={(cancelledId, changes) => {
           setOrdersList((prev) =>
-            prev.map((ord) =>
-              ord._id === cancelledId ? { ...ord, orderStatus: "cancelled" } : ord
-            )
+            prev.map((ord) => (ord._id === cancelledId ? { ...ord, ...changes } : ord))
           );
         }}
       />

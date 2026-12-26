@@ -15,6 +15,7 @@ import {
   FaMoon,
 } from "react-icons/fa";
 import { FaAngleLeft, FaChartPie, FaUser } from "react-icons/fa6";
+import CoinIcon from "@/components/credits/CoinIcon";
 import { RiGovernmentFill } from "react-icons/ri";
 import { PiCardsFill } from "react-icons/pi";
 import { FaHeadset } from "react-icons/fa";
@@ -26,6 +27,8 @@ import { TbCategoryPlus } from "react-icons/tb";
 import { mainContext } from "@/Contexts/mainContext";
 import useTranslate from "@/Contexts/useTranslation";
 import { useAuth } from "@/Contexts/AuthContext";
+
+const isPhone = () => window.matchMedia("(max-width: 640px)").matches;
 
 function SideNav() {
   const pathname = usePathname();
@@ -50,12 +53,14 @@ function SideNav() {
   // ---------- Open / Close nav ----------
   const [isNavOpen, setIsNavOpen] = useState(() => {
     if (typeof window === "undefined") return null;
+    // phones start with the icons only: open, the menu takes half the page
+    if (isPhone()) return false;
     const saved = localStorage.getItem("nav-open");
     return saved === null ? true : saved === "true";
   });
 
   useEffect(() => {
-    if (isNavOpen !== null) {
+    if (isNavOpen !== null && !isPhone()) {
       localStorage.setItem("nav-open", isNavOpen ? "true" : "false");
     }
   }, [isNavOpen]);
@@ -65,7 +70,7 @@ function SideNav() {
   return (
     <div className={`side-nav ${isNavOpen ? "active" : ""}`}>
       {/* ---------- TOP NAV ---------- */}
-      <ul>
+      <ul onClick={(e) => e.target.closest("a") && isPhone() && setIsNavOpen(false)}>
         <li className="actions-btns" onClick={() => setIsNavOpen((p) => !p)}>
           <h4>{t.sideNav.menuRoutes}</h4>
           {isNavOpen ? (
@@ -146,6 +151,13 @@ function SideNav() {
         />
 
         <NavLink
+          href="/dashboard/credits"
+          active={isActive("/dashboard/credits")}
+          icon={<CoinIcon />}
+          text={t.sideNav.credits}
+        />
+
+        <NavLink
           href="/dashboard/products"
           active={isActive(["/dashboard/products", "/dashboard/products/form"])}
           icon={<FaShoppingCart />}
@@ -164,7 +176,7 @@ function SideNav() {
       <ul>
         <li className="a a-user" title={userName}>
           <div className="hold">
-            <h4 className="ellipsis">{userName}</h4>
+            <h4 className="ellipsis" dir="auto">{userName}</h4>
             <FaUser />
           </div>
         </li>

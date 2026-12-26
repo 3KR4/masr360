@@ -3,7 +3,7 @@ import Image from "@/components/ui/AppImage";
 import Link from "next/link";
 import React, { useContext } from "react";
 import useCart from "@/hooks/client/useCart";
-import { FaMinus, FaPlus, FaRegTrashCan, FaBagShopping } from "react-icons/fa6";
+import { FaMinus, FaPlus, FaRegTrashCan } from "react-icons/fa6";
 import useTranslate from "@/Contexts/useTranslation";
 import { mainContext } from "@/Contexts/mainContext";
 
@@ -26,9 +26,7 @@ function MiniCart() {
     <div className="cartMenu menu backdrop-blur mc">
       {carts.length === 0 ? (
         <div className="mc-empty">
-          <span className="mc-empty-ico" aria-hidden="true">
-            <FaBagShopping />
-          </span>
+          <Image src="/brand/cast/qolla/shy.svg" alt="" width={92} height={99} />
           <h4>{t.cart.emptyCart}</h4>
           <p>{t.cart.emptyMessage}</p>
           <Link className="mc-btn mc-btn--main" href="/marketplace">
@@ -76,7 +74,7 @@ function MiniCart() {
                           {fmt(unit * qty)} <small>{currency}</small>
                         </strong>
                         {item?.sale > 0 && (
-                          <span className="mc-off">-{item.sale}%</span>
+                          <span className="mc-off" dir="ltr">-{item.sale}%</span>
                         )}
                       </span>
                       <div className="mc-step" role="group">

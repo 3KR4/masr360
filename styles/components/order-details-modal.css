@@ -211,6 +211,49 @@
   font-size: 13px;
 }
 
+/* ---------- credits line (components/orders/OrderCredits.jsx) ---------- */
+.order-credits {
+  --tone: var(--main-color);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 8px 14px 8px 8px;
+  border-radius: 14px;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--title-color);
+  background: color-mix(in srgb, var(--tone) 9%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tone) 26%, transparent);
+}
+[dir="rtl"] .order-credits {
+  padding: 8px 8px 8px 14px;
+}
+.order-credits > strong {
+  margin-inline-start: auto;
+  font-weight: 800;
+  color: var(--tone);
+  white-space: nowrap;
+}
+.order-credits.is-refunded {
+  --tone: var(--success-color);
+}
+.order-credits__icon {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 18%, transparent);
+}
+.odm-summary .order-credits {
+  margin-top: 12px;
+}
+
 /* ==========================================================================
    Modal shell
    ========================================================================== */
@@ -588,6 +631,9 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+[lang="AR"] .odm-product__name {
+  line-height: 1.6;
+}
 .odm-product__name:hover {
   color: var(--main-color);
 }
@@ -603,6 +649,7 @@
   font-weight: 800;
 }
 .odm-product__price del {
+  text-decoration: line-through;
   color: var(--paragraph);
   opacity: 0.7;
   font-size: 12.5px;
@@ -666,6 +713,12 @@
 .odm-rows li.is-discount > strong {
   color: var(--success-color);
 }
+.odm-rows li.is-discount > span svg {
+  margin-inline-end: 4px;
+  font-size: 13px;
+  vertical-align: -1px;
+  color: var(--success-color);
+}
 .odm-rows--money {
   margin-top: 14px;
   padding-top: 14px;
@@ -678,6 +731,21 @@
 }
 .odm-pay svg {
   color: var(--main-color);
+}
+.odm-paystate {
+  --tone: var(--paragraph);
+  padding: 3px 11px;
+  border-radius: var(--radius-pill);
+  font-size: 12.5px;
+  color: var(--tone) !important;
+  background: color-mix(in srgb, var(--tone) 13%, transparent);
+}
+.odm-paystate.is-paid,
+.odm-paystate.is-refunded {
+  --tone: var(--success-color);
+}
+.odm-paystate.is-failed {
+  --tone: var(--red-color);
 }
 .odm-grand {
   margin-top: 16px;
@@ -935,6 +1003,23 @@
   color: var(--title-color);
   background: var(--surface-color);
   direction: ltr;
+}
+.odm-confirm__credits {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin: 14px 0 0;
+  padding: 10px 14px;
+  border-radius: 14px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--success-color);
+  background: color-mix(in srgb, var(--success-color) 11%, transparent);
+}
+.odm-confirm__credits svg {
+  flex-shrink: 0;
 }
 .odm-confirm__error {
   margin-top: 12px;

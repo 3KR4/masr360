@@ -186,6 +186,17 @@ export const ENDPOINTS = {
     CANCEL: (id) => `/orders/${id}/cancel`,
     DELETE: (id) => `/orders/${id}`,
   },
+  CREDITS: {
+    // GET is public, PUT is admin only
+    SETTINGS: "/credits/settings",
+    MY_TRANSACTIONS: "/credits/me/transactions",
+    USER_TRANSACTIONS: (userId) => `/credits/users/${userId}/transactions`,
+    ADJUST: (userId) => `/credits/users/${userId}/adjust`,
+  },
+  // Admin only
+  USERS: {
+    GET_ALL: "/users",
+  },
   SUPPORT_TICKETS: {
     CREATE: "/support-tickets",
     GET_ALL: "/support-tickets",

@@ -11,12 +11,12 @@ import * as gamesService from "@/services/games/games.service";
 import * as userGamesService from "@/services/userGames/userGames.service";
 import { localizeGame, getOptionPosition } from "@/services/normalizers/productNormalizer";
 import { TRY_PERCENTS, getTryKey, getTryLabel } from "@/utils/gameTries";
+import { creditsText, creditsUnit, formatCredits } from "@/utils/credits";
 import useGameSounds from "@/hooks/client/useGameSounds";
 import { AnimatedNumber, usePlayFx } from "@/components/games/PlayFx";
 import HeartBreakFx from "@/components/games/HeartBreakFx";
 import { GrLanguage } from "react-icons/gr";
 import {
-  FaCoins,
   FaLightbulb,
   FaCheck,
   FaXmark,
@@ -37,6 +37,8 @@ import {
   FaBolt,
   FaEye,
 } from "react-icons/fa6";
+import CoinIcon from "@/components/credits/CoinIcon";
+import Host from "@/components/cast/Host";
 
 const MAX_ATTEMPTS = 3;
 // Sitting on the same step this long with the hint unused draws attention to it
@@ -105,6 +107,8 @@ export default function GamePlayClient({ slug: propSlug }) {
   const searchParams = useSearchParams();
   const { play, muted, toggleMuted } = useGameSounds();
   const fx = usePlayFx();
+  // the guardian (or bissa, on photo steps) who stands over the answers
+  const guide = useRef(null);
 
   const slug = propSlug || params?.slug;
   const initialUserGameId = searchParams.get("userGameId");
@@ -329,6 +333,11 @@ export default function GamePlayClient({ slug: propSlug }) {
     later(() => setShake(false), 650);
   };
 
+  const guideReacts = (move, lines) => {
+    guide.current?.play(move);
+    guide.current?.say(Array.isArray(lines) ? lines[Math.floor(Math.random() * lines.length)] : lines);
+  };
+
   // `defeat`: the run ended without a single solved step — no confetti,
   // a sad sting and the "defeat" card instead of the trophy.
   const celebrateIfCompleted = (gameStatus, defeat = false) => {
@@ -341,6 +350,7 @@ export default function GamePlayClient({ slug: propSlug }) {
       }
       play("victory");
       fx.confetti(90, 1.5);
+      fx.coins(null, { count: 22, power: 1.9 });
       later(() => fx.confetti(60, 1.2), 700);
     }, 1300);
   };
@@ -377,6 +387,7 @@ export default function GamePlayClient({ slug: propSlug }) {
         fx.confetti(46);
         fx.coins(res.earnedCredits);
         fx.flash("good");
+        guideReacts("cheer", t.cast.spots.play.correct);
         setFeedback({ type: "correct", msg: "correct", credits: res.earnedCredits ?? 0 });
         refreshUser?.();
       } else if (res.status === "failed") {
@@ -384,6 +395,7 @@ export default function GamePlayClient({ slug: propSlug }) {
         fx.flash("bad");
         triggerShake();
         launchHeart(true);
+        guideReacts("startle", t.cast.spots.play.failed);
         // Out of tries: the reveal box below says what the answer was, so no
         // extra error toast unless that box isn't available.
         setFeedback({ type: "failed", msg: "reveal", answer: res.correctAnswer });
@@ -392,6 +404,7 @@ export default function GamePlayClient({ slug: propSlug }) {
         fx.flash("bad");
         triggerShake();
         launchHeart(false);
+        guideReacts("startle", t.cast.spots.play.wrong);
         setFeedback({
           type: "wrong",
           msg: "wrong",
@@ -436,9 +449,11 @@ export default function GamePlayClient({ slug: propSlug }) {
       setSelectedPhotoFile(null);
       setPhotoPreviewUrl("");
       play("pending");
+      guideReacts("snap", t.cast.spots.photo.sent);
       setFeedback({ type: "pending", msg: "photo_pending" });
     } catch (err) {
       play("wrong");
+      guideReacts("startle", t.cast.spots.photo.failed);
       setFeedback({ type: "failed", msg: "upload_error" });
     } finally {
       setSubmittingPhoto(false);
@@ -457,6 +472,7 @@ export default function GamePlayClient({ slug: propSlug }) {
       setHintsByStage((prev) => ({ ...prev, [stageKey]: { text: res.hint, cost } }));
       setJustUnlocked(stageKey);
       play("hint");
+      guideReacts("hush", t.cast.spots.play.hint);
       if (cost > 0) later(() => play("coin"), 250);
       if (res.creditsBalance !== undefined) updateCreditsBalance(res.creditsBalance);
       else refreshUser?.();
@@ -606,7 +622,7 @@ export default function GamePlayClient({ slug: propSlug }) {
   const feedbackText = !feedback
     ? ""
     : feedback.msg === "correct"
-      ? fmt(g.correct_feedback, { credits: feedback.credits })
+      ? fmt(g.correct_feedback, { credits: creditsText(feedback.credits, locale) })
       : feedback.msg === "wrong"
         ? fmt(g.wrong_feedback, { try: getTryLabel(g, feedback.nextTry) })
         : feedback.msg === "reveal"
@@ -663,10 +679,10 @@ export default function GamePlayClient({ slug: propSlug }) {
           </div>
 
           <div className="gpl-pill earned" title={g.earned_label}>
-            <FaCoins />
+            <CoinIcon />
             <span className="gpl-pill-value">
               <AnimatedNumber value={userGame?.earnedCredits || 0} />
-              <span className="gpl-pill-total">/ {totalCredits}</span>
+              <span className="gpl-pill-total">/ {formatCredits(totalCredits)}</span>
             </span>
             <small>{g.earned_short}</small>
           </div>
@@ -752,7 +768,7 @@ export default function GamePlayClient({ slug: propSlug }) {
             <strong>{isDefeat ? g.defeat_title : g.congrats_title}</strong>
             {isDefeat
               ? g.defeat_banner
-              : fmt(g.completed_banner, { coins: userGame?.earnedCredits || 0 })}
+              : fmt(g.completed_banner, { credits: creditsText(userGame?.earnedCredits, locale) })}
           </span>
           <Link href="/games" className="main-button">
             {g.explore_more}
@@ -790,37 +806,46 @@ export default function GamePlayClient({ slug: propSlug }) {
           ) : null}
 
           <span className="gpl-stage-coins">
-            {isCurrentResolved ? `${finishedCurrent?.earnedCredits || 0} / ` : ""}
-            {stageCredits} <FaCoins />
+            {isCurrentResolved ? `${formatCredits(finishedCurrent?.earnedCredits)} / ` : ""}
+            {formatCredits(stageCredits)} <CoinIcon />
           </span>
         </div>
 
-        <h2 className="gpl-question">{currentStage?.question || `${g.step_label} ${activeStageIndex + 1}`}</h2>
-
-        {/* What you win right now, lives below it */}
-        {!isLocked && !isPending ? (
-          <div className="gpl-stakes">
-            <div className="gpl-win-now">
-              <FaBolt />
-              <span>{fmt(g.solve_now_win, { coins: winNow })}</span>
-              <span className={`try-chip try-${getTryKey(currentTry)}`}>
-                {getTryLabel(g, currentTry)}
-              </span>
-            </div>
-            <div className="gpl-lives" title={g.lives} ref={livesRef}>
-              {Array.from({ length: MAX_ATTEMPTS }, (_, i) => (
-                <span
-                  key={i}
-                  className={`gpl-life ${i < livesLeft ? "full" : "lost"} ${
-                    heartFx && !heartFx.final && heartFx.index === i ? "flying" : ""
-                  }`}
-                >
-                  {i < livesLeft ? <FaHeart /> : <FaHeartCrack />}
+        {/* The question, what you win right now and the lives. Who is watching
+            stands in the free corner beside them and takes no room of his own */}
+        <div className="gpl-stand">
+          <h2 className="gpl-question">{currentStage?.question || `${g.step_label} ${activeStageIndex + 1}`}</h2>
+          {!isLocked && !isPending ? (
+            <div className="gpl-stakes">
+              <div className="gpl-win-now">
+                <FaBolt />
+                <span>{fmt(g.solve_now_win, { credits: creditsText(winNow, locale) })}</span>
+                <span className={`try-chip try-${getTryKey(currentTry)}`}>
+                  {getTryLabel(g, currentTry)}
                 </span>
-              ))}
+              </div>
+              <div className="gpl-lives" title={g.lives} ref={livesRef}>
+                {Array.from({ length: MAX_ATTEMPTS }, (_, i) => (
+                  <span
+                    key={i}
+                    className={`gpl-life ${i < livesLeft ? "full" : "lost"} ${
+                      heartFx && !heartFx.final && heartFx.index === i ? "flying" : ""
+                    }`}
+                  >
+                    {i < livesLeft ? <FaHeart /> : <FaHeartCrack />}
+                  </span>
+                ))}
+              </div>
             </div>
-          </div>
-        ) : null}
+          ) : null}
+          <Host
+            key={isPhoto ? "photo" : "play"}
+            spot={isPhoto ? "photo" : "play"}
+            ref={guide}
+            // no tips for a step that is already done
+            {...(isLocked || isPending ? { hello: null } : null)}
+          />
+        </div>
 
         {/* ---------- CHOOSE ---------- */}
         {!isPhoto && (
@@ -970,6 +995,16 @@ export default function GamePlayClient({ slug: propSlug }) {
               <FaXmark />
             )}
             <span>{feedbackText}</span>
+            {/* phones: the one over the answers is out of view by now */}
+            <Host
+              spot={isPhoto ? "photo" : "play"}
+              face={feedback.type === "correct" ? "happy" : "neutral"}
+              enter={
+                feedback.type === "correct" ? "cheer" : feedback.type === "pending" ? "snap" : "startle"
+              }
+              hello={null}
+              lines={null}
+            />
           </div>
         ) : null}
 
@@ -1016,7 +1051,7 @@ export default function GamePlayClient({ slug: propSlug }) {
                 {shownHint.text || g.hint_used}
                 {shownHint.cost > 0 ? (
                   <span className="gpl-hint-cost">
-                    -{shownHint.cost} <FaCoins />
+                    -{shownHint.cost} <CoinIcon />
                   </span>
                 ) : null}
               </p>
@@ -1030,7 +1065,7 @@ export default function GamePlayClient({ slug: propSlug }) {
                     ) : null}
                   </strong>
                   <small>
-                    {isPaidHint ? fmt(g.hint_paid_sub, { cost: stageHint.cost }) : g.hint_free_sub}
+                    {isPaidHint ? fmt(g.hint_paid_sub, { cost: creditsText(stageHint.cost, locale) }) : g.hint_free_sub}
                   </small>
                 </span>
                 <button
@@ -1051,7 +1086,7 @@ export default function GamePlayClient({ slug: propSlug }) {
                       g.unlocking
                     ) : isPaidHint ? (
                       <>
-                        {fmt(g.hint_unlock_for, { cost: stageHint.cost })} <FaCoins />
+                        {fmt(g.hint_unlock_for, { cost: stageHint.cost })} <CoinIcon />
                       </>
                     ) : (
                       g.hint_show
@@ -1149,15 +1184,15 @@ export default function GamePlayClient({ slug: propSlug }) {
               ))}
             </span>
             <span className="gpl-defeat-medal">
-              <FaHeartCrack />
+              <Host spot="defeat" />
             </span>
             <h2>{g.defeat_title}</h2>
             <p>{g.defeat_desc}</p>
             <div className="gpl-defeat-score">
-              <FaCoins />
+              <CoinIcon />
               <strong>0</strong>
-              <span>/ {totalCredits}</span>
-              <small>{g.credits}</small>
+              <span>/ {formatCredits(totalCredits)}</span>
+              <small>{creditsUnit(userGame?.earnedCredits, locale)}</small>
             </div>
             <div className="gpl-victory-stats">
               <span className="missed">
@@ -1180,17 +1215,22 @@ export default function GamePlayClient({ slug: propSlug }) {
       ) : victoryOpen ? (
         <div className="gpl-victory" role="dialog" aria-modal="true" onClick={() => setVictoryOpen(false)}>
           <div className="gpl-victory-card" onClick={(e) => e.stopPropagation()}>
-            <span className="gpl-victory-rays" aria-hidden="true" />
+            <span className="gpl-victory-sky" aria-hidden="true">
+              <span className="gpl-victory-rays" />
+            </span>
             <span className="gpl-victory-trophy">
-              <FaTrophy />
+              <Host spot="victory" />
             </span>
             <h2>{g.congrats_title}</h2>
             <p>{g.congrats_desc}</p>
             <div className="gpl-victory-total">
-              <FaCoins />
+              <CoinIcon />
               <AnimatedNumber value={userGame?.earnedCredits || 0} from={0} duration={1600} />
-              <small>{g.credits}</small>
+              <small>{creditsUnit(userGame?.earnedCredits, locale)}</small>
             </div>
+            <Link href="/credits" className="gpl-victory-credits">
+              {g.victory_credits}
+            </Link>
             <div className="gpl-victory-stats">
               <span>
                 <FaCheck /> {solvedCount} {g.victory_solved}

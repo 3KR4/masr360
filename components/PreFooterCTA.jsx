@@ -2,7 +2,7 @@
 
 import React, { useContext } from "react";
 import Link from "next/link";
-import Image from "@/components/ui/AppImage";
+import Host from "@/components/cast/Host";
 import { usePathname } from "next/navigation";
 import { FaArrowRight, FaArrowLeft } from "react-icons/fa6";
 
@@ -46,16 +46,10 @@ export default function PreFooterCTA() {
             </Link>
           </div>
 
-          <div className="cta-falcon" aria-hidden="true">
-            {/* the rotating sun is centred on the falcon: it sits in the hollow ring */}
-            <span className="cta-sun" />
-            <Image
-              src="/brand/mascot/falcon-happy.webp"
-              alt=""
-              width={600}
-              height={633}
-              sizes="(max-width: 768px) 140px, 260px"
-            />
+          <div className="cta-bird">
+            {/* the rotating sun is centred on the bird: he stands in its hollow ring */}
+            <span className="cta-sun" aria-hidden="true" />
+            <Host spot="footer" />
           </div>
         </div>
       </div>

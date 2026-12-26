@@ -28,6 +28,7 @@ import {
 import TicketDetailsModal from "@/components/support/TicketDetailsModal";
 import TicketEditModal from "@/components/support/TicketEditModal";
 import MainTitle from "@/components/ui/MainTitle";
+import Host from "@/components/cast/Host";
 
 /* ================== DEFAULT FALLBACK DATA ================== */
 
@@ -490,6 +491,7 @@ export default function SupportClient() {
           {t.support.hero_title}
         </MainTitle>
         <p className="sub-title">{t.support.hero_subtitle}</p>
+        <Host spot="support" className="page-host" />
       </div>
 
       {isAuthenticated && (
@@ -750,7 +752,7 @@ export default function SupportClient() {
             </div>
           ) : userTickets.length === 0 ? (
             <div className="tickets-empty">
-              <FaHeadset />
+              <Host spot="noTickets" />
               <h3>{t.support.ticket_list.empty}</h3>
               <p>{t.support.ticket_list.empty_desc}</p>
               <button

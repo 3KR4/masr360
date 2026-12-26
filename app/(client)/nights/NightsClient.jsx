@@ -4,6 +4,7 @@ import "@/styles/pages/discover.css";
 import DisplayContent from "@/components/DisplayContent";
 import useTranslate from "@/Contexts/useTranslation";
 import MainTitle from "@/components/ui/MainTitle";
+import Host from "@/components/cast/Host";
 
 export default function NightsClient() {
   const t = useTranslate();
@@ -17,6 +18,7 @@ export default function NightsClient() {
         <p className="sub-title">
           {t.sectionsTitles.masr_nights_page.subTitle}
         </p>
+        <Host spot="nights" className="page-host" />
       </div>
 
       <Navigations

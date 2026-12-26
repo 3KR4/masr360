@@ -1,0 +1,411 @@
+/* ==========================================================================
+   CREDIT HISTORY (components/credits/CreditsHistory.jsx)
+   the account page and the dashboard
+   ========================================================================== */
+.chist {
+  position: relative;
+  container: chist / inline-size;
+  min-width: 0;
+  padding: 26px 28px 20px;
+  border-radius: 32px;
+  background: var(--section-color);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--card-shadow);
+  scroll-margin-top: 70px;
+}
+.chist-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.chist-head h2 {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1.3;
+  color: var(--title-color);
+}
+.chist-count {
+  min-width: 30px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  display: inline-grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--main-color);
+  background: color-mix(in srgb, var(--main-color) 13%, transparent);
+}
+
+/* ---------- filters ---------- */
+.chist-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.chist-filters button {
+  height: 40px;
+  padding: 0 17px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--title-color);
+  background: var(--body-color);
+  border: 1px solid var(--border-color2);
+  cursor: pointer;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease,
+    border-color 0.25s ease;
+}
+.chist-filters button:hover {
+  border-color: var(--main-color);
+  color: var(--main-color);
+}
+.chist-filters button[aria-pressed="true"] {
+  color: var(--on-accent);
+  background: var(--main-color);
+  border-color: var(--main-color);
+}
+.chist-filters button:focus-visible {
+  outline: 2px solid var(--main-color);
+  outline-offset: 2px;
+}
+
+/* ---------- days and rows ---------- */
+.chist-list {
+  transition: opacity 0.25s ease;
+}
+.chist-list.is-loading {
+  opacity: 0.45;
+  pointer-events: none;
+}
+.chist-day {
+  display: grid;
+  gap: 14px;
+  padding-top: 26px;
+}
+.chist-day h3 {
+  display: flex;
+  align-items: center;
+  align-self: start;
+  gap: 14px;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1.3;
+  color: var(--title-color);
+}
+.chist-day h3 small {
+  display: block;
+  font-family: var(--font-body);
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--paragraph);
+}
+/* a page of a tear-off calendar; today's is lit */
+.chist-date {
+  flex-shrink: 0;
+  min-width: 62px;
+  padding: 7px 8px 6px;
+  border-radius: 16px;
+  text-align: center;
+  font-size: 27px;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  background: var(--body-color);
+  border: 1px solid var(--border-color2);
+}
+.chist-day h3 .chist-date small {
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--main-color);
+}
+.is-today .chist-date {
+  color: var(--on-accent);
+  background: var(--main-gradient);
+  border-color: transparent;
+}
+.chist-day.is-today h3 .chist-date small {
+  color: inherit;
+}
+.chist-day ul {
+  min-width: 0;
+  padding: 2px 18px;
+  border-radius: 22px;
+  background: var(--body-color);
+  border: 1px solid var(--border-color);
+}
+.chist-row {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 0;
+}
+.chist-row + .chist-row {
+  border-top: 1px solid var(--border-color);
+}
+/* what came in is in the brand's orange, what went out in red */
+.chist-row.is-plus {
+  --tone: var(--main-color);
+}
+.chist-row.is-minus {
+  --tone: var(--red-color);
+}
+[data-theme="dark"] .chist-row.is-minus {
+  --tone: #ff5f70;
+}
+.chist-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 13%, transparent);
+}
+.chist-what {
+  min-width: 0;
+}
+.chist-what strong {
+  display: block;
+  font-size: 16.5px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--title-color);
+}
+.chist-what p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 9px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--paragraph);
+}
+.chist-what p > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+/* a dot between the details, not before the first */
+.chist-what p > * + *::before {
+  content: "";
+  display: inline-block;
+  width: 3px;
+  height: 3px;
+  margin-inline-end: 9px;
+  border-radius: 50%;
+  vertical-align: middle;
+  background: currentColor;
+  opacity: 0.55;
+}
+.chist-what a {
+  font-weight: 700;
+  color: var(--main-color);
+}
+.chist-what a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.chist-amount {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  white-space: nowrap;
+}
+/* the coins sit in one column, the numbers run up to them */
+.chist-amount strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding-inline: 15px 7px;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 900;
+  color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 12%, transparent);
+  font-variant-numeric: tabular-nums;
+}
+.chist-amount .coin-icon {
+  width: 27px;
+  height: 27px;
+}
+.chist-amount span {
+  padding-inline-end: 8px;
+  font-size: 13px;
+  color: var(--paragraph);
+  font-variant-numeric: tabular-nums;
+}
+/* room for it: the days run down the side, their rows beside them */
+@container chist (min-width: 760px) {
+  .chist-day {
+    grid-template-columns: 206px minmax(0, 1fr);
+    gap: 22px;
+  }
+  .chist-day h3 {
+    padding-top: 8px;
+  }
+}
+
+/* ---------- loading, empty, failed ---------- */
+.chist-skeleton {
+  display: grid;
+  gap: 12px;
+  padding-top: 26px;
+}
+.chist-skeleton span {
+  height: 76px;
+  border-radius: 18px;
+  background: linear-gradient(
+    90deg,
+    var(--second-color) 0%,
+    var(--surface-color) 40%,
+    var(--second-color) 80%
+  );
+  background-size: 220% 100%;
+  opacity: 0.7;
+  animation: chist-shimmer 1.4s ease-in-out infinite;
+}
+@keyframes chist-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -120% 0;
+  }
+}
+.chist-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 44px 16px 36px;
+  text-align: center;
+  font-size: 15.5px;
+  line-height: 1.6;
+  color: var(--paragraph);
+}
+.chist-state p {
+  max-width: 42ch;
+  margin: 0;
+}
+.chist-state h3 {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 900;
+  color: var(--title-color);
+}
+.chist-state.is-empty {
+  gap: 10px;
+  padding-top: 16px;
+}
+.chist-state.is-empty .main-button {
+  margin-top: 12px;
+}
+.chist-state > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 44px;
+  padding: 0 22px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--main-color);
+  background: transparent;
+  border: 1.5px solid color-mix(in srgb, var(--main-color) 45%, transparent);
+  cursor: pointer;
+}
+.chist-state > button:hover {
+  color: var(--on-accent);
+  background: var(--main-color);
+}
+.chist .pagination {
+  margin: 22px 0 8px;
+}
+.chist-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  .chist {
+    padding: 20px 16px 14px;
+    border-radius: 26px;
+  }
+  .chist-head h2 {
+    font-size: 20px;
+  }
+  /* one line of filters that scrolls under the thumb, edge to edge */
+  .chist-filters {
+    flex-wrap: nowrap;
+    margin-inline: -16px;
+    padding-inline: 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .chist-filters::-webkit-scrollbar {
+    display: none;
+  }
+  .chist-day h3 {
+    font-size: 20px;
+  }
+  .chist-date {
+    min-width: 56px;
+    font-size: 24px;
+  }
+  .chist-day ul {
+    padding: 2px 12px;
+    border-radius: 20px;
+  }
+  .chist-row {
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    gap: 10px;
+  }
+  .chist-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 13px;
+    font-size: 15px;
+  }
+  .chist-what strong {
+    font-size: 15px;
+  }
+  .chist-what p {
+    font-size: 13px;
+  }
+  /* one detail per line, so the dots between them go */
+  .chist-what p {
+    flex-direction: column;
+    font-size: 13px;
+  }
+  .chist-what p > * + *::before {
+    content: none;
+  }
+  .chist-amount strong {
+    gap: 6px;
+    height: 34px;
+    padding-inline: 11px 5px;
+    font-size: 16px;
+  }
+  .chist-amount .coin-icon {
+    width: 24px;
+    height: 24px;
+  }
+}

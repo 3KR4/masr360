@@ -14,6 +14,7 @@ export default function robots() {
           "/cart",
           "/booking",
           "/orders",
+          "/credits",
           "/order-success",
           "/favorites",
           "/support-success",

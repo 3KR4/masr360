@@ -3,9 +3,11 @@ import { FaMessage } from "react-icons/fa6";
 import { CircleAlert } from "lucide-react";
 import { IoMdCheckmarkCircleOutline } from "react-icons/io";
 import { MdErrorOutline } from "react-icons/md";
+import useTranslate from "@/Contexts/useTranslation";
 import "@/styles/components/notification.css"
 
 function Notification({ data }) {
+  const t = useTranslate();
   return (
     <div
       className={`notification ${data.status}`}
@@ -53,7 +55,7 @@ function Notification({ data }) {
         )}
       </div>
       <div className="content">
-        <h4>{data.type}</h4>
+        <h4>{t.notificationTitles[data.type] || data.type}</h4>
         <p>{data.message}</p>
       </div>
     </div>

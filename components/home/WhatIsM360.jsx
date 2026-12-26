@@ -11,7 +11,6 @@ import {
   FaInfinity,
   FaCompass,
   FaGamepad,
-  FaCoins,
   FaTrophy,
   FaGift,
   FaGlobe,
@@ -20,6 +19,7 @@ import {
   FaArrowRight,
   FaArrowLeft,
 } from "react-icons/fa6";
+import CoinIcon from "@/components/credits/CoinIcon";
 
 // Section 1: What Is M360 (Identity, Formula, Stats & Positioning)
 function WhatIsM360Intro() {
@@ -235,13 +235,13 @@ function HowItWorks() {
     {
       num: data.step3Num || "03",
       title:
-        data.step3Title || (locale === "AR" ? "اكسب العملات" : "EARN CREDITS"),
+        data.step3Title || (locale === "AR" ? "اكسب النقاط" : "EARN CREDITS"),
       sub:
         data.step3Sub ||
         (locale === "AR"
-          ? "اكسب أرصدة مع الاستكشاف وإكمال التحديات."
+          ? "اكسب نقاطًا مع الاستكشاف وإكمال التحديات."
           : "Earn credits as you explore and complete challenges."),
-      icon: <FaCoins />,
+      icon: <CoinIcon />,
     },
     {
       num: data.step4Num || "04",
@@ -263,7 +263,7 @@ function HowItWorks() {
       sub:
         data.step5Sub ||
         (locale === "AR"
-          ? "استخدم أرصدتك لفتح مكافآت وخصومات حصرية."
+          ? "استخدم نقاطك لفتح مكافآت وخصومات حصرية."
           : "Use your credits to unlock exclusive rewards and discounts."),
       icon: <FaGift />,
     },

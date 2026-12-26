@@ -4,6 +4,7 @@ import "@/styles/pages/discover.css";
 import DisplayContent from "@/components/DisplayContent";
 import useTranslate from "@/Contexts/useTranslation";
 import MainTitle from "@/components/ui/MainTitle";
+import Host from "@/components/cast/Host";
 
 export default function PlacesClient() {
   const t = useTranslate();
@@ -15,6 +16,7 @@ export default function PlacesClient() {
           {t.sectionsTitles.discover_places.mainTitle}
         </MainTitle>
         <p className="sub-title">{t.sectionsTitles.discover_places.subTitle}</p>
+        <Host spot="places" className="page-host" />
       </div>
 
       <Navigations

@@ -1,5 +1,6 @@
 "use client";
 import Image from "@/components/ui/AppImage";
+import Host from "@/components/cast/Host";
 import Link from "next/link";
 import React, { useContext, useEffect, useMemo, useState } from "react";
 import StarRating from "@/components/ui/StarRating";
@@ -154,9 +155,7 @@ export default function FavoritesClient() {
       <div className="container">
         {total === 0 ? (
           <div className="fav-empty">
-            <span className="fav-empty__icon">
-              <FaHeartCrack />
-            </span>
+            <Host spot="noFavorites" />
             <h2 className="fav-empty__title">{text.empty.title}</h2>
             <p className="fav-empty__text">{text.empty.description}</p>
             <div className="fav-empty__btns">

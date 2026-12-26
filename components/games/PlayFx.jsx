@@ -1,16 +1,12 @@
 "use client";
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { FaCoins } from "react-icons/fa6";
+import CoinIcon from "@/components/credits/CoinIcon";
+import { formatCredits } from "@/utils/credits";
 
 const CONFETTI_COLORS = ["#ef6326", "#f9ac26", "#ffd27a", "#2bb3a6", "#fff1e6", "#d4501a"];
 
-const formatNumber = (n, decimals) => {
-  const value = Number(n) || 0;
-  return Number.isInteger(value) ? value.toLocaleString() : value.toFixed(decimals);
-};
-
-/** Number that counts toward its new value. */
-export function AnimatedNumber({ value, from, decimals = 1, duration = 900 }) {
+/** Credits that count toward their new value. */
+export function AnimatedNumber({ value, from, duration = 900 }) {
   const target = Number(value) || 0;
   const start = from ?? target;
   const [shown, setShown] = useState(start);
@@ -33,7 +29,7 @@ export function AnimatedNumber({ value, from, decimals = 1, duration = 900 }) {
     return () => cancelAnimationFrame(frame);
   }, [target, duration]);
 
-  return <span className="gpl-num">{formatNumber(Math.round(shown * 10) / 10, decimals)}</span>;
+  return <span className="gpl-num">{formatCredits(shown)}</span>;
 }
 
 /**
@@ -78,12 +74,14 @@ export function usePlayFx() {
   );
 
   const coins = useCallback(
-    (amount) => {
-      const particles = Array.from({ length: 12 }, () => ({
-        x: (Math.random() * 2 - 1) * 170,
-        y: -(90 + Math.random() * 170),
+    (amount, { count = 12, power = 1 } = {}) => {
+      const particles = Array.from({ length: count }, () => ({
+        x: (Math.random() * 2 - 1) * 170 * power,
+        y: -(90 + Math.random() * 170) * power,
         delay: Math.random() * 0.25,
-        rot: Math.random() * 360,
+        // a full turn, ending near upright: upside down, the M reads as a W
+        rot: (Math.random() < 0.5 ? -360 : 360) + Math.random() * 70 - 35,
+        size: 24 + Math.random() * 20,
       }));
       spawn({ type: "coins", particles, amount }, 2000);
     },
@@ -129,12 +127,13 @@ export function usePlayFx() {
                   "--y": `${p.y}px`,
                   "--rot": `${p.rot}deg`,
                   "--delay": `${p.delay}s`,
+                  "--size": `${p.size}px`,
                 }}
               >
-                <FaCoins />
+                <CoinIcon />
               </span>
             ))}
-            {burst.amount ? <span className="gpl-coin-amount">+{formatNumber(burst.amount, 1)}</span> : null}
+            {burst.amount ? <span className="gpl-coin-amount">+{formatCredits(burst.amount)}</span> : null}
           </div>
         ),
       )}

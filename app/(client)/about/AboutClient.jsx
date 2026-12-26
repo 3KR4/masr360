@@ -30,13 +30,15 @@ import {
   FaUsers,
 } from "react-icons/fa";
 import MainTitle from "@/components/ui/MainTitle";
+import Host from "@/components/cast/Host";
+import Crew from "@/components/cast/Crew";
 
 // icons follow the order of the items in lang/*.js (same order in both languages)
 const ECO_ICONS = [FaCompass, FaMoon, FaStore, FaHandshake, FaGift];
 const GAME_ICONS = [FaMapMarkerAlt, FaUnlock, FaLandmark, FaCoffee, FaRoute, FaTicketAlt];
 const VALUE_ICONS = [FaGem, FaPalette, FaUsers, FaLightbulb, FaSeedling];
 
-// governorate badges that orbit the falcon in the intro
+// governorate badges that orbit bissa in the intro
 const ORBIT_BADGES = ["cairo", "giza", "luxor", "aswan", "alexandria", "port-said"];
 
 const pad = (n) => String(n).padStart(2, "0");
@@ -100,7 +102,7 @@ export default function AboutClient() {
             <p className="ab-intro__text">{a.about_p2}</p>
           </div>
 
-          <div className="ab-orbit" data-ab="pop" aria-hidden="true">
+          <div className="ab-orbit" data-ab="pop">
             <span className="ab-orbit__glow" />
             <span className="ab-orbit__ring" />
             <span className="ab-orbit__ring ab-orbit__ring--inner" />
@@ -123,15 +125,7 @@ export default function AboutClient() {
                 </span>
               ))}
             </div>
-            <div className="ab-orbit__falcon">
-              <Image
-                src="/brand/mascot/falcon.webp"
-                alt=""
-                width={900}
-                height={1055}
-                sizes="(max-width: 768px) 40vw, 220px"
-              />
-            </div>
+            <Host spot="about" className="ab-orbit__guide" />
             <span className="ab-orbit__deg">360°</span>
           </div>
         </section>
@@ -162,6 +156,9 @@ export default function AboutClient() {
             })}
           </ul>
         </section>
+
+        {/* ================= THE CHARACTERS ================= */}
+        <Crew />
 
         {/* ================= NOT AN APP ================= */}
         <section className="ab-banner" data-ab="pop">

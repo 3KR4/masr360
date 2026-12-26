@@ -2,6 +2,7 @@
 import React from "react";
 import useTranslate from "@/Contexts/useTranslation";
 import { FaGamepad, FaExpand } from "react-icons/fa";
+import { formatCredits } from "@/utils/credits";
 
 function GamePlayersWidget({ entries, loading, onFullscreen }) {
   const t = useTranslate();
@@ -55,7 +56,7 @@ function GamePlayersWidget({ entries, loading, onFullscreen }) {
                 <tr key={r.email || i}>
                   <td>{r.name || "-"}</td>
                   <td className="analytics-cell-mono">{r.email}</td>
-                  <td className="analytics-cell-center">{r.gameCredits || 0}</td>
+                  <td className="analytics-cell-center">{formatCredits(r.gameCredits)}</td>
                   <td className="analytics-cell-center">
                     <span className={`analytics-badge ${r.gameComplete ? "complete" : "partial"}`}>
                       {r.gameComplete ? "Complete" : "Partial"}

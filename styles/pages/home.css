@@ -1705,6 +1705,14 @@
 .how-it-works .journey-step-card .bg-floating-icon {
   opacity: 0.06;
 }
+/* the coin is a picture, so it needs more than a flat icon to be seen */
+.how-it-works .journey-step-card .bg-floating-icon:has(.coin-icon) {
+  opacity: 0.2;
+}
+.how-it-works .journey-step-card .bg-floating-icon .coin-icon {
+  width: 1em;
+  height: 1em;
+}
 .how-it-works .journey-step-card .circle-icon {
   width: 78px;
   height: 78px;

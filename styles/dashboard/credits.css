@@ -1,0 +1,946 @@
+/* ==========================================================================
+   DASHBOARD: CREDITS (app/(dashboard)/dashboard/credits)
+   the rules, the customers, and one customer's balance
+   ========================================================================== */
+.dashboard .dcr {
+  gap: 16px;
+  container: dcr / inline-size;
+}
+.dcr-card {
+  min-width: 0;
+  padding: 22px 24px;
+  border-radius: 22px;
+  background: var(--section-color);
+  border: 1px solid var(--border-color);
+}
+.dcr h2 {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 900;
+  line-height: 1.4;
+  color: var(--title-color);
+}
+.dcr button {
+  font-family: inherit;
+  cursor: pointer;
+}
+.dcr button:disabled {
+  cursor: not-allowed;
+}
+.dcr :is(button, input):focus-visible {
+  outline: 2px solid var(--main-color);
+  outline-offset: 2px;
+}
+.dcr .is-wrong {
+  color: var(--red-color);
+}
+
+.dcr-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  height: 44px;
+  padding: 0 22px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--title-color);
+  background: transparent;
+  border: 1px solid var(--border-color2);
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+.dcr-btn:hover:not(:disabled) {
+  color: var(--main-color);
+  border-color: var(--main-color);
+}
+.dcr-btn.is-main {
+  color: var(--on-accent);
+  background: var(--main-color);
+  border-color: var(--main-color);
+}
+.dcr-btn.is-main:hover:not(:disabled) {
+  color: var(--on-accent);
+  background: var(--hover-color);
+  border-color: var(--hover-color);
+}
+.dcr-btn:disabled {
+  opacity: 0.45;
+}
+
+.dcr-state {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 34px 12px;
+  text-align: center;
+}
+
+/* ---------- the rules ---------- */
+.dcr-title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.dcr-title p {
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.dcr-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr) minmax(0, 1.2fr);
+  gap: 14px;
+}
+.dcr-rules .dcr-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 18px 20px;
+  border-radius: 18px;
+  background: var(--body-color);
+  border: 1px solid var(--border-color);
+}
+.dcr-field label {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--title-color);
+}
+.dcr-field > p {
+  min-height: 21px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.dcr-number {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding-bottom: 4px;
+  cursor: text;
+  border-bottom: 2px solid var(--border-color2);
+  transition: border-color 0.2s ease;
+}
+.dcr-number:focus-within {
+  border-color: var(--main-color);
+}
+.dcr-number.is-wrong {
+  border-color: var(--red-color);
+}
+.dcr-number input {
+  /* as wide as what is typed, so the unit stays next to it */
+  width: calc(var(--digits) * 1ch + 4px);
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  font-family: var(--font-display);
+  font-size: 38px;
+  font-weight: 900;
+  line-height: 1.25;
+  color: var(--main-color);
+}
+.dcr .dcr-number input:focus-visible {
+  outline: none;
+}
+.dcr-number span {
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--title-color);
+}
+.dcr-field .crange {
+  --thumb: 28px;
+  height: 34px;
+  margin: 4px 0 0;
+}
+.dcr-field .crange::-webkit-slider-runnable-track {
+  height: 10px;
+}
+.dcr-field .crange::-webkit-slider-thumb {
+  margin-top: -9px;
+}
+
+/* a worked example that follows the two fields */
+.dcr-example {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  min-width: 0;
+  padding: 18px 20px;
+  border-radius: 18px;
+  color: var(--on-accent);
+  background: var(--main-gradient);
+}
+.dcr-example :is(h3, dt, dd, strong, small) {
+  color: inherit;
+}
+.dcr-example h3 {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.dcr-split {
+  height: 14px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--on-accent) 28%, transparent);
+}
+.dcr-split span {
+  display: block;
+  width: var(--credits);
+  height: 100%;
+  border-radius: 999px;
+  background: var(--on-accent);
+  transition: width 0.35s var(--ease-out);
+}
+.dcr-example dl {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0;
+}
+.dcr-example dt {
+  font-size: 13px;
+  font-weight: 600;
+}
+.dcr-example dd {
+  margin: 0;
+}
+.dcr-example dl > div:last-child {
+  text-align: end;
+}
+.dcr-example strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 900;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.dcr-example small {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.dcr-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 24px;
+  margin-top: 16px;
+}
+.dcr-notes {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.dcr-notes p {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+.dcr-notes svg {
+  flex-shrink: 0;
+  translate: 0 2px;
+  color: var(--main-color);
+}
+.dcr-notes .is-warning {
+  font-weight: 700;
+  color: var(--title-color);
+}
+.dcr-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 10px;
+}
+
+/* ---------- customers: everyone, or a column beside the open one ---------- */
+.dcr-customers {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+.dcr-customers.has-open {
+  grid-template-columns: minmax(270px, 350px) minmax(0, 1fr);
+}
+.dcr-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.has-open > .dcr-list {
+  position: sticky;
+  top: 15px;
+  gap: 12px;
+  max-height: calc(100vh - 30px);
+  padding: 20px 14px 14px;
+}
+.dcr-list-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 32px;
+}
+.dcr-list-head p {
+  font-size: 14px;
+  line-height: 1.6;
+}
+.dcr-list-head .dcr-search {
+  flex: 1 1 260px;
+  max-width: 420px;
+}
+.has-open .dcr-list-head {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 12px;
+}
+.has-open .dcr-list-head h2 {
+  padding-inline: 8px;
+}
+.has-open .dcr-list-head .dcr-search {
+  flex: none;
+  max-width: none;
+}
+.dcr-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  height: 46px;
+  padding-inline: 16px 6px;
+  border-radius: 999px;
+  background: var(--body-color);
+  border: 1px solid var(--border-color2);
+  transition: border-color 0.2s ease;
+}
+.dcr-search:focus-within {
+  border-color: var(--main-color);
+}
+.dcr-search > svg {
+  flex-shrink: 0;
+  color: var(--main-color);
+}
+.dcr-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--title-color);
+}
+.dcr .dcr-search input:focus-visible {
+  outline: none;
+}
+.dcr-search button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  color: var(--title-color);
+  background: none;
+}
+.dcr-search button:hover {
+  color: var(--main-color);
+}
+.dcr-list :is(ul, .dcr-skeleton) {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr));
+  gap: 12px;
+}
+.dcr-list ul {
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transition: opacity 0.2s ease;
+}
+.has-open > .dcr-list :is(ul, .dcr-skeleton) {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+.has-open > .dcr-list ul {
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.dcr-list ul.is-loading {
+  opacity: 0.5;
+}
+.dcr-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 16px;
+  border: 1px solid var(--border-color);
+  border-radius: 18px;
+  background: var(--body-color);
+  text-align: start;
+  scroll-margin-block: 15px;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+.dcr .dcr-row:focus-visible {
+  outline-offset: -2px;
+}
+.dcr-row:hover {
+  border-color: color-mix(in srgb, var(--main-color) 55%, transparent);
+  background: color-mix(in srgb, var(--main-color) 7%, var(--body-color));
+}
+.has-open .dcr-row {
+  gap: 12px;
+  padding: 9px 10px;
+  border-color: transparent;
+  border-radius: 16px;
+  background: none;
+}
+.has-open .dcr-row:hover {
+  background: color-mix(in srgb, var(--main-color) 7%, transparent);
+}
+.has-open .dcr-row[aria-current] {
+  background: color-mix(in srgb, var(--main-color) 12%, transparent);
+  border-color: color-mix(in srgb, var(--main-color) 42%, transparent);
+}
+.dcr-avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--on-accent);
+  background: var(--main-gradient);
+}
+.has-open .dcr-row .dcr-avatar {
+  width: 42px;
+  height: 42px;
+  font-size: 16px;
+}
+.dcr-who {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.dcr-who > * {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  /* each line reads in its own direction but keeps to the avatar's side */
+  text-align: left;
+}
+[dir="rtl"] .dcr-who > * {
+  text-align: right;
+}
+.dcr-who strong {
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.6;
+  color: var(--title-color);
+}
+.dcr-who small {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--paragraph);
+}
+.dcr-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--main-color);
+  background: color-mix(in srgb, var(--main-color) 13%, transparent);
+}
+.dcr-chip svg {
+  font-size: 12px;
+}
+.dcr-chip.is-empty {
+  color: var(--paragraph);
+  background: color-mix(in srgb, var(--title-color) 8%, transparent);
+}
+.dcr-more {
+  flex-shrink: 0;
+  align-self: center;
+  min-width: 220px;
+}
+.has-open .dcr-more {
+  align-self: stretch;
+}
+
+/* picking the first customer: the list draws in, then the customer comes in.
+   Only these two move: the rest of the page stays live and can be clicked. */
+:root:has(.dcr-list) {
+  view-transition-name: none;
+}
+:root:has(.dcr-list)::view-transition {
+  pointer-events: none;
+}
+.dcr-list {
+  view-transition-name: dcr-list;
+}
+.dcr-open {
+  view-transition-name: dcr-open;
+}
+::view-transition-group(dcr-list) {
+  animation-duration: 0.42s;
+  animation-timing-function: var(--ease-out);
+}
+/* the card itself stays solid while what is in it changes… */
+::view-transition-image-pair(dcr-list) {
+  overflow: clip;
+  border-radius: 22px;
+  background: var(--section-color);
+}
+::view-transition-old(dcr-list) {
+  animation: dcr-go-out 0.16s ease forwards;
+}
+::view-transition-new(dcr-list) {
+  animation: dcr-appear 0.3s ease 0.1s backwards;
+}
+/* …and neither picture stretches with it */
+::view-transition-old(dcr-list),
+::view-transition-new(dcr-list) {
+  height: 100%;
+  object-fit: none;
+  object-position: left top;
+}
+[dir="rtl"]::view-transition-old(dcr-list),
+[dir="rtl"]::view-transition-new(dcr-list) {
+  object-position: right top;
+}
+::view-transition-new(dcr-open):only-child {
+  animation: dcr-come-in 0.4s var(--ease-out) 0.08s backwards;
+}
+::view-transition-old(dcr-open):only-child {
+  animation: dcr-go-out 0.2s ease forwards;
+}
+@keyframes dcr-come-in {
+  from {
+    opacity: 0;
+    transform: translateY(34px);
+  }
+}
+@keyframes dcr-appear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes dcr-go-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* ---------- the open customer ---------- */
+.dcr-missing {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 8px;
+  min-height: 420px;
+  text-align: center;
+}
+.dcr-missing h3 {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 1.5;
+  color: var(--title-color);
+}
+.dcr-missing p {
+  max-width: 36ch;
+  font-size: 14.5px;
+  line-height: 1.7;
+}
+.dcr-open {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  scroll-margin-top: 15px;
+}
+.dcr-open .chist {
+  padding: 22px 24px 16px;
+  border-radius: 22px;
+  box-shadow: none;
+}
+.dcr-open .chist-head h2 {
+  font-size: 19px;
+}
+.dcr-back {
+  display: none;
+  align-items: center;
+  gap: 9px;
+  justify-self: start;
+  height: 40px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--main-color);
+}
+[dir="rtl"] .dcr-back svg,
+[dir="rtl"] .dcr-to {
+  scale: -1 1;
+}
+.dcr-close {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  margin-inline-start: 6px;
+  border-radius: 50%;
+  font-size: 16px;
+  color: var(--title-color);
+  background: var(--body-color);
+  border: 1px solid var(--border-color2);
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+.dcr-close:hover {
+  color: var(--main-color);
+  border-color: var(--main-color);
+}
+.dcr-missing .dcr-close {
+  position: absolute;
+  top: 18px;
+  inset-inline-end: 18px;
+}
+.dcr-customer {
+  container: customer / inline-size;
+}
+.dcr-person {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.dcr-person .dcr-avatar {
+  width: 54px;
+  height: 54px;
+  font-size: 21px;
+}
+.dcr-balance {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+  transition: opacity 0.2s ease;
+}
+.dcr-balance.is-loading {
+  opacity: 0.35;
+}
+.dcr-balance p {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--title-color);
+}
+.dcr-balance strong {
+  font-family: var(--font-display);
+  font-size: 27px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  color: var(--main-color);
+}
+.dcr-balance small {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--paragraph);
+}
+
+.dcr-adjust {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 20px;
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border-color);
+}
+.dcr-mode {
+  justify-self: start;
+  display: flex;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--body-color);
+  border: 1px solid var(--border-color);
+}
+.dcr-mode button {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 40px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--title-color);
+  background: none;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+.dcr-mode button[aria-pressed="true"] {
+  color: var(--on-accent);
+  background: var(--main-color);
+}
+.dcr-adjust.is-removing .dcr-mode button[aria-pressed="true"],
+.dcr-adjust.is-removing .dcr-btn.is-main {
+  color: #fff;
+  background: var(--red-color);
+  border-color: var(--red-color);
+}
+.dcr-adjust .dcr-field {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+}
+.dcr-adjust .dcr-field input {
+  width: 100%;
+  min-width: 0;
+  height: 48px;
+  padding: 0 16px;
+  border-radius: 14px;
+  background: var(--body-color);
+  border: 1px solid var(--border-color2);
+  font-family: inherit;
+  font-size: 15px;
+  color: var(--title-color);
+  transition: border-color 0.2s ease;
+}
+.dcr-adjust .dcr-field input:focus {
+  border-color: var(--main-color);
+  outline-offset: -1px;
+}
+.dcr-adjust .dcr-field input.is-wrong {
+  border-color: var(--red-color);
+}
+.dcr-adjust .dcr-field input::placeholder {
+  color: var(--paragraph);
+  opacity: 0.6;
+}
+.dcr-amount {
+  display: flex;
+  gap: 8px;
+}
+.dcr-adjust .dcr-amount input {
+  flex: 1 1 84px;
+  font-size: 18px;
+  font-weight: 800;
+}
+.dcr-quick {
+  display: flex;
+  gap: 6px;
+}
+.dcr-quick button {
+  min-width: 48px;
+  height: 48px;
+  padding: 0 10px;
+  border-radius: 14px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--title-color);
+  background: var(--body-color);
+  border: 1px solid var(--border-color);
+  transition: border-color 0.2s ease;
+}
+.dcr-quick button:hover,
+.dcr-quick button[aria-pressed="true"] {
+  color: var(--main-color);
+  border-color: var(--main-color);
+}
+.dcr-adjust b {
+  color: var(--title-color);
+  font-variant-numeric: tabular-nums;
+}
+.dcr-to {
+  margin-inline: 7px;
+  font-size: 11px;
+  color: var(--main-color);
+}
+/* on the line of Add / Remove: choose at one end, confirm at the other */
+.dcr-adjust > .dcr-btn {
+  grid-area: 1 / 2;
+  justify-self: end;
+  min-width: 190px;
+  height: 50px;
+}
+
+/* ---------- loading ---------- */
+.dcr-fields.is-loading span,
+.dcr-skeleton span {
+  display: block;
+  border-radius: 18px;
+  background: linear-gradient(
+      100deg,
+      transparent 30%,
+      color-mix(in srgb, var(--main-color) 14%, transparent) 50%,
+      transparent 70%
+    )
+    0 / 220% 100% color-mix(in srgb, var(--title-color) 6%, transparent);
+  animation: dcr-sweep 1.3s linear infinite;
+}
+.dcr-fields.is-loading span {
+  height: 158px;
+}
+.dcr-skeleton {
+  min-height: 0;
+  overflow: hidden;
+}
+.dcr-skeleton span {
+  height: 82px;
+}
+.has-open .dcr-skeleton span {
+  height: 60px;
+}
+@keyframes dcr-sweep {
+  from {
+    background-position: 120% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+/* ---------- narrower pages (the side menu takes its share, so not the screen) ---------- */
+@container dcr (max-width: 960px) {
+  .dcr-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dcr-fields > :last-child {
+    grid-column: 1 / -1;
+  }
+}
+/* one thing at a time: the list, or the customer that was opened */
+@container dcr (max-width: 760px) {
+  .dcr-customers.has-open {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dcr-customers.has-open .dcr-list,
+  .dcr-close {
+    display: none;
+  }
+  /* they take turns here, so each just fades in: a view transition would leave
+     "All customers" dead until it ends */
+  .dcr-list,
+  .dcr-open {
+    view-transition-name: none;
+    animation: dcr-appear 0.3s ease;
+  }
+  .dcr-open {
+    animation: dcr-come-in 0.4s var(--ease-out);
+  }
+  .dcr-list-head .dcr-search {
+    max-width: none;
+  }
+  .dcr-back {
+    display: inline-flex;
+  }
+  .dcr-foot {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .dcr-actions .dcr-btn {
+    flex: 1;
+  }
+}
+@container dcr (max-width: 520px) {
+  .dcr-card,
+  .dcr-open .chist {
+    padding: 18px 16px;
+    border-radius: 18px;
+  }
+  .dcr-list :is(ul, .dcr-skeleton) {
+    gap: 8px;
+  }
+  .dcr-row {
+    gap: 12px;
+    padding: 12px;
+  }
+  .dcr-row .dcr-avatar {
+    width: 42px;
+    height: 42px;
+    font-size: 16px;
+  }
+  .dcr-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dcr-example strong {
+    font-size: 17px;
+  }
+  .dcr-person {
+    flex-wrap: wrap;
+  }
+  .dcr-balance {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 16px;
+    background: var(--body-color);
+  }
+  .dcr-mode {
+    justify-self: stretch;
+  }
+  .dcr-mode button {
+    flex: 1;
+    justify-content: center;
+  }
+}
+@container customer (max-width: 640px) {
+  .dcr-adjust {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .dcr-adjust .dcr-field {
+    grid-column: 1 / -1;
+  }
+}
+/* no room for both on one line: confirm comes last, after the two fields */
+@container customer (max-width: 480px) {
+  .dcr-mode {
+    grid-column: 1 / -1;
+  }
+  .dcr-adjust > .dcr-btn {
+    grid-area: auto / 1 / auto / -1;
+    justify-self: stretch;
+  }
+}
+@container customer (max-width: 420px) {
+  .dcr-amount {
+    flex-direction: column;
+  }
+  .dcr-adjust .dcr-amount input {
+    flex: none;
+  }
+  .dcr-quick button {
+    flex: 1;
+    min-width: 0;
+    height: 42px;
+  }
+}

@@ -7,6 +7,7 @@ import { getAll as getGovernorates } from "@/services/govenorates/govenorates.se
 import { mainContext } from "@/Contexts/mainContext";
 import useCardHeight from "@/hooks/client/useCardHeight";
 import MainTitle from "@/components/ui/MainTitle";
+import Host from "@/components/cast/Host";
 
 function Governorates({ limitToShow = 9 }) {
   const { screenSize, locale } = useContext(mainContext);
@@ -61,6 +62,7 @@ function Governorates({ limitToShow = 9 }) {
             {t.sectionsTitles.discover_egypt.btn}
           </Link>
         )}
+        <Host spot="governorates" className="home-host" />
       </div>
 
       <div

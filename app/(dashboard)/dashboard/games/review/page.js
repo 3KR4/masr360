@@ -6,13 +6,13 @@ import {
   FaCheck,
   FaXmark,
   FaHourglassHalf,
-  FaCoins,
   FaRotateLeft,
   FaRotateRight,
   FaTriangleExclamation,
   FaRegClock,
   FaGamepad,
 } from "react-icons/fa6";
+import CoinIcon from "@/components/credits/CoinIcon";
 import useTranslate from "@/Contexts/useTranslation";
 import { mainContext } from "@/Contexts/mainContext";
 import { getTryKey, getTryLabel } from "@/utils/gameTries";
@@ -20,6 +20,7 @@ import { useNotification } from "@/Contexts/NotificationContext";
 import { getPhotoReviews, reviewPhotoStage } from "@/services/userGames/userGames.service";
 import Pagination from "@/components/settings/Pagination";
 import "@/styles/dashboard/games-review.css";
+import { formatCredits } from "@/utils/credits";
 
 const STATUS_ICONS = {
   pending_review: <FaHourglassHalf />,
@@ -274,7 +275,7 @@ export default function GamePhotoReviewPage() {
                         {getTryLabel(t.games, item.attempts)}
                       </span>
                       <span className="credit-chip">
-                        <FaCoins /> {item.earnedCredits ?? 0}/{item.stage?.credits ?? "—"}
+                        <CoinIcon /> {formatCredits(item.earnedCredits)}/{item.stage?.credits == null ? "—" : formatCredits(item.stage.credits)}
                       </span>
                     </div>
                   </div>
