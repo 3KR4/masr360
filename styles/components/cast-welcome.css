@@ -1,0 +1,263 @@
+/*! The crew inside the tomb (top of the games hub, after the entrance). */
+.cast-welcome {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr);
+  align-items: center;
+  gap: 10px 30px;
+  margin: 10px 0 34px;
+  padding: 34px 38px 0;
+  border-radius: 40px;
+  overflow: hidden;
+  isolation: isolate;
+  /* inside the tomb: same dark stone, lit from the door behind you */
+  background:
+    radial-gradient(70% 90% at 70% 100%, rgba(249, 172, 38, 0.32) 0%, rgba(239, 99, 38, 0.1) 45%, transparent 75%),
+    radial-gradient(120% 90% at 50% 40%, #1a1104 0%, #050402 74%);
+  border: 1px solid rgba(239, 99, 38, 0.25);
+  box-shadow:
+    0 0 0 1px #00000080,
+    0 30px 70px #00000044,
+    0 0 60px rgba(249, 172, 38, 0.1);
+}
+/* faint rows of glyphs on the back wall */
+.cast-welcome::before {
+  content: "𓂀 𓋹 𓆣 𓇳 𓊽 𓂀 𓋹 𓆣 𓇳 𓊽 𓂀 𓋹 𓆣 𓇳 𓊽 𓂀 𓋹 𓆣 𓇳 𓊽 𓂀 𓋹 𓆣 𓇳 𓊽 𓂀 𓋹 𓆣 𓇳 𓊽 𓂀 𓋹 𓆣 𓇳 𓊽 𓂀 𓋹 𓆣 𓇳 𓊽";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  padding: 18px;
+  font-family: var(--font-glyph), "Noto Sans Egyptian Hieroglyphs", serif;
+  font-size: 30px;
+  line-height: 2.1;
+  letter-spacing: 0.6em;
+  color: rgba(249, 172, 38, 0.07);
+  word-break: break-all;
+  pointer-events: none;
+}
+
+/* ---------- text side ---------- */
+.cast-welcome .cw-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding-bottom: 34px;
+}
+.cast-welcome .cw-tag {
+  color: var(--main-color);
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+.cast-welcome h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(26px, 3.2vw, 38px);
+  line-height: 1.1;
+  text-transform: uppercase;
+  background: var(--main-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.cast-welcome p {
+  margin: 0;
+  max-width: 40ch;
+  color: #fde2cf;
+  font-size: 15px;
+  line-height: 1.6;
+  opacity: 0.9;
+}
+[lang="AR"] .cast-welcome .cw-tag,
+[lang="AR"] .cast-welcome h2 {
+  font-family: var(--font-body);
+  letter-spacing: 0;
+}
+.cast-welcome .cw-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin-top: 6px;
+}
+.cast-welcome .cw-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.cast-welcome .cw-cta.hot {
+  animation: cwHot 1.4s ease-in-out infinite;
+}
+@keyframes cwHot {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(249, 172, 38, 0.55); transform: translateY(0); }
+  50% { box-shadow: 0 0 0 10px rgba(249, 172, 38, 0); transform: translateY(-2px); }
+}
+.cast-welcome .cw-replay {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fde2cf;
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0.7;
+  cursor: pointer;
+  transition: 0.25s;
+}
+.cast-welcome .cw-replay:hover {
+  opacity: 1;
+  color: var(--main-color-2);
+}
+
+/* ---------- the crew ---------- */
+.cast-welcome .cw-crew {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: end;
+  gap: 6px;
+  padding-top: 96px; /* room for the bubbles */
+}
+.cast-welcome .cw-floor {
+  position: absolute;
+  left: -40px;
+  right: -40px;
+  bottom: 0;
+  height: 46px;
+  background: linear-gradient(180deg, rgba(249, 172, 38, 0.12), rgba(43, 26, 8, 0.85));
+  border-top: 1px solid rgba(249, 172, 38, 0.25);
+}
+.cast-welcome .cw-member {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  opacity: 0;
+  transform: translateY(60px) scale(0.8);
+  transition:
+    opacity 0.35s calc(var(--i) * 0.16s),
+    transform 0.6s calc(var(--i) * 0.16s) cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.cast-welcome.is-shown .cw-member {
+  opacity: 1;
+  transform: none;
+}
+/* the site's Character, sized with --cast (the width of its 400×440 stage) */
+.cast-welcome .cw-char {
+  --cast: clamp(120px, 13vw, 190px);
+  filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.5));
+}
+.cast-welcome .cw-char .cast-bubble {
+  max-width: 210px;
+}
+.cast-welcome .cw-name {
+  position: relative;
+  z-index: 1;
+  margin: -6px 0 10px;
+  padding: 3px 12px;
+  border-radius: 50px;
+  background: rgba(10, 7, 3, 0.7);
+  border: 1px solid rgba(249, 172, 38, 0.3);
+  color: #fde2cf;
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+[lang="AR"] .cast-welcome .cw-name {
+  font-family: var(--font-body);
+  letter-spacing: 0;
+}
+/* the first game card glows once the guardian points at it */
+.first-quest-glow {
+  border-radius: 24px;
+  animation: firstQuestGlow 1.8s ease-in-out 4;
+}
+@keyframes firstQuestGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(249, 172, 38, 0); }
+  50% { box-shadow: 0 0 0 4px rgba(249, 172, 38, 0.75), 0 0 34px rgba(239, 99, 38, 0.45); }
+}
+
+/* the hub stays hidden until you walk through the tomb */
+.games-hub-page.hub-locked > :not(.tomb-gate-wrap):not(.tomb-flash) {
+  display: none;
+}
+
+/* the light from the door, fading out as the hub appears (GamesClient) */
+.tomb-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  pointer-events: none;
+  background: radial-gradient(60% 60% at 50% 50%, #fff6e0 0%, #ffd27a 45%, #f9ac26 80%, #ef6326 100%);
+  clip-path: var(--from);
+  transition:
+    clip-path 0.55s cubic-bezier(0.7, 0, 0.3, 1),
+    opacity 0.8s ease;
+}
+.tomb-flash.grow,
+.tomb-flash.fade {
+  clip-path: inset(0 round 0);
+}
+.tomb-flash.fade {
+  opacity: 0;
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 991px) {
+  .cast-welcome {
+    grid-template-columns: 1fr;
+    padding: 6px 14px 0;
+    text-align: center;
+  }
+  .cast-welcome .cw-text {
+    align-items: center;
+    padding-bottom: 28px;
+  }
+  /* crew first on small screens, so the greeting is seen right away */
+  .cast-welcome .cw-crew {
+    order: -1;
+  }
+  .cast-welcome .cw-actions {
+    justify-content: center;
+  }
+}
+@media (max-width: 768px) {
+  .cast-welcome {
+    border-radius: 30px;
+  }
+  .cast-welcome .cw-crew {
+    padding-top: 92px;
+    gap: 2px;
+    margin: 0 -10px 10px;
+  }
+  .cast-welcome .cw-char {
+    --cast: 96px;
+  }
+  .cast-welcome .cw-char .cast-bubble {
+    max-width: 170px;
+  }
+  .cast-welcome .cw-name {
+    font-size: 9.5px;
+    padding: 2px 8px;
+    letter-spacing: 0.8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cast-welcome *,
+  .cast-welcome *::before,
+  .cast-welcome *::after,
+  .first-quest-glow,
+  .tomb-flash {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.15s !important;
+  }
+}
