@@ -10,7 +10,18 @@ import * as gamesService from "@/services/games/games.service";
 import { MdFilterAltOff } from "react-icons/md";
 import QuestCard, { QuestCardSkeleton } from "@/components/games/QuestCard";
 import QuestsHero from "@/components/games/QuestsHero";
+import TombUnsealed from "@/components/games/TombUnsealed";
+import CastWelcome from "@/components/games/CastWelcome";
 import MainTitle from "@/components/ui/MainTitle";
+
+const OPEN_KEY = "m360-tomb-unsealed"; // shared with TombUnsealed
+const readOpen = () => {
+  try {
+    return JSON.parse(localStorage.getItem(OPEN_KEY)) || {};
+  } catch (e) {
+    return {};
+  }
+};
 
 export default function GamesClient() {
   const { screenSize, locale } = useContext(mainContext);
@@ -21,6 +32,58 @@ export default function GamesClient() {
   const [page, setPage] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
   const limit = 6;
+
+  // The tomb is the way in. First visit: the tomb (it opens, then "Enter").
+  // Once someone has walked in, they land straight in the hub.
+  const [gate, setGate] = useState(null); // null (not known yet) | "tomb" | "hub"
+  const [fresh, setFresh] = useState(false); // just walked in: full greeting
+  const [playCrew, setPlayCrew] = useState(false);
+  const [flash, setFlash] = useState(null); // { from, stage: "start" | "grow" | "fade" }
+
+  useEffect(() => {
+    const entered = !!readOpen().entered;
+    setGate(entered ? "hub" : "tomb");
+    if (entered) setPlayCrew(true);
+  }, []);
+
+  // the light from the door grows from the tomb to the whole screen, then fades on the hub
+  const handleEnter = useCallback((rect) => {
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const from = rect
+      ? `inset(${rect.top}px ${vw - rect.left - rect.width}px ${vh - rect.top - rect.height}px ${rect.left}px round 40px)`
+      : "inset(40% 40% 40% 40% round 40px)";
+    setFlash({ from, stage: "start" });
+    requestAnimationFrame(() => requestAnimationFrame(() => setFlash((f) => f && { ...f, stage: "grow" })));
+    setTimeout(() => {
+      setGate("hub");
+      setFresh(true);
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+      setFlash((f) => f && { ...f, stage: "fade" });
+    }, 600);
+    setTimeout(() => {
+      setFlash(null);
+      setPlayCrew(true);
+    }, 1400);
+  }, []);
+
+  const replayEntrance = () => {
+    try {
+      localStorage.setItem(OPEN_KEY, JSON.stringify({ ...readOpen(), entered: false }));
+    } catch (e) {}
+    setPlayCrew(false);
+    setFresh(false);
+    setGate("tomb");
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  };
+
+  const firstGame = page === 1 && !loading ? games[0] : null;
+  const firstGameName =
+    firstGame?.translations?.[locale]?.name ||
+    firstGame?.translations?.[locale]?.title ||
+    firstGame?.name ||
+    firstGame?.title ||
+    "";
 
   const fetchGames = useCallback(async () => {
     setLoading(true);
@@ -59,7 +122,16 @@ export default function GamesClient() {
   };
 
   return (
-    <div className="discover games-hub-page">
+    // until you walk in, only the tomb shows (the hub stays in the page for search engines)
+    <div className={`discover games-hub-page ${gate === "hub" ? "" : "hub-locked"}`}>
+      {gate === "tomb" && (
+        <div className="container tomb-gate-wrap">
+          <TombUnsealed gridId="quests-grid" gate onEnter={handleEnter} />
+        </div>
+      )}
+      {gate === null && <div className="tomb-gate-wrap" style={{ minHeight: "100vh" }} />}
+      {flash && <div className={`tomb-flash ${flash.stage}`} style={{ "--from": flash.from }} aria-hidden="true" />}
+
       <div className="title-holder pages container">
         <MainTitle as="h1" eyebrow={t.sectionsTitles?.eyebrows?.games}>
           {t.sectionsTitles.explore_games.mainTitle}
@@ -76,6 +148,18 @@ export default function GamesClient() {
         ]}
         container="main"
       />
+
+      {/* the crew, waiting inside the tomb */}
+      <div className="container">
+        <CastWelcome
+          play={gate === "hub" && playCrew}
+          fresh={fresh}
+          firstGame={firstGame}
+          firstGameName={firstGameName}
+          gridId="quests-grid"
+          onReplay={replayEntrance}
+        />
+      </div>
 
       <div className="container">
         <QuestsHero totalCount={totalCount} loading={loading} gridId="quests-grid" />
